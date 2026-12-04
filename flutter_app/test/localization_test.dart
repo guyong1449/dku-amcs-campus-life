@@ -111,12 +111,12 @@ void main() {
   });
 
   testWidgets(
-      'an instructor enters the directory only after research participation and remains pinned',
+      'course instructors persist and other professors appear after their event',
       (tester) async {
     final run = CampusRun(5)
-      ..mentorName = 'Research Tutor'
+      ..courses = ['CS306']
       ..mentorCourse = 'CS306'
-      ..memories = ['met:profCoffee', 'bond:mentor', 'lab:joined'];
+      ..mentorName = 'Research Tutor';
     final controller = GameController();
     addTearDown(controller.dispose);
     Future<void> show(CampusRun state) => tester.pumpWidget(MaterialApp(
@@ -124,16 +124,27 @@ void main() {
         home: Scaffold(
             body:
                 CampusRelationshipPanel(run: state, controller: controller))));
+    run.relationships.contacts[CampusBond.mentor] = 'Visiting professor';
     await show(run);
-    expect(find.byKey(const ValueKey('contact-mentor')), findsNothing);
-    run.memories.add('lab:mentorActive');
+    expect(find.text('Research Tutor'), findsOneWidget);
+    expect(find.text('Visiting professor'), findsNothing);
+    run.transcript['CS306'] = 85;
+    run.courses.clear();
+    run.recordProfessor(const CampusRelationshipEpisode(
+        id: 'profCoffee',
+        bond: CampusBond.mentor,
+        contact: ('Visiting professor', 'Visiting professor'),
+        title: ('Coffee', '咖啡'),
+        message: ('', ''),
+        action: ('', ''),
+        success: ('', ''),
+        affinity: 2));
     run.relationships.contacts[CampusBond.mentor] = 'Another instructor';
-    run.relationships.enabled.remove(CampusBond.mentor);
     await show(CampusRun.fromJson(run.toJson()));
     expect(find.text('Research Tutor'), findsOneWidget);
-    expect(find.textContaining('CS306'), findsOneWidget);
-    expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
-    expect(find.textContaining('Affinity'), findsNothing);
+    expect(find.text('Visiting professor'), findsOneWidget);
+    expect(find.text('Another instructor'), findsNothing);
+    expect(find.text('0'), findsNWidgets(2));
   });
 
   testWidgets('weekly research setup takes free text and the chosen instructor',
@@ -480,7 +491,7 @@ void main() {
     await revealTimeline(tester, activity);
     await tester.tap(activity);
     await tester.pumpAndSettle();
-    expect(find.textContaining('No time for this'), findsNothing);
+    expect(find.textContaining('Not enough time'), findsNothing);
     await revealTimeline(tester, course);
     await tester.tap(course);
     await tester.pumpAndSettle();
@@ -624,7 +635,7 @@ void main() {
         );
     for (final (locale, cover, choice) in const [
       (Locale('en'), 'DKU AMCS Life from Zero', 'Stay and run the full lab'),
-      (Locale('zh'), '从零开始的 DKU AMCS 生活', '我留下跑完整实验'),
+      (Locale('zh'), '从零开始的 DKU AMCS 生活', '留下来跑完实验'),
     ]) {
       await tester.pumpWidget(app(
           locale,

@@ -28,16 +28,11 @@ class CampusRelationshipPanel extends StatelessWidget {
       {super.key, required this.run, required this.controller});
   final CampusRun run;
   final GameController controller;
-  bool _met(CampusBond bond) => bond == CampusBond.mentor
-      ? run.hasResearchMentor
-      : run.memories.contains('bond:${bond.name}') ||
-          campusSharedEpisodes(run, bond).isNotEmpty;
-  String _roleLabel(BuildContext context, CampusBond bond) =>
-      bond == CampusBond.mentor && run.mentorCourse != null
-          ? '${run.mentorCourse} · ${_role(context, bond)}'
-          : _role(context, bond);
-  Widget _hearts(BuildContext context, CampusBond bond) {
-    final points = run.relationships.points(bond);
+  bool _met(CampusBond bond) =>
+      run.memories.contains('bond:${bond.name}') ||
+      campusSharedEpisodes(run, bond).isNotEmpty;
+
+  Widget _hearts(BuildContext context, int points) {
     return Semantics(
         label: context.choose('Affinity $points', '好感度 $points'),
         child: ExcludeSemantics(
@@ -63,11 +58,27 @@ class CampusRelationshipPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bonds = [
-      if (run.hasResearchMentor) CampusBond.mentor,
-      ...CampusBond.values
-          .where((bond) => bond != CampusBond.mentor && _met(bond)),
-    ];
+    final bonds =
+        CampusBond.values.where((b) => b != CampusBond.mentor && _met(b));
+    final professors = <RelationshipCopy, String?>{};
+    final courseIds = {
+      if (run.hasResearchMentor && run.mentorCourse != null) run.mentorCourse!,
+      ...run.courses,
+      ...run.transcript.keys
+    };
+    for (final course in courseIds) {
+      final name = course == run.mentorCourse ? run.mentorName : null;
+      final contact =
+          name == null ? ('$course instructor', '$course 任课老师') : (name, name);
+      professors[contact] = course;
+    }
+    if (run.hasResearchMentor && run.mentorCourse == null) {
+      professors[run.contact(CampusBond.mentor)] = null;
+    }
+    for (final contact in run.professorEncounters.values) {
+      professors.putIfAbsent(contact, () => null);
+    }
+    final meetings = campusSharedEpisodes(run, CampusBond.mentor).toList();
     return Panel(
         color: Colors.white,
         padding: const EdgeInsets.fromLTRB(12, 6, 12, 14),
@@ -87,23 +98,65 @@ class CampusRelationshipPanel extends StatelessWidget {
                 MediaQuery.textScalerOf(context).scale(12) < 19;
             final width = wide ? (space.maxWidth - 8) / 2 : space.maxWidth;
             return Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final prof in professors.entries)
+                SizedBox(
+                    width: width,
+                    child: _professorTile(
+                        context, prof.key, prof.value, meetings)),
               for (final bond in bonds)
-                SizedBox(width: width, child: _tile(context, bond)),
+                SizedBox(
+                    width: width,
+                    child: _tile(
+                        context,
+                        bond,
+                        run.contact(bond),
+                        _role(context, bond),
+                        run.relationships.points(bond),
+                        campusSharedEpisodes(run, bond).toList(),
+                        'contact-${bond.name}')),
             ]);
           }),
         ]));
   }
 
-  Widget _tile(BuildContext context, CampusBond bond) {
-    final contact = run.contact(bond);
+  Widget _professorTile(BuildContext context, RelationshipCopy contact,
+      String? course, List<CampusRelationshipEpisode> meetings) {
+    final episodes = meetings.where((e) => e.contact == contact).toList();
+    final points =
+        episodes.reversed.fold<int>(0, (n, e) => (n + e.affinity).clamp(0, 99));
+    final mentor =
+        run.hasResearchMentor && contact == run.contact(CampusBond.mentor);
+    final role = mentor
+        ? _role(context, CampusBond.mentor)
+        : course == null
+            ? context.choose('Professor', '教授')
+            : context.choose('Course instructor', '任课老师');
+    return _tile(
+        context,
+        CampusBond.mentor,
+        contact,
+        course == null ? role : '$course · $role',
+        points,
+        episodes,
+        'professor:${contact.$2}');
+  }
+
+  Widget _tile(
+      BuildContext context,
+      CampusBond bond,
+      RelationshipCopy contact,
+      String role,
+      int points,
+      List<CampusRelationshipEpisode> episodes,
+      String key) {
     final name = context.choose(contact.$1, contact.$2);
     return Material(
         color: _contactColors[bond],
         borderRadius: BorderRadius.circular(12),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-            key: ValueKey('contact-${bond.name}'),
-            onTap: () => _details(context, bond, name),
+            key: ValueKey(key),
+            onTap: () => _details(context, bond, name, role, points, episodes),
             child: Padding(
                 padding: const EdgeInsets.fromLTRB(7, 6, 7, 8),
                 child: Column(children: [
@@ -113,15 +166,15 @@ class CampusRelationshipPanel extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                           fontSize: 16, fontWeight: FontWeight.w700)),
-                  _hearts(context, bond),
-                  Text(_roleLabel(context, bond),
+                  _hearts(context, points),
+                  Text(role,
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 11, color: gameInk)),
                 ]))));
   }
 
-  void _details(BuildContext context, CampusBond bond, String name) {
-    final episodes = campusSharedEpisodes(run, bond).toList();
+  void _details(BuildContext context, CampusBond bond, String name, String role,
+      int points, List<CampusRelationshipEpisode> episodes) {
     showModalBottomSheet<void>(
         context: context,
         useSafeArea: true,
@@ -143,8 +196,8 @@ class CampusRelationshipPanel extends StatelessWidget {
                               child: CampusContactAvatar(bond, size: 106))),
                       const SizedBox(height: 10),
                       Text(name, style: sectionStyle(sheet)),
-                      Text(_roleLabel(sheet, bond)),
-                      _hearts(sheet, bond),
+                      Text(role),
+                      _hearts(sheet, points),
                       if (episodes.isNotEmpty) ...[
                         const SizedBox(height: 10),
                         Text(sheet.choose('Together', '共同经历'),
@@ -191,7 +244,7 @@ class _RelationshipEditorState extends State<_RelationshipEditor> {
   String? _validate(String? value, int limit, {bool optional = false}) {
     if (optional && (value ?? '').trim().isEmpty) return null;
     return relationshipText(value, limit) == null
-        ? context.choose('Enter 1–$limit characters.', '请输入 1 到 $limit 个字符。')
+        ? context.choose('Enter 1–$limit characters.', '请输入 1 到 $limit 个字符')
         : null;
   }
 
@@ -228,7 +281,7 @@ class _RelationshipEditorState extends State<_RelationshipEditor> {
                     style: sectionStyle(context)),
                 subtitle: Text(context.choose(
                     'Choose which stories can appear and who is in them.',
-                    '选择哪些故事可以出现，以及故事里的人。'))),
+                    '选择哪些故事可以出现，以及故事里的人'))),
             Expanded(
                 child: Form(
                     key: _form,

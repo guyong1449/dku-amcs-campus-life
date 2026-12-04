@@ -306,312 +306,440 @@ class CampusPunchline {
 
 const campusPunchlines = <String, CampusPunchline>{
   'makeupReview': CampusPunchline(
-    ('Use the makeup slot', '用这次补交窗口'),
-    ('Keep the current plan', '先保住本周安排'),
+    ('Use the makeup slot', '去补交作业'),
+    ('Keep the current plan', '先忙这周的事'),
     (
       'I replaced the missing submission. One overdue checkpoint is off my list.',
-      '我把缺的提交补上了。积压清掉一项。'
+      '老师收到了，我总算把上次漏的那份交上了'
     ),
     (
       'I kept this week on track. The omitted submission is still on my list.',
-      '我保住了这周的安排，那项提交还留在积压里。'
+      '这周先按原计划来，上次那份作业还欠着'
     ),
-    ('A submission recovered', '补交已处理'),
+    ('A submission recovered', '补交回执'),
     slots: 2,
     points: 5,
   ),
   'lessonOffline': CampusPunchline(
-    ('Open the cached notes', '打开之前存的讲义'),
-    ('Start the written part first', '先写能离线做的题'),
+    ('Open the cached notes', '打开存好的讲义'),
+    ('Start the written part first', '先写不用看视频的题'),
     (
       'The notes had the one diagram I needed. I finished the exercise and saved a local copy.',
-      '讲义里正好有我缺的那张图。我做完练习，顺手给下次留了离线版。'
+      '原来那张图讲义里也有。我照着做完了题，把这页单独存了一份'
     ),
     (
       'I answered the questions I could do offline. The video was still buffering.',
-      '我先写完能离线做的题。视频还在转圈。'
+      '我先把会的几题写了，回头再看视频'
     ),
-    ('Offline tutorial notes', '离线教程讲义'),
+    ('Offline tutorial notes', '离线讲义'),
     slots: 1,
     points: 5,
   ),
   'cloudHold': CampusPunchline(
-    ('Run the small test locally', '在本地跑个小测试'),
-    ('Document the blocker and move on', '记下来，先做别的'),
+    ('Run the small test locally', '在自己电脑上跑一次'),
+    ('Document the blocker and move on', '记下报错，先忙别的'),
     (
       'The local run caught a broken input before I burned another cloud slot.',
-      '本地小跑先抓住了坏输入，没再白占一轮云端机时。'
+      '在自己电脑上一试就看见了，有一列数据读错了'
     ),
     (
       'I added the error to my notes and protected the rest of the week.',
-      '我把报错记进实验笔记，先保这周剩下的事。'
+      '我把报错截了图，等能登录了再接着查'
     ),
-    ('Local fallback benchmark', '本地验证结果'),
+    ('Local fallback benchmark', '本地测试记录'),
     points: 8,
   ),
   'cultureAfterparty': CampusPunchline(
-    ('Join the language café', '去语言咖啡桌赴约'),
-    ('Keep tonight free', '今晚先留给自己'),
+    ('Join the language café', '过去一起坐会儿'),
+    ('Keep tonight free', '今晚先回宿舍'),
     (
       'I found the stall crew again. We traded snacks and fixed each other’s terrible tongue-twisters.',
-      '我又遇到了摆摊那群人。我们交换零食，还互相纠正绕口令。'
+      '零食还真给我留着。有人教我一句绕口令，我念了三遍都没念对'
     ),
     (
       'I sent a quick thanks and saved the invitation in my diary.',
-      '我回了句谢谢，把邀请留在日记里。'
+      '我回了句“下回一定”，先回宿舍歇着了'
     ),
-    ('A seat at the culture table', '文化桌上的一个座位'),
+    ('A seat at the culture table', '咖啡桌上的合照'),
     slots: 1,
     points: 7,
   ),
   'hackSprint': CampusPunchline(
-    ('Cut features and ship a real demo', '砍掉功能，把能跑的版本交上去'),
-    ('Keep the week for coursework', '先把本周作业守住'),
+    ('Cut features and ship a real demo', '先演示能用的部分'),
+    ('Keep the week for coursework', '回去赶作业'),
     (
       'We cut the dashboard. The one button left worked live and someone asked for our repo.',
-      '我们砍了仪表盘。剩下的那个按钮现场跑通，还有人来问源码。'
+      '我们跳过坏掉的页面，把剩下的功能演示完了。下台时还有人来问代码放在哪儿'
     ),
     (
       'I kept the idea and the whiteboard photo for another weekend.',
-      '我把点子和白板照片留下了，下个周末再试。'
+      '我把白板上的点子拍了下来，等作业交了再接着做'
     ),
-    ('A prototype that ran live', '现场跑通的原型'),
+    ('A prototype that ran live', '现场演示的原型'),
     points: 9,
   ),
   'group': CampusPunchline(
-    ('Agree on owners and deadlines', '和组员确认分工与截止时间'),
+    ('Agree on owners and deadlines', '在群里把分工定下来'),
     ('Finish my own assignment first', '先把自己的作业交了'),
     (
       'We gave each part an owner and deadline. I know who is checking the chart and who is writing the draft.',
-      '我们确认了各段的负责人和截止时间。现在我知道谁核对图、谁写初稿。'
+      '群里终于定下来了：我核对图表，另外两个人分头写初稿'
     ),
     (
       'I protected my own deadline. The draft still has only a heading, and the group has to decide who does the rest.',
-      '我先保住了自己的截止时间。共享文档仍然只有标题，小组还要确认谁负责剩下的部分。'
+      '我先交了自己的作业。再打开共享文档时，还是只有那个标题'
     ),
     ('A group task checklist', '小组分工表'),
     slots: 1,
     points: 5,
   ),
   'teammate': CampusPunchline(
-    ('Review their changes and finish my part', '检查队友的改动，再完成自己那一段'),
-    ('Leave the review until tomorrow', '明天再看改动'),
+    ('Review their changes and finish my part', '看看队友改了什么'),
+    ('Leave the review until tomorrow', '明天再看'),
     (
       'Their chart and notes were usable. I could finish my own part without redoing the whole draft.',
-      '队友补上的图和批注都能用，我完成了自己的那一段，也省掉了重做整份文档。'
+      '我照着队友的批注把自己那段补齐了，这次总算不用从头改'
     ),
     (
       'Their work is in the shared draft. I left the review until I have more time.',
-      '队友的成果还在共享文档里，我手头忙完再回头核对。'
+      '我回了句“收到”，等手头这份交了再看'
     ),
-    ('A useful review from a teammate', '队友认真改过的稿'),
+    ('A useful review from a teammate', '队友的批注'),
     slots: 1,
     points: 6,
   ),
   'expo': CampusPunchline(
-    ('I help run the club table', '我去帮忙带桌游摊'),
-    ('I keep my afternoon free', '我先保住下午的安排'),
+    ('I help run the club table', '去摊位教一局'),
+    ('I keep my afternoon free', '下午先忙自己的事'),
     (
       'I taught the newcomers a game. The club put my name down for its last game night.',
-      '我教新来的同学玩了一局，社团把我加进了最后一场桌游夜的名单。'
+      '第一局是我教的。收摊时他们把我拉进群，说放假前还想再约一桌'
     ),
     (
       'I kept my afternoon free and let the club find another host.',
-      '我保住了下午的安排，让社团再找一位帮手。'
+      '我跟朋友说下午走不开，请他再问问别人'
     ),
-    ('Club expo host', '桌游摊帮手'),
+    ('Club expo host', '桌游摊合照'),
   ),
   'farewell': CampusPunchline(
-    ('I play one last round', '我去打最后一局'),
-    ('I let the club fill my seat', '我把座位让给其他同学'),
+    ('I play one last round', '去打最后一局'),
+    ('I let the club fill my seat', '让别人先玩'),
     (
       'I made it to the final round and tucked the scorecard into my diary.',
-      '我赶上了最后一局，把记分卡夹进了日记。'
+      '我赶上了。散场时大家在计分纸上签了名，我把它夹进了日记'
     ),
     (
       'I passed on the last round this time, and the club filled my seat.',
-      '这次我没去打最后一局，社团把座位留给了其他同学。'
+      '我没赶上，群里倒是很热闹，连最后一局的比分都发来了'
     ),
-    ('Final game-night scorecard', '最后一局的记分卡'),
+    ('Final game-night scorecard', '最后一局的计分纸'),
   ),
   'shuttle': CampusPunchline(
-    ('I catch the last shuttle', '我赶末班车去漫展'),
-    ('I stay on campus', '我留在学校'),
+    ('I catch the last shuttle', '赶末班车去漫展'),
+    ('I stay on campus', '留在学校'),
     (
       'I caught the shuttle and kept the ticket stub from my first con.',
-      '我赶上末班车，把第一次去漫展的票根留了下来。'
+      '车刚到我就上去了。回来收拾包时，才发现票根一直揣在兜里'
     ),
-    ('I stayed on campus and left the con ticket unused.', '我留在了学校，这张漫展票没用上。'),
-    ('Anime con ticket stub', '我的漫展票根'),
+    ('I stayed on campus and left the con ticket unused.', '我没去赶车，手机里那张票也就没用上'),
+    ('Anime con ticket stub', '漫展票根'),
   ),
   'exhibit': CampusPunchline(
-    ('I stop by the student exhibition', '我顺路去看学生展'),
-    ('I keep my plans', '我先按原计划走'),
+    ('I stop by the student exhibition', '去看朋友的照片'),
+    ('I keep my plans', '改天再去'),
     (
-      'I saw the exhibit and took home a postcard of my favorite piece.',
-      '我看完了展，带回一张最喜欢的作品明信片。'
+      'My friend showed me a night shot and told me how long she waited for that one window to light up.',
+      '朋友带我看了那张夜景。她说拍了好几晚，就为了等窗边那盏灯亮起来'
     ),
     (
       'I kept my plans and saved the exhibit name to look up later.',
-      '我按原计划走了，把展览名字存下来以后再找。'
+      '我问清了展到哪天，想等我们俩都有空再一起去'
     ),
-    ('Student exhibition postcard', '学生展明信片'),
+    ('Student exhibition postcard', '摄影展明信片'),
   ),
   'baseline': CampusPunchline(
-    ('I run the baseline before closing', '我赶在关门前跑基线'),
-    ('I leave the machine for later', '我把实验留到下一次'),
+    ('I run the baseline before closing', '趁机位空着跑基线'),
+    ('I leave the machine for later', '下次再跑'),
     (
       'I saved the baseline plot and can compare future runs against it.',
-      '我存下了基线图，下次有结果可以拿它对比。'
+      '结果跑出来了，我把配置和图一起存好，下次改了方法就拿它来比'
     ),
     (
       'I left the lab slot open and kept my original schedule.',
-      '我把机位留了出来，按原来的安排过完了这周。'
+      '我在群里说了声今天不用，后面排队的同学接着跑'
     ),
-    ('Baseline plot', '我的基线图'),
+    ('Baseline plot', '基线结果图'),
   ),
   'seminar': CampusPunchline(
-    ('I rehearse my SRS presentation', '我去彩排暑研汇报'),
-    ('I keep this slot for other work', '我把时间留给手头的事'),
+    ('I rehearse my SRS presentation', '去彩排暑研汇报'),
+    ('I keep this slot for other work', '这次先不去'),
     (
       'I tightened my explanation and saved my slides for the showcase.',
-      '我把讲法理顺了，也存好了可以带去展示的讲稿。'
+      '队友听我讲到第三页就举手了。我才发现，那条曲线还得多解释一句'
     ),
     (
       'I skipped rehearsal and kept my notes for another chance to present.',
-      '这次没去彩排，我先把笔记留着，等下次汇报。'
+      '我把讲稿存好了，下次约到时间再练'
     ),
-    ('SRS presentation slides', '暑研汇报讲稿'),
+    ('SRS presentation slides', '改过的汇报讲稿'),
   ),
   'diceThesis': CampusPunchline(
-    ('I join the emergency game', '我去救这场紧急桌游局'),
-    ('I protect my own deadline', '我先保自己的 DDL'),
+    ('I join the emergency game', '去桌游社凑一桌'),
+    ('I protect my own deadline', '回去赶作业'),
     (
       'I won on a weird rulebook footnote. Somehow everyone voted me club treasurer.',
-      '我靠一条冷门规则赢下了这一局。大家当场一致通过让我管社团的账。'
+      '最后一轮有人记错了规则，我翻到那页才发现，居然是我赢了'
     ),
     (
       'I went back to finish my homework. They named a house rule after my absence.',
-      '我回去守住了作业。桌游社用我的缺席命名了一条新家规。'
+      '我发了张没写完的作业给他们，群里回了一排“快去写”'
     ),
-    ('Emergency board game', '紧急桌游局'),
+    ('Emergency board game', '那晚的计分纸'),
   ),
   'posterBlank': CampusPunchline(
-    ('I reprint an honest poster', '我重打一张实话版海报'),
-    ('I finish today’s homework', '我先回去交今天的作业'),
+    ('I reprint an honest poster', '检查文件，再印一张'),
+    ('I finish today’s homework', '先把空白海报撤下来'),
     (
       'My replacement poster only had one readable chart, and three people stayed to ask how I built it.',
-      '我重打的海报只有一张能看懂的图，结果有三个人留下来问我怎么做出来的。'
+      '我换了导出设置，图终于印全了。贴出去没多久，就有同学停下来问那张图怎么看'
     ),
     (
       'I took the blank poster down. Someone had already asked for my artist statement.',
-      '我把那张空白海报撤了下来，竟然已经有人来问我的创作理念。'
+      '我去撤海报时，已经有人扫过那个码，还问我推荐食堂哪个菜'
     ),
-    ('One honest chart', '一张没糊弄人的图'),
+    ('One honest chart', '重印的海报'),
     points: 10,
   ),
   'washerUnion': CampusPunchline(
-    ('I ping the dorm chat for the owner', '我去宿舍群帮衣服找失主'),
-    ('I switch to another washer', '我换一台空洗衣机'),
+    ('I ping the dorm chat for the owner', '在宿舍群里问一声'),
+    ('I switch to another washer', '换台洗衣机'),
     (
       'I tracked down the owner. The dorm chat finally stopped analysing that sock photo.',
-      '我终于在宿舍群找到了失主。群里总算停止鉴定那张袜子照片了。'
+      '我报了机器编号，没一会儿就有人下来拿衣服，还跟我说了声谢谢'
     ),
     (
       'I moved to an empty washer. The first dorm-chat reply still said my socks looked familiar.',
-      '我换了台空洗衣机。宿舍群第一条回的还是「这袜子有点眼熟」。'
+      '我换了旁边那台。等衣服洗上了，群里才有人回：“那双袜子好像是我的”'
     ),
-    ('Laundry dispute mediator', '洗衣机纠纷调解员'),
+    ('Laundry dispute mediator', '洗衣房的群消息'),
     slots: 1,
     points: 5,
   ),
   'gpuAuction': CampusPunchline(
-    ('I run one clean benchmark', '我留下来跑一个小测试'),
-    ('I give up my queue slot', '我把机位让给下一位'),
+    ('I run one clean benchmark', '排到我就跑这组实验'),
+    ('I give up my queue slot', '把位置让给下一位'),
     (
       'My tiny benchmark finished cleanly. The person behind me called it the first responsible GPU run tonight.',
-      '我的小测试稳稳跑完了。排在我后面的人说，这是今晚第一次有人合理用卡。'
+      '轮到我时配置都准备好了，结果一出来，我就把卡让给了下一个人'
     ),
     (
       'I handed over my slot. The next job in the queue was named “final_final_really_final”.',
-      '我让出了机位。队列里下一个作业叫「final_final_真的最终版」。'
+      '我擦掉了白板上自己的名字，告诉下一位可以开始跑了'
     ),
-    ('A GPU slot, well spent', '这张卡没白排'),
+    ('A GPU slot, well spent', '这次实验的日志'),
     points: 10,
   ),
   'dumplingAlibi': CampusPunchline(
-    ('I ask the counter for a fresh plate', '我找窗口换一份熟的'),
-    ('I grab hot noodles instead', '我改去吃碗热面'),
+    ('I ask the counter for a fresh plate', '拿到窗口换一份'),
+    ('I grab hot noodles instead', '换碗热面吃'),
     (
       'My second plate was actually cooked. I kept the first dumpling photo just in case.',
-      '我换来的第二份终于熟了。第一张饺子照片我留着当纪念。'
+      '窗口给我重新煮了一份。我拍了张热气腾腾的照片，告诉室友这回能吃了'
     ),
     (
       'I went for hot noodles instead. The chat is still holding a trial for that dumpling.',
-      '我改吃了碗热面，群里还在为那颗饺子开庭。'
+      '我换了碗面。等我吃完，室友还在问那盘饺子后来怎么样了'
     ),
-    ('Hot lunch at last', '终于吃到热饭'),
+    ('Hot lunch at last', '热乎的午饭'),
     slots: 1,
     points: 4,
   ),
   'demoLab': CampusPunchline(
-    ('Stay and run the full lab', '我留下跑完整实验'),
-    ('Go to the con first', '我先去漫展'),
+    ('Stay and run the full lab', '留下来跑完实验'),
+    ('Go to the con first', '先去漫展'),
     (
       'I stayed for the full run and saved my baseline plot. By the time I looked up, the con group photo had already landed in the chat.',
-      '我留下来跑完了完整实验，baseline 图稳稳存好。一抬头，群里已经发了漫展大合照。'
+      '我把基线图存好，拿起手机时，朋友已经把漫展合照发过来了'
     ),
     (
       'I made the con check-in on time. The GPU and its queue can wait for my next slot.',
-      '我保住了漫展检票时间，玩得很尽兴。显卡和它的长队就留待以后再排。'
+      '我赶上了检票，把没跑的那组实验记在了明天的安排里'
     ),
-    ('The last GPU', '最后一张活着的显卡'),
+    ('The last GPU', '基线结果图'),
+  ),
+};
+
+const campusEventResults = <String, CampusCopy>{
+  'peer': (
+    'We read the opening together and marked the sentence that needed an example.',
+    '我读完开头，圈出了一句没看懂的地方。同学说他也卡在那儿，准备换个例子'
+  ),
+  'source': (
+    'I left lunch with a page of interview notes.',
+    '午饭后聊了半个小时，笔记记了满满一页'
+  ),
+  'help': (
+    'We traced the error to the input on the first line.',
+    '我把报错重现给助教看。两个人从第一行查起，很快找到了问题'
+  ),
+  'club': (
+    'We finally got through the whole song together.',
+    '半小时刚好够用，这次我们从头到尾合了一遍'
+  ),
+  'data': (
+    'I checked the columns and noted which one was missing.',
+    '我把列名和说明挨个对了一遍，还真少了一列，幸好没直接开始跑'
+  ),
+  'family': (
+    'I sent a dinner photo and got one back from home.',
+    '我拍了晚饭发过去，家里也回了一张。今天两边居然都吃了番茄炒蛋'
+  ),
+  'fair': (
+    'The alum asked about my project and told me what to show first next time.',
+    '校友听完我的项目，指着其中一页说：“下次可以先讲这个”'
+  ),
+  'gcc': (
+    'We picked a topic and divided up the first round of interviews.',
+    '群里投完票，我们把题目定了，顺手分好了第一轮谁去问谁'
+  ),
+  'rain': (
+    'We watched the rain from a table by the window.',
+    '我们找了张靠窗的桌子喝茶。等雨停了，反倒都不想走了'
+  ),
+  'lab': (
+    'I saved the results and the run configuration before logging out.',
+    '退出机位之前，我把图和配置都拷回来了'
+  ),
+  'travel': (
+    'I took the afternoon train and made it back for dinner.',
+    '我赶上了那班车，在昆山逛了一下午，回来还赶上了晚饭'
+  ),
+  'mock': (
+    'On my second try I could explain the project in a minute.',
+    '第一遍还没讲到结果时间就到了。第二遍少讲了两句背景，正好一分钟'
+  ),
+  'archive': (
+    'I reran the original settings and got the same curve.',
+    '照着原配置又跑了一遍，两条曲线对上了。这回我把步骤也记下来了'
+  ),
+  'cc3': (
+    'Arguing the other side made me reread the evidence.',
+    '真换到另一边才发现，同一条例子还能这样讲'
+  ),
+  'band': (
+    'I caught the first song. My friend waved from the stage.',
+    '我刚坐下，第一首歌就开始了。朋友在台上看见我，还冲我挥了下手'
+  ),
+  'poster': (
+    'My neighbor could finally tell the two curves apart.',
+    '我把图例换成了方法名，隔壁组的同学这次一眼就看明白了'
+  ),
+  'volunteer': (
+    'By the second game the new players were teaching each other.',
+    '第一局我还在挨个讲规则，第二局他们已经会互相提醒了'
+  ),
+  'swim': ('I got in a few laps before dinner.', '我趁泳池人少游了几个来回，出来的时候刚好饿了'),
+  'mentor': (
+    'I sent the result back to my advisor with a question.',
+    '照着老师的建议跑了一次，我把结果和一个没想通的问题一起回了过去'
+  ),
+  'cat': (
+    'The care team said to let the cat sleep, so I pulled up another chair.',
+    '照护组说让它接着睡就行。我从旁边拖了把椅子回来'
+  ),
+  'work': (
+    'I found yesterday’s backup and copied the files back.',
+    '昨天那份备份还在。我把文件拷回来，又看了一遍，好在都能打开'
+  ),
+  'music': (
+    'I slipped into the seat my friend had saved just as the music started.',
+    '刚坐到朋友留的位置上，台上就开始唱了'
+  ),
+  'canteen': (
+    'The counter cooked me a fresh serving.',
+    '窗口看了一眼就给我重新做了一份，我坐下来总算能安心吃了'
+  ),
+  'ac': (
+    'The room finally warmed up after someone reset the thermostat.',
+    '宿管帮我重新调了一下，回屋坐了会儿，吹出来的风总算是热的了'
+  ),
+  'innovation': (
+    'We read the abstract one last time and sent the proposal in.',
+    '我跟队友把摘要从头念了一遍，改掉一句拗口的话，赶在截止前交上去了'
+  ),
+  'boardLost': (
+    'Someone had handed my board in at Lost and Found.',
+    '失物招领那块板底下有我贴的贴纸，确实是我的'
+  ),
+  'takeout': (
+    'I ate something hot and messaged the restaurant about the mix-up.',
+    '我给店家发了取餐架的照片，先去食堂吃了碗热的'
+  ),
+  'washer': (
+    'The owner came downstairs and freed up the machine.',
+    '我在群里问了一声，楼上同学很快下来把衣服拿走了'
+  ),
+  'dryer': (
+    'I hung the hoodie up and wore a different one to dinner.',
+    '我把卫衣挂起来，换了件干的出门，刚好赶上吃饭'
+  ),
+  'dinner': (
+    'I put my laptop away and joined my friends for dinner.',
+    '我收了电脑赶过去，他们连我平时爱点的菜都记得'
+  ),
+  'online': (
+    'We played a round, said goodnight and logged off.',
+    '我们打完那把就下线了，临走还约了下次有空再玩'
+  ),
+  'desk': (
+    'I got the experiment running before I left my desk.',
+    '今天那组实验终于跑起来了。我把日志存好才关电脑'
   ),
 };
 
 const _messageSeeds = <(String, CampusCopy, CampusCopy, String)>[
   (
     'makeupReview',
-    ('A makeup slot opened', '老师开了一个补交窗口'),
+    ('A makeup slot opened', '作业还能补交'),
     (
       'One older submission is still outstanding. This slot can clear it, if I make room.',
-      '之前还有一项提交积压。挤出这段时间，就能补上它。'
+      '老师把提交入口又打开了，上次漏交的作业还能补'
     ),
     'academic'
   ),
   (
     'lessonOffline',
-    ('The tutorial froze at 99%', '教程缓冲到 99% 就卡住了'),
+    ('The tutorial froze at 99%', '教程卡在 99%'),
     (
       'The assignment is open. The only chapter I need is stuck on a spinning circle.',
-      '作业已经打开。偏偏我缺的那一节教程只剩一个转圈。'
+      '前几节都能看，偏偏作业要用的那节一直在转圈'
     ),
     'academic'
   ),
   (
     'cloudHold',
-    ('The cloud lab wants another sign-in', '云实验室突然不让我进'),
+    ('The cloud lab wants another sign-in', '云实验室要重新登录'),
     (
       'My job reached the front of the queue just as the account asked for verification.',
-      '作业刚排到第一，账号突然跳出了验证。'
+      '我的任务终于排到第一个了，屏幕上却弹出了登录验证'
     ),
     'research'
   ),
   (
     'cultureAfterparty',
-    ('The culture stall saved me a seat', '文化展的朋友给我留了座'),
+    ('The culture stall saved me a seat', '收完摊去吃点东西'),
     (
       'After we packed up the stall, the crew invited me back for a language café and leftover snacks.',
-      '收完摊后，群里叫我去语言咖啡桌，还说给我留了零食。'
+      '刚才一起摆摊的同学发来消息：“我们在语言咖啡桌这边，给你留了点吃的，来吗？”'
     ),
     'life'
   ),
   (
     'hackSprint',
-    ('The prototype broke before the pitch', '路演前原型突然跑不起来'),
+    ('The prototype broke before the pitch', 'HackDKU 上台前出了点问题'),
     (
       'Our hackathon slot is next. I can cut the broken screen and demo the part we actually tested.',
-      '黑客松下一个就轮到我们。现在还能砍掉坏掉的页面，演示跑过测试的部分。'
+      '再过一组就轮到我们了，偏偏有个页面打不开。队友问：“要不先演示另外两个功能？”'
     ),
     'research'
   ),
@@ -620,196 +748,196 @@ const _messageSeeds = <(String, CampusCopy, CampusCopy, String)>[
     ('EAP peer review moved up', 'EAP 互评提前了'),
     (
       'The class chat says peer review moved up—I can check a draft before tonight or keep my schedule.',
-      '群通知说 EAP 互评提前了——我可以在今晚前帮忙看一段开头，或者先按原计划走。'
+      '同学把草稿发给我：“你今晚有空吗？想麻烦你帮我看看开头”'
     ),
     'life'
   ),
   (
     'expo',
-    ('One last club table', '社团展最后一摊'),
+    ('One last club table', '桌游摊缺个人'),
     (
       'The board game club needs one extra pair of hands at the expo table.',
-      '社团展桌游摊发来通知，正好缺我这一个帮手。'
+      '桌游社的朋友发来消息，第一桌来了几个新手，问我能不能过去教一局'
     ),
     'life'
   ),
   (
     'source',
-    ('GChina interview window', 'GChina 校园访谈'),
+    ('GChina interview window', '午饭后的校园访谈'),
     (
       'My campus interview slot just opened right after lunch.',
-      '我的校园访谈窗口刚好排在午饭后，去不去得现在定。'
+      'GChina 的访谈约在午饭后。对方想确认我去不去，好把时间留出来'
     ),
     'research'
   ),
   (
     'shuttle',
-    ('Last shuttle to the con', '漫展末班车'),
+    ('Last shuttle to the con', '去漫展的末班车'),
     (
       'My con ticket is already in my phone, and the last shuttle leaves from the gate soon.',
-      '漫展电子票就在我手机里，校门口末班车马上要发了。'
+      '票已经买好了，再不收拾东西，校门口那班车就要走了'
     ),
     'life'
   ),
   (
     'help',
-    ('TA office hours still open', '助教还没走'),
+    ('TA office hours still open', '助教还在办公室'),
     (
       'The TA is still in the lab if I bring the shortest bug that breaks my code.',
-      '助教还没走，我现在带着最短的报错例子过去还来得及。'
+      '那个报错我查了半天。助教说他还在，让我带电脑过去看看'
     ),
     'research'
   ),
   (
     'club',
-    ('Rehearsal room opened up', '排练房空出来了'),
+    ('Rehearsal room opened up', '排练室有人退订了'),
     (
       'The booking system shows the rehearsal room is free for another half hour.',
-      '预约系统提示排练房还能多用半小时，我正好可以去练一段。'
+      '刚看到预约提醒，排练室空了半小时，够我们把那首歌再过一遍'
     ),
     'life'
   ),
   (
     'data',
-    ('My dataset finally arrived', '数据终于传完了'),
+    ('My dataset finally arrived', '数据下好了'),
     (
       'The download notification just popped up—I can verify the columns right now.',
-      '下载完成的通知刚弹出来，我现在可以先把列名检查一遍。'
+      '等了一下午，总算下完了。我想先打开看看，每一列跟说明里写的是不是一样'
     ),
     'research'
   ),
   (
     'family',
-    ('Dinner check-in from home', '家里问我吃了没'),
+    ('Dinner check-in from home', '家里问我吃饭了没'),
     (
       'Family chat popped up asking for a photo of tonight’s dinner.',
-      '家庭群弹出消息，问我今晚吃没吃饭、顺手发张照片。'
+      '家里发来一句：“今晚吃什么呀？拍张照片给我们看看”'
     ),
     'life'
   ),
   (
     'fair',
-    ('Career fair slot opened', '招聘会有空位'),
+    ('Career fair slot opened', '去招聘会见见校友'),
     (
       'An alum chat slot opened up where I can walk through my first project.',
-      '招聘会空出一个交流位，我可以趁机聊聊我的第一个项目。'
+      '午饭后有位校友在招聘会，我正好可以拿上自己做的项目去跟人聊聊'
     ),
     'life'
   ),
   (
     'baseline',
-    ('A lab machine just freed up', '实验室空出机位'),
+    ('A lab machine just freed up', '实验室空出一台机器'),
     (
       'Lab notice: one machine freed up, enough for me to run a baseline before closing.',
-      '实验室通知：空出一台机器，关门前正好够我塞一次 baseline。'
+      '群里有人说机器用完了。现在开始跑的话，关门前应该能拿到基线结果'
     ),
     'research'
   ),
   (
     'gcc',
-    ('GCC group topic vote', 'GCC 组里要定题'),
+    ('GCC group topic vote', '小组还没定题'),
     (
       'Group chat poll: energy use or food waste? I need to help lock our starting point.',
-      '小组群在催定题：能耗还是食物浪费？我得先帮大家把方向定下来。'
+      '群里一半人想做校园能耗，一半人想做食物浪费，大家在等我投最后一票'
     ),
     'research'
   ),
   (
     'rain',
-    ('Rain changed my afternoon', '下雨改约'),
+    ('Rain changed my afternoon', '下雨了，飞盘打不成了'),
     (
       'Weather alert cancelled frisbee—I can switch to tea indoors instead.',
-      '下雨通知把飞盘吹没了，我正好改去室内喝杯茶。'
+      '场地上都是水。有人提议：“反正都出来了，要不进去喝杯茶？”'
     ),
     'life'
   ),
   (
     'lab',
-    ('My lab script finished', '实验结果出来了'),
+    ('My lab script finished', '实验跑完了'),
     (
       'Terminal ping: my script finished, and I should save a plot before the slot closes.',
-      '终端提示脚本跑完了，我得在机位关闭前把图存下来。'
+      '终端里已经有结果了，趁机位还没收回，我得把图和日志一起存下来'
     ),
     'research'
   ),
   (
     'travel',
-    ('Kunshan afternoon train', '昆山小旅行'),
+    ('Kunshan afternoon train', '下午去昆山逛逛'),
     (
       'If I catch the next train, I can explore town and still make it back by dinner.',
-      '赶上下一班车的话，我能出去逛一圈，晚饭前还能回学校。'
+      '下一班车还有一会儿，现在出门正好能逛一圈，晚饭前回来'
     ),
     'life'
   ),
   (
     'mock',
-    ('Pop-up mock interview', '临时模拟面试'),
+    ('Pop-up mock interview', '多了个模拟面试名额'),
     (
       'There’s an open slot to practice pitching my project in one minute.',
-      '临时空出一个模拟面试位，我可以练练一分钟讲完我的项目。'
+      '学长说还有个空位，要我试试能不能用一分钟讲清楚自己做的项目'
     ),
     'life'
   ),
   (
     'archive',
-    ('Reproduce my own plot', '从头复现那张图'),
+    ('Reproduce my own plot', '这张图能再跑出来吗？'),
     (
       'My chart looks great, so I should verify I can reproduce it cleanly from scratch.',
-      '那张图看着不错，但我最好现在从头再跑一遍确认能复现。'
+      '整理笔记才发现，我忘了记这张图是怎么跑的。幸好原来的配置还在'
     ),
     'research'
   ),
   (
     'cc3',
-    ('CC3 debate side swap', 'CC3 讨论临时换边'),
+    ('CC3 debate side swap', 'CC3 讨论要换边'),
     (
       'Seminar update: we’re swapping one piece of evidence with the other group.',
-      '研讨课通知临时换边，我得先和另一组交换一条证据。'
+      '老师让两组交换立场。刚才我们用来反驳对方的例子，现在得换个角度讲'
     ),
     'research'
   ),
   (
     'band',
-    ('Friends on stage tonight', '今晚礼堂有演出'),
+    ('Friends on stage tonight', '今晚朋友上台'),
     (
       'There’s an aisle seat waiting for me if I step away from my desk now.',
-      '礼堂过道边给我留了座，我现在合上电脑刚好赶得上。'
+      '朋友把座位号发给我：“过道边那个给你留着，开场前来就行”'
     ),
     'life'
   ),
   (
     'poster',
-    ('One-page poster fix', '还有一页海报要改'),
+    ('One-page poster fix', '海报上的图看不明白'),
     (
       'My figure legend needs a rewrite so someone outside the lab can actually read it.',
-      '我的海报图例太硬核了，得改成隔壁组也能看懂的版本。'
+      '隔壁组的同学看了半天，指着两条线问：“哪条才是你的结果？”'
     ),
     'research'
   ),
   (
     'farewell',
-    ('Last board game night', '这学期最后一局桌游'),
+    ('Last board game night', '放假前再玩一局'),
     (
       'Group chat ping: one last short round before everyone packs up for break.',
-      '群里发来最后一局桌游召集，大家放假前正好凑一桌。'
+      '桌游群里有人问：“走之前还能凑一桌吗？差一个人”'
     ),
     'life'
   ),
   (
     'volunteer',
-    ('Expo volunteer ping', '社团招募志愿者'),
+    ('Expo volunteer ping', '帮社团带一桌新人'),
     (
       'The expo booth needs someone to host the opening table for an hour.',
-      '社团展发通知招志愿者，我可以去帮忙带开场第一桌。'
+      '下午的社团展缺人教规则，朋友问我能不能去带第一桌'
     ),
     'life'
   ),
   (
     'swim',
-    ('Pool lane wide open', '泳池空道提醒'),
+    ('Pool lane wide open', '晚饭前去游泳'),
     (
       'The gym tracker shows open lanes—I could squeeze in a quiet swim before dinner.',
-      '场馆提示泳池有空道，晚饭前我去游一会儿肯定很解压。'
+      '泳池这会儿人少，我的泳衣也在宿舍，吃饭前来得及游一会儿'
     ),
     'life'
   ),
@@ -818,70 +946,70 @@ const _messageSeeds = <(String, CampusCopy, CampusCopy, String)>[
     ('SRS research rehearsal', '暑研汇报彩排'),
     (
       'Because I did Summer SRS, I’m invited to rehearse Q&A before the showcase.',
-      '因为我参加过暑研 SRS，汇报彩排通知我去做第一轮问答热身。'
+      '暑研时的队友问我要不要一起彩排，顺便互相问几个台下可能会问的问题'
     ),
     'research'
   ),
   (
     'mentor',
-    ('Mentor feedback arrived', '导师回了项目提纲'),
+    ('Mentor feedback arrived', '导师回邮件了'),
     (
       'Inbox ping: my mentor suggested running one tiny test before writing another page.',
-      '邮箱提醒：导师回了我的提纲，建议我先跑一个小测试再写下一页。'
+      '导师在提纲旁边留了句话：“这个想法可以试试，先跑一次看看结果？”'
     ),
     'research'
   ),
   (
     'cat',
-    ('Campus cat diplomacy', '小猫外交'),
+    ('Campus cat diplomacy', '我的椅子上睡了只猫'),
     (
       'A campus cat claimed my study chair. APA notice reminds me to leave feeding to the care team.',
-      '一只校园小猫占了我的自习椅。APA 公告提醒我把投喂交给照护组。'
+      '我回来时，猫已经在椅子上睡着了。旁边贴着照护组的提醒，让大家别自己喂'
     ),
     'life'
   ),
   (
     'work',
-    ('My /work directory looks empty', '/work 突然空了'),
+    ('My /work directory looks empty', '我的 /work 文件去哪儿了？'),
     (
       'My mock cluster shows an empty /work folder. Should I check the backup or finish my homework?',
-      '模拟集群里我的 /work 目录突然空了。我是先找备份，还是先赶作业？'
+      '登录模拟集群一看，昨天的文件找不到了。我记得还存过一份备份'
     ),
     'research'
   ),
   (
     'music',
-    ('Music Night + starts in 10', 'Music Night + 十分钟后开场'),
+    ('Music Night + starts in 10', 'Music Night + 快开场了'),
     (
       'The stage starts in ten minutes and there’s a seat saved for me near the front.',
-      '演出十分钟后开场，前排已经给我占好了位。'
+      '朋友说前排还有座，离开场只剩十分钟了'
     ),
     'life'
   ),
   (
     'canteen',
-    ('Lunch, interrupted', '食堂午饭暂停'),
+    ('Lunch, interrupted', '这份午饭好像没熟'),
     (
       'That bite looks suspiciously undercooked. I should swap it and let the counter know.',
-      '这一口看着有点生。我得找窗口换一份，顺便提醒一下阿姨。'
+      '咬了一口觉得不对劲，我想端回窗口问问能不能换一份'
     ),
     'life'
   ),
   (
     'ac',
-    ('The thermostat disagrees with winter', '空调正在反季节运行'),
+    ('The thermostat disagrees with winter', '宿舍空调怎么在制冷？'),
     (
       'It is freezing outside, and my dorm AC somehow locked itself onto Cooler.',
-      '外面冷得要命，我屋里的空调居然倔强地开了制冷。'
+      '外面已经够冷了，出风口还在吹冷风。我又看了一眼遥控器，真是雪花图标'
     ),
     'life'
   ),
   (
     'exhibit',
-    ('Pop-up exhibit at AB / HUM', 'AB / HUM SPACE 看展'),
+    ('A friend’s photography show', '去看朋友的摄影展'),
     (
-      'Campus notice: a tiny student exhibition is up right now and the artist is still there.',
-      '校园通知说 AB / HUM 有个小展，作者本人正好还在现场。'
+      'A friend has photos up in the Academic Building. She wants to show me her favorite print this afternoon.',
+      '朋友的照片在学术楼展出来了。她说下午会在，想当面给我看她最喜欢的那张'
     ),
     'life'
   ),
@@ -890,133 +1018,133 @@ const _messageSeeds = <(String, CampusCopy, CampusCopy, String)>[
     ('Innovation proposal due tonight', '大创申报今晚截止'),
     (
       'I have a topic, a plan, and half an abstract. Should I push it over the line tonight?',
-      '我有题目、有思路，还有半份摘要。今晚冲不冲提交？'
+      '题目已经定了，摘要还差半页。队友问：“今晚要不要一起写完交上去？”'
     ),
     'research'
   ),
   (
     'teammate',
-    ('Someone actually read the doc', '共享文档被认真改好了'),
+    ('Someone actually read the doc', '队友把图改好了'),
     (
       'Notification: three genuinely useful edits landed on our draft and the broken chart is fixed.',
-      '文档通知：有人真的认真读了稿，还顺手修好了我那张坏掉的图。'
+      '打开共享文档，昨天对不上的那张图已经改好了，旁边还留着怎么算的'
     ),
     'academic'
   ),
   (
     'group',
-    ('The 2 a.m. group doc ping', '凌晨两点的共享文档提醒'),
+    ('The 2 a.m. group doc ping', '凌晨两点的小组消息'),
     (
       'The shared doc says “almost done.” I opened it and found one freshly bolded title.',
-      '共享文档状态写着「快写完了」。我点进去一看，里面只多了一个加粗标题。'
+      '队友说“快写完了”。我点开共享文档，昨天那行标题倒是加粗了'
     ),
     'academic'
   ),
   (
     'boardLost',
-    ('My skateboard went missing', '我的滑板找不到了'),
+    ('My skateboard went missing', '门口的滑板不见了'),
     (
       'The rack outside is empty. Check Lost & Found now, or just walk to class on time?',
-      '门口滑板架空了。我是先去失物招领，还是先走去上课？'
+      '我把滑板停在门口，上完课回来却没看见。要不要先去失物招领问问？'
     ),
     'life'
   ),
   (
     'takeout',
-    ('My noodles vanished', '我的外卖不见了'),
+    ('My noodles vanished', '我的面不在外卖架上'),
     (
       'The pickup shelf has every order on campus except my noodles. Time for dinner plan B?',
-      '外卖架上全校的饭都在，唯独没有我的面。晚饭要不要换方案？'
+      '取餐照片里明明有这碗面，我在架子上找了两遍，就是没找着'
     ),
     'life'
   ),
   (
     'washer',
-    ('Laundry queue drama', '洗衣机吞钱了'),
+    ('Laundry queue drama', '洗衣机里还有衣服'),
     (
       'The machine took my payment, and there are still somebody else’s wet clothes inside.',
-      '扫码扣完钱我才发现，滚筒里还躺着别人的湿衣服。'
+      '扫完码才看见，上一筒衣服还没拿走，钱倒是已经扣了'
     ),
     'life'
   ),
   (
     'dryer',
-    ('My hoodie is still damp', '烘干机烘不干'),
+    ('My hoodie is still damp', '卫衣还是湿的'),
     (
       'Two cycles later my hoodie is still damp, and dinner plans are starting soon.',
-      '转了两轮我的卫衣还是湿的，而晚饭约会马上就要开始了。'
+      '烘了两轮，袖口一捏还有水。朋友已经在问我几点出门吃饭了'
     ),
     'life'
   ),
   (
     'dinner',
-    ('Dinner table for four', '晚饭聚餐差我一个'),
+    ('Dinner table for four', '晚饭给我留了位'),
     (
       'The dinner chat says one seat is left for me—can I close my laptop now?',
-      '聚餐群说就差我一个人了，我现在能把电脑合上吗？'
+      '群里发来一张桌子的照片：“给你留了个位子，什么时候到？”'
     ),
     'life'
   ),
   (
     'online',
-    ('One quick online round', '联机再来一把'),
+    ('One quick online round', '来打一把吗？'),
     (
       'Lobby invite popped up. One quick round fits if I start right now.',
-      '游戏房间邀请弹了出来。现在开刚好能打一把。'
+      '朋友发来组队邀请，说打完这把就下。我看了眼时间，还来得及'
     ),
     'life'
   ),
   (
     'desk',
-    ('Quiet desk, open terminal', '工位还有一盏灯'),
+    ('Quiet desk, open terminal', '工位终于安静了'),
     (
       'My desk is finally quiet, and I have just enough time to run one small experiment.',
-      '工位终于安静下来，这段空档刚好够我跑一个小实验。'
+      '旁边的讨论刚结束，正好有段整块时间，我想把今天那组实验跑完'
     ),
     'research'
   ),
   (
     'diceThesis',
-    ('Emergency summons from the board game club', '桌游社发布紧急召集令'),
+    ('Emergency summons from the board game club', '桌游社临时缺个人'),
     (
       'Club ping: their last player left to write a thesis, and my own deadline is suspiciously close.',
-      '桌游社发来紧急召集：最后一位玩家去写论文了，而我自己的 DDL 好像也不太远。'
+      '本来约好的人回去改论文了，群里问谁能顶一下。我看了眼自己的作业，还差一页'
     ),
     'life'
   ),
   (
     'posterBlank',
-    ('The printer went minimalist on me', '打印机突然走极简主义'),
+    ('The printer went minimalist on me', '海报只印出了二维码'),
     (
       'My research poster came out blank except for a QR code that opens today’s lunch menu.',
-      '我刚打出来的科研海报一片空白，只剩一个扫进去是午餐菜单的二维码。'
+      '打印机吐出来一大张白纸，中间就一个码。我扫了一下，居然是食堂菜单'
     ),
     'research'
   ),
   (
     'washerUnion',
-    ('The washer took my money again', '洗衣机又吞我钱了'),
+    ('The washer took my money again', '钱扣了，洗衣机没动'),
     (
       'It took my payment, stayed silent, and still has somebody else’s wet laundry inside.',
-      '钱刚扣完，机器纹丝不动，里面还躺着别人的湿衣服。'
+      '我在机器前等了半天。门没开，滚筒也没转，里面还有一双不知是谁的袜子'
     ),
     'life'
   ),
   (
     'gpuAuction',
-    ('The last working GPU has a waitlist', '唯一能跑的显卡挂了排队表'),
+    ('The last working GPU has a waitlist', '排队等实验室的显卡'),
     (
       'Lab whiteboard says “one small test each.” The person ahead of me asks if 80 epochs counts as one.',
-      '实验室白板写着「每人一个小测试」。排在我前面的人问，80 个 epoch 算不算一个。'
+      '白板上写着每人先跑一组。前面那位回头问：“我这一组要跑八十轮，也算一组吧？”'
     ),
     'research'
   ),
   (
     'dumplingAlibi',
-    ('My dumpling has retained counsel', '我的饺子已经请了律师'),
+    ('My dumpling has retained counsel', '这盘饺子好像没熟'),
     (
       'This dumpling looks suspiciously undercooked. Its defence is that it was only “lightly steamed.”',
-      '我碗里这颗饺子看着没熟。它的辩词是，自己只是「轻蒸了一下」。'
+      '我把饺子掰开拍给室友看。室友回了句：“你还是先拿回窗口问问吧”'
     ),
     'life'
   ),
@@ -1027,77 +1155,77 @@ const _demoMessage = CampusMessage(
     ('One GPU. One con ticket.', '一张显卡，一张漫展票'),
     (
       'My CS 306 homework is almost done. The lab just pinged that one GPU is free, and my con ticket gate opens soon.',
-      '我的作业还剩一点，实验室群刚通知空出一张显卡，手机里那张漫展票再过一会儿就要检票。'
+      '作业还差一点就写完了。实验室刚空出一张显卡，漫展那边也快开始检票了'
     ),
     CampusTask('demoLab', ('Lab', '跑实验'),
-        ('Save a baseline plot.', '留下一张 baseline 图。'), 'research', 2, 10,
+        ('Save a baseline plot.', '留下一张 baseline 图'), 'research', 2, 10,
         from: 3, until: 6));
 
 // A run keeps its encounter so a reload or the diary shows the same scene.
 const _firstMeetings = <(CampusCopy, CampusCopy, CampusCopy)>[
   (
-    ('After class', '下课的走廊'),
+    ('After class', '下课以后'),
     (
       'Outside the lecture hall, {name} asks me about the last proof.',
-      '教学楼走廊里，{name}翻开笔记，问我最后那步证明是怎么写的。'
+      '{name}在走廊叫住我，把笔记翻到最后一行：“老师这一步怎么推的？我没跟上”'
     ),
-    ('Compare notes', '一起对笔记')
+    ('Compare notes', '一起看看笔记')
   ),
   (
-    ('At the whiteboard', '教室后排的白板'),
+    ('At the whiteboard', '教室后面的白板'),
     (
       'After class, {name} draws a counterexample and passes me the pen.',
-      '课后，{name}在白板上画了个反例，把笔递给我，让我接着画。'
+      '人都快走光了，{name}还在白板上画图。看见我过来，就把笔递给我：“你说的反例长什么样？”'
     ),
-    ('Finish the diagram', '一起把图画完')
+    ('Finish the diagram', '接过笔画给对方看')
   ),
   (
     ('At the project fair', '大创招募摊位'),
     (
       'At the project fair, {name} asks which part of a prototype I would build first.',
-      '大创招募摊位前，{name}摊开草图，问我最想先做哪一块。'
+      '{name}把项目草图往我这边推了推：“你要是来，最想做哪一块？”'
     ),
-    ('Sketch an idea', '一起画出第一版')
+    ('Sketch an idea', '坐下聊聊想法')
   ),
   (
-    ('The makerspace demo', '创客空间的大创演示'),
+    ('The makerspace demo', '大创演示前'),
     (
       'A sensor comes loose. {name} holds the board while I reconnect it.',
-      '大创演示前传感器松了。{name}扶着板子，给我腾出位置接线。'
+      '轮到演示才发现有根线松了。{name}帮我扶住板子：“你接吧，我拿着”'
     ),
-    ('Fix the demo together', '一起修好演示装置')
+    ('Fix the demo together', '一起把线接好')
   ),
   (
-    ('Club night', '活动室的桌游夜'),
+    ('Club night', '社团桌游夜'),
     (
       'There is one empty chair at the club table. {name} deals me in.',
-      '社团活动室刚好空了一把椅子。{name}给我发了牌，带我走第一轮。'
+      '{name}往旁边挪了挪：“坐这儿吧，你第一次玩？我边玩边教你”'
     ),
     ('Pull up a chair', '坐下来玩一局')
   ),
   (
-    ('Packing up the club booth', '广场上的社团摊位'),
+    ('Packing up the club booth', '社团收摊时'),
     (
       'A gust lifts the club banner. {name} catches one end and calls me over.',
-      '社团收摊时一阵风掀起横幅，{name}抓住一边，喊我帮忙压住另一边。'
+      '横幅被风吹起来，{name}一手抓住一角，冲我喊：“快，帮我按一下那头！”'
     ),
-    ('Pack up together', '一起收摊')
+    ('Pack up together', '过去搭把手')
   ),
   (
-    ('The group assignment', '图书馆的小组作业'),
+    ('The group assignment', '图书馆的小组讨论'),
     (
       'In a library study room, {name} notices our slides disagree and opens the data with me.',
-      '图书馆讨论间里，{name}发现两页幻灯片的数据对不上，叫我一起查原表。'
+      '{name}指着两页幻灯片问：“这两个数怎么不一样？咱们看看原表吧”'
     ),
-    ('Check the figures', '一起核对原表')
+    ('Check the figures', '一起核对数字')
   ),
   (
-    ('One last rehearsal', '自习室的小组彩排'),
+    ('One last rehearsal', '小组汇报彩排'),
     (
       'During our group rehearsal, {name} offers to practise a tricky handoff with me.',
-      '小组作业彩排总卡在换人那一句。大家散了，{name}留下来和我把这一段顺了两遍。'
+      '我们每次换人讲都会卡一下。散场时，{name}问我：“要不留下来，把接话那句再练一遍？”'
     ),
-    ('Practise the handoff', '留下来一起排练')
+    ('Practise the handoff', '留下来再练一遍')
   ),
 ];
 
@@ -1105,15 +1233,15 @@ const _relationshipStories = <String,
     (CampusBond, CampusCopy, CampusCopy, CampusCopy, CampusCopy, bool)>{
   'friendTea': (
     CampusBond.friendship,
-    ('Tea after class', '下课一起喝茶'),
+    ('Tea after class', '下课去喝茶'),
     (
       '{name} has a free hour after class and asks to get tea together.',
-      '{name}下课后正好有空，问要不要一起喝杯茶。'
+      '{name}在教室门口等我：“下一节有课吗？要不要一起去喝杯茶？”'
     ),
-    ('Get tea and catch up', '一起喝茶聊聊'),
+    ('Get tea and catch up', '一起去喝茶'),
     (
       'We made time to catch up and talked about how the semester is going.',
-      '我们留了点时间喝茶，也聊了聊这学期过得怎么样。'
+      '本来只打算喝一杯，聊起选课，坐着坐着就快到晚饭了'
     ),
     false
   ),
@@ -1122,40 +1250,40 @@ const _relationshipStories = <String,
     ('Office hours over coffee', '和教授喝杯咖啡'),
     (
       '{name} sketches two paths through a maze on a napkin. Which one reaches the lost USB drive?',
-      '{name}在餐巾纸上画了个迷宫：实验室丢的 U 盘会在哪条路上？'
+      '喝咖啡时，{name}听说我在找实验室的 U 盘，拿餐巾纸画了张路线图，让我顺着找找'
     ),
-    ('Try the napkin maze', '接过餐巾纸找 U 盘'),
+    ('Try the napkin maze', '拿着图去找 U 盘'),
     (
       'We found the drive and stayed to talk about graph search.',
-      '我们找到了 U 盘，顺势聊起图搜索。'
+      'U 盘真在那儿。回来一看，刚才那张草图正好能拿来讲图搜索'
     ),
     false
   ),
   'lakePicnic': (
     CampusBond.friendship,
-    ('Picnic by the lake', '和朋友湖边野餐'),
+    ('Picnic by the lake', '去湖边野餐'),
     (
       '{name} brought a picnic blanket but left the snacks on the other side of the garden.',
-      '{name}带了野餐毯，却把零食落在花园另一头。'
+      '{name}刚把野餐毯铺好就想起来了：“零食是不是还在花园那头的长椅上？”'
     ),
-    ('Go find the picnic snacks', '穿过花园去找点心'),
+    ('Go find the picnic snacks', '一起回去拿零食'),
     (
       'We found the snacks and ate by the water until sunset.',
-      '我们找到点心，在湖边一直聊到天黑。'
+      '我们把零食拎回来，坐在湖边聊天，一抬头天都暗了'
     ),
     false
   ),
   'arcadeDate': (
     CampusBond.romance,
-    ('An arcade date', '双人街机约会'),
+    ('An arcade date', '一起打街机'),
     (
       '{name} has one arcade token left and offers me the controls.',
-      '{name}把最后一枚街机币放在我手心，问我要不要一起打个纪录。'
+      '{name}摊开手给我看最后一枚游戏币：“还差一点就破纪录了，再来一把？”'
     ),
-    ('Share the last token', '一起投币开一局'),
+    ('Share the last token', '一起再打一局'),
     (
       'We wrote both our initials on the score screen.',
-      '我们把两个人名字的首字母一起留在排行榜上。'
+      '这次真的上榜了，我们把两个人的名字缩写都留在了屏幕上'
     ),
     true
   ),
@@ -1164,77 +1292,77 @@ const _relationshipStories = <String,
     ('Lunch with the professor', '和教授拼桌吃饭'),
     (
       '{name} asks which lab question I would try with one free afternoon.',
-      '{name}端着餐盘过来，问我：如果有一下午空闲，最想验证哪个猜想？'
+      '{name}端着餐盘坐下来，问我：“要是今天下午都有空，你最想试哪个想法？”'
     ),
-    ('Draw an experiment on a napkin', '在餐巾纸上画个实验'),
+    ('Draw an experiment on a napkin', '边吃边聊实验'),
     (
       'We left lunch with a sketch and a time for the next meeting.',
-      '聊完饭都凉了，纸上多了一个实验，也约好了下次见面。'
+      '聊到最后，我们在餐巾纸背面写下了要跑的第一组实验，还约了下次见面的时间'
     ),
     true
   ),
   'friendProject': (
     CampusBond.friendship,
-    ('A weekend side project', '周末一起做点小东西'),
+    ('A weekend side project', '周末一起做个小项目'),
     (
       'After we got to know each other, {name} suggested building a small project together.',
-      '熟起来以后，{name}提议周末一起做个小项目。'
+      '{name}把上次聊天时想到的点子发了过来：“周末一起试试？先把最想用的功能做出来”'
     ),
-    ('Make a first draft together', '一起做出第一版'),
+    ('Make a first draft together', '一起做第一版'),
     (
       'We made a first version and swapped ideas for the next one.',
-      '我们一起做出了第一版，也对了下次要怎么改。'
+      '第一版总算能用了。我们边试边记，列出了下次最想改的两处'
     ),
     true
   ),
   'clubWelcome': (
     CampusBond.club,
-    ('Try a club session', '去社团体验一晚'),
+    ('Try a club session', '去社团玩一晚'),
     (
       '{name} from the club invites me to meet the group at its welcome session.',
-      '社团的{name}邀请我去体验活动，顺便认识大家。'
+      '{name}问我今晚有没有空：“我们社团有活动，你来吧，我介绍几个人给你认识”'
     ),
-    ('Go to the welcome session', '去参加迎新活动'),
+    ('Go to the welcome session', '去参加迎新'),
     (
       'I got to know the group and helped put things away at the end.',
-      '我认识了几位社团成员，活动结束后也一起收拾了场地。'
+      '刚到时我只认识一个人，散场后已经能边收椅子边跟大家开玩笑了'
     ),
     false
   ),
   'clubShowcase': (
     CampusBond.club,
-    ('Help with the showcase', '一起筹备社团展示'),
+    ('Help with the showcase', '帮忙准备社团展示'),
     (
       'I helped at the club before, so {name} asked me to lead a small part of the showcase.',
-      '上次给社团帮过忙，这次{name}问我愿不愿意负责展示的一小段。'
+      '{name}给我发来展示的流程，问我愿不愿意接其中一段：“上次你给新人讲得挺清楚的”'
     ),
-    ('Take a showcase shift', '认领一段展示安排'),
+    ('Take a showcase shift', '接下这段展示'),
     (
       'I handled my part of the showcase, and we finished packing up together.',
-      '我负责的部分顺利结束，最后和社员一起收了摊。'
+      '一开始我还有点紧张，后来台下有人接话，就越讲越顺了'
     ),
     true
   ),
   'dateInvite': (
     CampusBond.romance,
-    ('Coffee for two', '两个人去喝咖啡'),
+    ('Coffee for two', '单独去喝杯咖啡'),
     (
       '{name} asks if I would like to get coffee together. The invitation is low-pressure.',
-      '{name}问我愿不愿意两个人去喝杯咖啡，没空也可以改天。'
+      '{name}发来消息：“周五下课喝杯咖啡吗？就我们俩”'
     ),
-    ('Accept the coffee invitation', '答应一起去喝咖啡'),
+    ('Accept the coffee invitation', '约好下课见'),
     (
       'We had coffee and agreed we would both like to meet again.',
-      '我们喝了咖啡，也都愿意下次再约。'
+      '喝完谁也没急着走。回去的路上，我们已经在商量下次去哪儿了'
     ),
     false
   ),
   'dateMeet': (
     CampusBond.romance,
-    ('How we met', '我们是怎么认识的'),
-    ('We meet on campus.', '我们在校园里遇见。'),
+    ('How we met', '第一次碰面'),
+    ('We meet on campus.', '我们在学校碰见了'),
     ('Say hello', '打个招呼'),
-    ('We exchanged contacts and agreed to meet again.', '我们交换了联系方式，说好下次见。'),
+    ('We exchanged contacts and agreed to meet again.', '走之前我们加了微信，约好有空再聊'),
     false
   ),
   'dateTogether': (
@@ -1242,32 +1370,33 @@ const _relationshipStories = <String,
     ('Shall we make it official?', '我们要不要在一起？'),
     (
       'After our walk, {name} says they would like to be a couple and asks how I feel.',
-      '散步之后，{name}告诉我，想和我正式交往，也想听听我是怎么想的。'
+      '快走到宿舍时，{name}停了下来：“我挺喜欢你的。你呢？”'
     ),
-    ('I would like that too', '告诉对方，我也想在一起'),
+    ('I would like that too', '说我也喜欢你'),
     (
       'We both said yes and made plans for our first weekend as a couple.',
-      '我们都说了愿意，约好周末一起吃饭。这次可以大方地说是和对象约会了。'
+      '我说我也喜欢。到楼下刚分开，手机上就来了句：“那周末一起吃饭？”'
     ),
     true
   ),
   'dateWalk': (
     CampusBond.romance,
-    ('A second outing', '第二次单独约会'),
+    ('A second outing', '周末再见一面'),
     (
       'After coffee, {name} suggests a weekend walk so we can talk a little more.',
-      '上次喝完咖啡后，{name}提议周末一起散步，再多聊一会儿。'
+      '{name}问我：“周末要出去走走吗？上次你说的那件事我还想听”'
     ),
-    ('Make time for the walk', '留出时间一起散步'),
+    ('Make time for the walk', '一起去散步'),
     (
       'We went for a walk and talked about what we both want next.',
-      '我们一起走了一段路，也聊清楚了两个人接下来想怎么相处。'
+      '我们沿湖走了一圈。我把上次没讲完的事讲完，对方居然还记得里面每个人的名字'
     ),
     true
   ),
 };
 
-CampusRelationshipEpisode? _relationshipEpisode(CampusRun run, String id) {
+CampusRelationshipEpisode? _relationshipEpisode(CampusRun run, String id,
+    {RelationshipCopy? savedContact}) {
   if (run.pendingRelationship?.id == id) return run.pendingRelationship;
   final story = _relationshipStories[id];
   final custom = run.relationships.custom;
@@ -1277,14 +1406,11 @@ CampusRelationshipEpisode? _relationshipEpisode(CampusRun run, String id) {
     return CampusRelationshipEpisode(
         id: id,
         bond: custom.bond,
-        contact: run.contact(custom.bond),
+        contact: run.relationships.contact(custom.bond),
         title: (custom.title, custom.title),
         message: (custom.message, custom.message),
         action: (custom.action, custom.action),
-        success: (
-          'I followed through on “${custom.title}”.',
-          '我完成了「${custom.title}」。'
-        ),
+        success: ('I followed through on “${custom.title}”.', '我们按约定见了面'),
         affinity: custom.affinity);
   }
   if (story == null) return null;
@@ -1296,7 +1422,7 @@ CampusRelationshipEpisode? _relationshipEpisode(CampusRun run, String id) {
               ('Coffee by the library', '图书馆外的咖啡车'),
               (
                 'Outside the library, {name} saves me a place by the coffee cart. We stay after our cups are empty.',
-                '图书馆门口的咖啡车边，{name}给我留了个位置。聊到杯子都空了，谁也没急着走。'
+                '{name}从图书馆门口的咖啡车旁招手：“我刚排到，你喝什么？”'
               ),
               defaultAction
             ),
@@ -1304,7 +1430,7 @@ CampusRelationshipEpisode? _relationshipEpisode(CampusRun run, String id) {
               ('The long way by the lake', '沿湖绕一圈'),
               (
                 'After coffee, {name} suggests the lakeside path. We take the long way back.',
-                '喝过咖啡后，{name}说傍晚湖边好看，回宿舍时我们特地绕了远路。'
+                '喝完咖啡，{name}问：“今天晚霞挺好看的，要不沿湖走回去？”'
               ),
               defaultAction
             ),
@@ -1312,13 +1438,13 @@ CampusRelationshipEpisode? _relationshipEpisode(CampusRun run, String id) {
               ('Before we go upstairs', '宿舍楼下的那句话'),
               (
                 'Outside the residence hall, {name} asks if I want to call this a relationship.',
-                '快到宿舍门口，{name}停下来问我：「下次介绍你的时候，我可以说我们在交往吗？」'
+                '快到宿舍门口，{name}停下来问：“那以后介绍你的时候，我可以说你是我对象吗？”'
               ),
               defaultAction
             ),
           _ => (defaultTitle, defaultMessage, defaultAction),
         };
-  final contact = run.contact(bond);
+  final contact = savedContact ?? run.relationships.contact(bond);
   return CampusRelationshipEpisode(
       id: id,
       bond: bond,
@@ -1351,8 +1477,9 @@ Iterable<CampusRelationshipEpisode> campusSharedEpisodes(
           affinity: 0);
       continue;
     }
-    final episode =
-        run.completedCustomInvites[id] ?? _relationshipEpisode(run, id);
+    final episode = run.completedCustomInvites[id] ??
+        _relationshipEpisode(run, id,
+            savedContact: run.professorEncounters['legacy/$id']);
     if (episode != null && episode.bond == bond) yield episode;
   }
 }
@@ -1563,6 +1690,8 @@ CampusMessage campusMessage(CampusRun run) {
           from: 2, until: 7));
 }
 
+bool campusHasMidterm(String course) => !course.startsWith('EAP');
+
 bool campusExamWeek(CampusRun run) =>
     !run.demo && run.week == 1 && run.session.isOdd;
 bool campusStackedTerm(CampusRun run) =>
@@ -1578,169 +1707,212 @@ bool campusPeak(CampusRun run) =>
     campusExamWeek(run) && campusStackedTerm(run) && campusLabMember(run);
 
 const campusRouteTasks = <String, CampusTask>{
+  'clubMusical': CampusTask(
+      'clubMusical',
+      ('See the student musical', '去看音乐剧'),
+      (
+        'A friend in the cast sent me a seat number. They have been rehearsing that opening number for weeks.',
+        '朋友把座位号发给我了。开场那首歌我听他们排了好几周，今晚终于能看整场了'
+      ),
+      'life',
+      2,
+      6),
+  'guestLecture': CampusTask(
+      'guestLecture',
+      ('Catch a talk at the library', '去图书馆听讲座'),
+      (
+        'An artisan is bringing a few pieces to the library. I want to ask how long it took to learn that first piece.',
+        '今天图书馆请了位做昆山传统手艺的师傅，还带了作品来。我想听听他刚入行时是怎么学的'
+      ),
+      'life',
+      1,
+      3),
+  'friendPhoto': CampusTask(
+      'friendPhoto',
+      ('See a friend’s photography show', '去看朋友的摄影展'),
+      (
+        'A friend sent me a photo of the exhibition wall. I recognized the spot by the lake and want to see the print.',
+        '朋友发来一张布展的照片。我一眼就认出了湖边那个拐角，想去看看洗出来的大图'
+      ),
+      'life',
+      1,
+      3),
+  'hackTeam': CampusTask(
+      'hackTeam',
+      ('Join a HackDKU team', '和同学组队参加 HackDKU'),
+      (
+        'Our team has an idea but no demo yet. We booked a room to build the first screen together.',
+        '同学在群里喊人组队。我们约了间讨论室，想先把最想演示的那个功能做出来'
+      ),
+      'life',
+      2,
+      6),
   'labUpdate': CampusTask(
       'labUpdate',
-      ('Deliver this week’s lab update', '交本周的组会更新'),
-      ('The lab needs one plot before Friday’s meeting.', '周五组会前，导师需要一张新结果图。'),
+      ('Deliver this week’s lab update', '准备周五的组会'),
+      (
+        'The lab needs one plot before Friday’s meeting.',
+        '周五要轮到我汇报了，得把这周的结果整理成一张大家都看得懂的图'
+      ),
       'research',
       2,
       5),
   'contact': CampusTask(
       'contact',
-      ('Ask a professor after class', '下课找教授聊选题'),
+      ('Ask a professor after class', '下课找老师聊聊'),
       (
         'Bring one question to office hours and ask to sit in on a lab meeting.',
-        '带一个上课没聊完的问题去办公室，问问能不能旁听组会。'
+        '课上那个问题还没聊完，我想去办公室接着问，也打听一下能不能旁听组会'
       ),
       'research',
       1,
       2),
   'referral': CampusTask(
       'referral',
-      ('Ask a senior for an introduction', '请社团学长帮忙引荐'),
+      ('Ask a senior for an introduction', '请学长介绍一下'),
       (
         'A senior from the club offers an introduction to their lab.',
-        '社团学长说他们组会欢迎旁听，愿意帮你介绍。'
+        '学长说他们组会可以旁听，问我要不要下次跟他一起去'
       ),
       'research',
       1,
       2),
   'pitch': CampusTask(
       'pitch',
-      ('Pitch a student project', '和同学写一页大创构想'),
+      ('Pitch a student project', '和同学一起写大创计划'),
       (
         'Sketch a prototype for an innovation project and ask a mentor for feedback.',
-        '把创新项目的点子画成原型，约导师给一轮反馈。'
+        '我们把想做的事写在一页纸上，打算拿给老师看看，从哪儿开始比较合适'
       ),
       'research',
       1,
       2),
   'visit': CampusTask(
       'visit',
-      ('Visit the lab meeting', '第一次旁听组会'),
+      ('Visit the lab meeting', '第一次去听组会'),
       (
         'The team has replied. Join the discussion and take a small starter task.',
-        '收到上次联系的回复了。去组会听一轮，领一个能独立做的小任务。'
+        '老师回消息了，让我这周过去听听，散会后再聊我能从哪儿做起'
       ),
       'research',
       1,
       3),
   'pilot': CampusTask(
       'pilot',
-      ('Benchmark the baseline', '跑一轮基线'),
+      ('Benchmark the baseline', '先把基线跑一遍'),
       (
         'Fix the evaluation conditions and record your reference measurements.',
-        '固定评测条件，记录参照方法的实际表现。'
+        '先照原来的设置跑一遍，把结果记下来。以后改了东西，才知道有没有用'
       ),
       'research',
       2,
       5),
   'compare': CampusTask(
       'compare',
-      ('Test one change', '只改一个因素，跑对照'),
+      ('Test one change', '跑一组对照实验'),
       (
         'Test one change under the same conditions and compare the results.',
-        '沿用基线的数据和配置，只改一个因素，把改动前后的指标放进同一张表。'
+        '这次只改一处，其他设置照旧，看看结果到底差多少'
       ),
       'research',
       2,
       7),
   'share': CampusTask(
       'share',
-      ('Show the lab a first result', '带第一张图去组会'),
+      ('Show the lab a first result', '组会上讲讲实验结果'),
       (
         'Bring both measurements. Explain the difference, even if the change was slower.',
-        '把基线和改动版放在同一张图里。即使更慢，也带去组会解释原因。'
+        '两组结果都出来了。我把它们画在一起，想听听大家怎么看'
       ),
       'research',
       2,
       7),
   'topicExperiment': CampusTask(
       'topicExperiment',
-      ('Investigate my question', '验证我自己的研究问题'),
+      ('Investigate my question', '试试我的研究想法'),
       (
         'Choose a comparison and record what would support or contradict the idea.',
-        '选定比较方法，记下哪些结果支持猜想，哪些结果会让自己改主意。'
+        '之前记下的想法终于能试了。我想先看看，结果跟我猜的是不是一回事'
       ),
       'research',
       2,
       5),
   'paperDraft': CampusTask(
       'paperDraft',
-      ('Write the paper', '把实验写成论文'),
+      ('Write the paper', '开始写论文'),
       (
         'Write the question, add the comparison plot, and explain one result that surprised you.',
-        '写清研究问题，把对照图放进正文，再解释一个和预期不同的结果。'
+        '图都有了，我先把最想回答的问题写清楚。那组没按预期跑出来的结果，也值得单独讲讲'
       ),
       'research',
       3,
       6),
   'paperSubmit': CampusTask(
       'paperSubmit',
-      ('Submit before the deadline', '赶在截稿前投稿'),
+      ('Submit before the deadline', '把论文投出去'),
       (
         'Check the anonymous PDF with your coauthors and submit it.',
-        '和合作者核对匿名稿，修掉最后一张跑版的图，提交后收到稿件编号。'
+        '截稿前我们又从头看了一遍，改好那张跑版的图。点提交以后，大家都在等确认邮件'
       ),
       'research',
       1,
       3),
   'paperReply': CampusTask(
       'paperReply',
-      ('Answer the reviewers', '审稿意见回来了'),
+      ('Answer the reviewers', '回复审稿意见'),
       (
         'A reviewer questions the comparison. Rerun the disputed condition and write a response.',
-        '审稿人圈出了最反常的一组数据。按原配置复跑，把结果和解释一起写进回复。'
+        '有位审稿人问起那组反常的结果。我想按原来的设置再跑一遍，把原因说清楚'
       ),
       'research',
       2,
       5),
   'paperDecision': CampusTask(
       'paperDecision',
-      ('The acceptance email', '录用邮件来了'),
+      ('The acceptance email', '论文中了'),
       (
         'Your paper was accepted. Confirm the author list and send the camera-ready version.',
-        '邮件开头写着 Congratulations！给合作者发完消息，再核对作者顺序、交上终稿。'
+        '我点开邮件，第一行就是 Congratulations！赶紧把消息发给合作者，我们还得一起核对终稿'
       ),
       'research',
       1,
       3),
   'conference': CampusTask(
       'conference',
-      ('Present the paper at the conference', '去会议讲这项工作'),
+      ('Present the paper at the conference', '去会上讲论文'),
       (
         'Pack your slides. Someone in the audience asks about an unexpected result.',
-        '带上报告去会场。台下有人追问那组出乎意料的数据，你翻到备用页，把当时的对照讲清楚。'
+        '台下有人问起那组反常的数据。还好带了备用页，可以把当时做过的对照翻出来给大家看'
       ),
       'research',
       3,
       6),
   'mentorJunior': CampusTask(
       'mentorJunior',
-      ('Coach a first-time researcher', '回来做前辈，带新人跑第一轮'),
+      ('Coach a first-time researcher', '带社团新人跑实验'),
       (
         'A new club member cannot reproduce the figure. Compare configurations together and let them rerun it.',
-        '社团新人复现不出论文里的图。你们一起找出不一致的配置，让对方自己跑出第一条曲线。'
+        '有个学弟照着论文跑了几次，图总是对不上。我们把配置一项项对了一遍，让他自己再试一次'
       ),
       'research',
       2,
       4),
   'studyBuddy': CampusTask(
       'studyBuddy',
-      ('Meet a study partner', '约同学一起刷两题'),
+      ('Meet a study partner', '约同学一起做两道题'),
       (
         'Compare one solution after class and swap contact details.',
-        '下课对一道题，交换联系方式。'
+        '下课还有一道题没想通，我想找旁边的同学对对思路，顺便加个微信'
       ),
       'academic',
       1,
       3),
   'teachBack': CampusTask(
       'teachBack',
-      ('Host a whiteboard session', '和学习搭子开白板小讲堂'),
+      ('Host a whiteboard session', '给同学讲一道题'),
       (
         'Your study partner brings two classmates. Explain the example together.',
-        '上次的学习搭子又带了两个人来，这回换你画图讲题。'
+        '上次一起做题的同学又带了两个人过来，指着白板说：“你把昨天那个例子再画一遍吧？”'
       ),
       'academic',
       1,
@@ -1781,6 +1953,12 @@ Iterable<CampusTask> _paperTasks(CampusRun run) sync* {
 
 List<CampusTask> campusStoryTasks(CampusRun run) {
   if (run.demo) return const [];
+  const clubActivities = [
+    'clubMusical',
+    'guestLecture',
+    'friendPhoto',
+    'hackTeam'
+  ];
   final m = run.memories;
   final research = m.contains('lab:shared')
       ? null
@@ -1799,6 +1977,9 @@ List<CampusTask> campusStoryTasks(CampusRun run) {
                               ? 'pitch'
                               : 'contact';
   return [
+    if (run.round % 3 == 2)
+      campusRouteTasks[
+          clubActivities[(run.seed + run.round ~/ 3) % clubActivities.length]]!,
     if (research != null)
       campusRouteTasks[research]!
     else if (campusPeak(run))
@@ -1814,47 +1995,50 @@ List<CampusTask> campusStoryTasks(CampusRun run) {
 // Short and long invitations alternate across weeks, while each save keeps its plans.
 const _outingScenes = <(CampusCopy, CampusCopy, int)>[
   (
-    ('grab bubble tea', '去买奶茶'),
+    ('get bubble tea', '买奶茶'),
     (
-      'We traded the last tapioca pearl for a story about our week.',
-      '我们一边排队一边交换这周的糗事，最后争起了杯底那颗珍珠。'
+      'We got our usual drinks and caught up in the queue.',
+      '排队的时候聊起这周的事，店员喊了两遍取餐号，我们才听见'
     ),
     1
   ),
   (
-    ('browse the book swap', '逛换书摊'),
-    ('We each picked a book for the other person.', '我们各挑了一本书给对方，扉页上留了选它的理由。'),
+    ('get dinner at Dayu Bay', '去大渔湾吃饭'),
+    (
+      'We picked a place at Dayu Bay and ordered a dish each to share.',
+      '到了大渔湾，我们找家店坐下来，一人点了道想吃的菜，换着尝了尝'
+    ),
     1
   ),
   (
-    ('walk by the lake', '沿湖散步'),
+    ('ride to Dayu Bay', '骑车去大渔湾兜风'),
     (
-      'We guessed what the birds were yelling about until the lights came on.',
-      '我们沿湖猜水鸟到底在吵什么，路灯亮了才往回走。'
+      'We rode along the waterfront and stopped to watch the evening light on the water.',
+      '我们沿着水边骑了一段，看见晚霞就停下来，坐着聊到天快黑了'
     ),
     2
   ),
   (
-    ('visit the night market', '去夜市找吃的'),
+    ('browse the stalls at Dayu Bay', '去大渔湾逛小摊'),
     (
-      'We split a skewer neither of us could name and caught the last bus back.',
-      '我们分了一串谁也叫不出名字的小吃，掐着点搭上了末班车。'
+      'We walked past the stalls and doubled back for the skewers we had smelled on the way in.',
+      '我们在大渔湾逛了一圈，最后又绕回入口，买了刚才闻着特别香的烤串'
     ),
     3
   ),
   (
-    ('try the pottery studio', '去陶艺教室捏杯子'),
+    ('see the student musical', '去看音乐剧'),
     (
-      'Our cups came out crooked. We swapped them anyway.',
-      '两个杯子都捏歪了。我们把歪的方向一比，笑着交换了作品。'
+      'We were still humming the opening song on the walk back.',
+      '回去的路上我们都在哼开场曲，唱到同一个地方又一起忘了词'
     ),
     2
   ),
   (
-    ('take a photo walk downtown', '坐车去老街拍照'),
+    ('see a friend’s photo show', '去看朋友的摄影展'),
     (
-      'We took a picture on the same bridge and brought back two completely different views.',
-      '我们站在同一座桥上拍照，回来看才发现，一个人在拍河，另一个人在拍岸边的猫。'
+      'Our friend showed us the print and then the dozen shots that came before it.',
+      '朋友先给我们看墙上那张，又翻出手机里之前拍的十几张。原来他在那里等了那么久'
     ),
     3
   ),
@@ -1880,11 +2064,11 @@ Iterable<CampusTask> campusOutings(CampusRun run) sync* {
           id,
           (
             'Ask ${contact.$1} to ${activity.$1}',
-            '约${contact.$2}${activity.$2}'
+            '约${contact.$2}一起${activity.$2}'
           ),
           (
             'Plan: $slots slots together · ♥ +1 per slot.',
-            '计划一起玩 $slots 格，每格 ♥ +1。'
+            '相处 $slots 格 · 每格 ♥ +1'
           ),
           'life',
           slots,
@@ -1900,7 +2084,7 @@ CampusRelationshipEpisode campusOutingMemory(
   final scene = _outingScenes[int.parse(task.id.split(':').last)];
   final detail = spent == task.ap
       ? scene.$2
-      : ('We only had time for part of our plan.', '时间有些紧，我们只玩了一会儿。');
+      : ('We only had time for part of our plan.', '后来还有事，我们只一起待了一会儿');
   return CampusRelationshipEpisode(
       id: task.id,
       bond: bond,
@@ -1910,43 +2094,49 @@ CampusRelationshipEpisode campusOutingMemory(
       message: task.detail,
       success: (
         '${detail.$1} $spent slots together · ♥ +$gained.',
-        '${detail.$2} 实际相处 $spent 格 · ♥ +$gained。'
+        '${detail.$2}\n相处 $spent 格 · ♥ +$gained'
       ),
       affinity: gained);
 }
 
 const restTask = CampusTask(
-    'rest', ('Rest', '补觉'), ('Recover 1 energy.', '恢复 1 点精力。'), 'energy', 1, 1);
+    'rest', ('Rest', '补觉'), ('Recover 1 energy.', '恢复 1 点精力'), 'energy', 1, 1);
 const socialTask = CampusTask('social', ('Board game night', '桌游夜'),
-    ('Two slots with friends.', '留出两格放松玩桌游。'), 'life', 2, 8,
+    ('Two slots with friends.', '社团活动室还有空位，可以过去玩两局'), 'life', 2, 8,
     from: 5, contiguous: true);
 const plannedLabTask = CampusTask(
     'plannedLab',
-    ('Lab notebook check', '跑一轮实验检查'),
-    ('Keep a clean result in my lab notebook.', '在实验笔记里留下一份干净的结果。'),
+    ('Lab notebook check', '去实验室跑一组实验'),
+    ('Keep a clean result in my lab notebook.', '跑完这组实验，把结果和配置一起记下来'),
     'research',
     2,
     8,
     from: 3);
 const conTask = CampusTask('social', ('Anime con', '漫展'),
-    ('My ticket check-in is in slots 6–7.', '我的检票时间在第 6–7 格。'), 'life', 2, 8,
+    ('My ticket check-in is in slots 6–7.', '我的检票时间在第 6–7 格'), 'life', 2, 8,
     from: 5, until: 7, contiguous: true);
 
 const sortTask = CampusTask(
     'sortRush',
-    ('The club maze booth', '社团的迷宫寻物摊'),
-    ('The club hid three keys in a garden maze.', '同学把三把钥匙藏在花园迷宫里，过来找找。'),
+    ('The club maze booth', '去社团摊位玩迷宫'),
+    ('The club hid three keys in a garden maze.', '社团在花园里藏了三把钥匙，朋友问我要不要一起找'),
     'life',
     1,
     4,
     from: 3);
-const cultureTask = CampusTask('cultureBooth', ('World Culture Expo', '世界文化展'),
-    ('Help a friend keep their stall running.', '帮朋友把快闪摊位撑起来。'), 'life', 2, 7,
-    from: 3, contiguous: true);
+const cultureTask = CampusTask(
+    'cultureBooth',
+    ('World Culture Expo', '世界文化展'),
+    ('Help a friend keep their stall running.', '朋友在文化展上摆摊，想找我过去搭把手'),
+    'life',
+    2,
+    7,
+    from: 3,
+    contiguous: true);
 const musicTask = CampusTask(
     'micEncore',
     ('Music Night', '开放麦音乐夜'),
-    ('Play snake with the band while waiting backstage.', '开演前和乐队在后台比一局贪吃蛇。'),
+    ('Play snake with the band while waiting backstage.', '开演前和乐队在后台比一局贪吃蛇'),
     'life',
     1,
     5,
@@ -1958,14 +2148,14 @@ CampusTask campusWeeklyActivity(CampusRun run) {
     2 || 8 || 14 => const CampusTask(
         'commonsMaze',
         ('Lost in the Commons', '朋友的钥匙掉在花园了'),
-        ('Help a friend find a key.', '花一格帮朋友找钥匙。'),
+        ('Help a friend find a key.', '花一格帮朋友找钥匙'),
         'life',
         1,
         5),
     5 || 10 || 19 => const CampusTask(
         'arcadeSnake',
         ('One arcade token', '食堂门口的街机挑战'),
-        ('Take a quick snake break.', '饭后来一局迷你贪吃蛇。'),
+        ('Take a quick snake break.', '饭后来一局迷你贪吃蛇'),
         'life',
         1,
         5),
@@ -1989,7 +2179,7 @@ class CampusMiniGame {
   // the same moves, including wall collisions and snake growth.
   ArcadeBoard play(List<int> moves, int variant) {
     if (moves.length > 160 || moves.any((d) => d < 0 || d > 3)) {
-      throw const FormatException('无效的移动记录。');
+      throw const FormatException('无效的移动记录');
     }
     int mirror(int cell) =>
         variant.isEven ? cell : cell ~/ 5 * 5 + 4 - cell % 5;

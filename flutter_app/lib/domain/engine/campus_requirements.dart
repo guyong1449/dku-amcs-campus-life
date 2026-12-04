@@ -348,15 +348,15 @@ const campusRoutePointsMinimum = 24;
 enum CampusEnding {
   research(
     ('One more experiment', '我还想再跑一组实验'),
-    ('Research stood out most in my campus record.', '这些周里，我的科研积累最突出。'),
+    ('Research stood out most in my campus record.', '这些周里，我的科研积累最突出'),
   ),
   academic(
     ('The questions I kept working on', '我最放不下的是那些题'),
-    ('My recent academic effort stood out most.', '这些周里，我在课业上的投入最突出。'),
+    ('My recent academic effort stood out most.', '这些周里，我在课业上的投入最突出'),
   ),
   life(
     ('People I’ll keep in touch with', '以后也会联系的人'),
-    ('Campus life stood out most in my record.', '这些周里，校园生活最突出。'),
+    ('Campus life stood out most in my record.', '这些周里，校园生活最突出'),
   ),
   romance(
     ('The time we made for each other', '我把时间留给了你'),
@@ -369,7 +369,7 @@ enum CampusEnding {
     ('A week that felt like mine', '这种校园生活刚刚好'),
     (
       'My time was spread across campus life, without one clear focus.',
-      '六项数值均非负，几条路线之间没有明显偏向。'
+      '六项数值均非负，几条路线之间没有明显偏向'
     ),
   ),
   open(
@@ -408,7 +408,7 @@ List<CampusMilestone> _balancedMilestones(CampusRun run) => [
         label: ('All six stats at zero or above', '六项数值均 ≥ 0'),
         detail: (
           'Research and romance can both stay at zero.',
-          '科研和恋爱可以一直保持为 0。'
+          '科研和恋爱可以一直保持为 0'
         ),
         done: campusIsBalanced(run)
       ),
@@ -493,7 +493,7 @@ CampusRouteSummary campusRouteSummary(GameCatalog catalog, CampusRun run) {
             ('Record the baseline', '跑完并记录基线'),
             (
               'Hold the evaluation conditions constant and record the reference result.',
-              '固定评测条件，记下参照结果和你要观察的指标。'
+              '固定评测条件，记下参照结果和你要观察的指标'
             )
           ),
           (
@@ -501,7 +501,7 @@ CampusRouteSummary campusRouteSummary(GameCatalog catalog, CampusRun run) {
             ('Compare one change', '只改一个因素跑对照'),
             (
               'Keep the baseline settings and record the difference.',
-              '用同一套评测条件对照，记录改动前后的差异。'
+              '用同一套评测条件对照，记录改动前后的差异'
             )
           )
         ])
@@ -537,7 +537,7 @@ CampusRouteSummary campusRouteSummary(GameCatalog catalog, CampusRun run) {
           detail: run.researchTopic == null
               ? (
                   'Enter your research direction in the weekly plan.',
-                  '在周计划中填写自己的研究方向。'
+                  '在周计划中填写自己的研究方向'
                 )
               : (run.researchTopic!, run.researchTopic!),
           done: run.memories.contains('work:topicExperiment'),

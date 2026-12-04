@@ -1,7 +1,7 @@
 name: dku_amcs_os_simulator
 description: "DKU AMCS Life from Zero — A DKU AMCS Life Simulator (CS-306 Final Project, Multithreaded Flutter App)"
 publish_to: 'none'
-version: 1.23.0+27
+version: 1.23.1+28
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -20,14 +20,12 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   fonts:
-    - family: CampusRounded
+    - family: CampusTitle
       fonts:
-        - asset: assets/fonts/LXGW975YuanSC-400W.ttf
-          weight: 400
-        - asset: assets/fonts/LXGW975YuanSC-700W.ttf
-          weight: 700
+        - asset: assets/fonts/CampusTitle-Black.ttf
+          weight: 900
   assets:
-    - assets/fonts/OFL.txt
+    - assets/fonts/CampusTitle-OFL.txt
     - assets/curriculum.json
     - assets/events.json
     - assets/ui/reward_star.png

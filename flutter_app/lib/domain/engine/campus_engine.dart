@@ -44,7 +44,7 @@ class CampusEngine {
           CampusTask(
               '$makeupPrefix$session',
               ('Makeup submission', '补交作业'),
-              ('Finish the overdue submission.', '补上已经逾期的提交。'),
+              ('Finish the overdue submission.', '补上已经逾期的提交'),
               'academic',
               2,
               5),
@@ -55,16 +55,18 @@ class CampusEngine {
                 ? (i == 0
                     ? ('Main assignment', '专业作业')
                     : ('Coursework', '课程任务'))
-                : campusExamWeek(run)
+                : campusHasMidterm(id) && campusExamWeek(run)
                     ? ('Midterm preparation', '期中备考')
                     : ('Optional practice', '课后加练'),
-            ('Routine homework is already done.', '日常作业已完成。'),
+            ('Routine homework is already done.', '日常作业已完成'),
             'academic',
             run.demo
                 ? (i == 0 ? 3 : 2)
-                : campusPeak(run)
+                : campusHasMidterm(id) && campusPeak(run)
                     ? campusWorkload(id)
-                    : campusExamWeek(run) && campusWorkload(id) >= 2
+                    : campusHasMidterm(id) &&
+                            campusExamWeek(run) &&
+                            campusWorkload(id) >= 2
                         ? 2
                         : 1,
             run.demo ? (i == 0 ? 12 : 10) : 3 + campusWorkload(id) * 2,
@@ -286,7 +288,8 @@ class CampusEngine {
       } else if (task.course != null) {
         if (count > 0) rows.add(('partial:${task.id}', task.metric, count * 2));
         if (run.demo ||
-            (campusPeak(run) &&
+            (campusHasMidterm(task.course!) &&
+                campusPeak(run) &&
                 campusWorkload(task.course!) >= 2 &&
                 count == 0)) {
           rows.add(('late:${task.id}', task.metric, run.demo ? -6 : -2));
@@ -334,8 +337,11 @@ class CampusEngine {
   static int? projectedDeadline(CampusRun run, List<String> schedule) {
     final progress = run.requiredProgress;
     if (progress == null || run.courses.isEmpty) return null;
-    return min(requiredSlots,
-        progress + schedule.where((id) => id.startsWith('course:')).length);
+    final reviewTasks = {
+      for (final course in run.courses.where(campusHasMidterm)) 'course:$course'
+    };
+    return min(
+        requiredSlots, progress + schedule.where(reviewTasks.contains).length);
   }
 
   static Map<String, int> metricChanges(
@@ -410,14 +416,14 @@ class CampusEngine {
       case 'rewind':
         final checkpoint = run.checkpoint;
         if (demo || checkpoint == null) {
-          throw const FormatException('还没有可回到的检查点。');
+          throw const FormatException('还没有可回到的检查点');
         }
         save.campus = CampusRun.fromJson(checkpoint);
       case 'researchSetup':
         if (demo ||
             (run.phase != CampusPhase.plan &&
                 run.phase != CampusPhase.message)) {
-          throw const FormatException('请在正式生涯周计划填写研究方向。');
+          throw const FormatException('请在正式生涯周计划填写研究方向');
         }
         final topic = relationshipText(args['topic'], 80);
         final course = args['course'];
@@ -429,7 +435,7 @@ class CampusEngine {
             (course != null && !campusMentorCourses(run).contains(course)) ||
             (pinned &&
                 (course != run.mentorCourse || name != run.mentorName))) {
-          throw const FormatException('请填写研究方向并选择已修或在修的课程。');
+          throw const FormatException('请填写研究方向并选择已修或在修的课程');
         }
         run.researchTopic = topic;
         if (!pinned) {
@@ -437,14 +443,14 @@ class CampusEngine {
           run.mentorName = name;
         }
       case 'nameStudent':
-        if (demo) throw const FormatException('请在正式生涯给孩子起名。');
+        if (demo) throw const FormatException('请在正式生涯给孩子起名');
         run.studentName = _studentName(args['studentName']);
       case 'relationships':
-        if (demo) throw const FormatException('请在正式生涯设置校园关系。');
+        if (demo) throw const FormatException('请在正式生涯设置校园关系');
         final raw = args['settings'] as Map;
         final updated = CampusRelationships.fromJson(raw);
         if (raw['custom'] != null && updated.custom == null) {
-          throw const FormatException('请填写有效的自定义事件。');
+          throw const FormatException('请填写有效的自定义事件');
         }
         final current = run.relationships;
         final changed = jsonEncode(current.custom?.toJson()) !=
@@ -467,7 +473,7 @@ class CampusEngine {
         if (!offer.choices.contains(choice) ||
             (second != null &&
                 (choice == second || !offer.choices.contains(second)))) {
-          throw const FormatException('请选择有效的主申课和备选课。');
+          throw const FormatException('请选择有效的主申课和备选课');
         }
         final crowded = fullSection(run, offer);
         final requests = (args['requests'] as List?)?.cast<String>();
@@ -487,7 +493,7 @@ class CampusEngine {
                     !captures.containsKey(choice) ||
                     companion != null && !captures.containsKey(companion)) ||
             companion != null && !live) {
-          throw const FormatException('只能从本轮实际抢到的席位中选课。');
+          throw const FormatException('只能从本轮实际抢到的席位中选课');
         }
         final full = !live && choice == crowded;
         run.fullCourse = full ? choice : null;
@@ -495,14 +501,14 @@ class CampusEngine {
         final roster = live
             ? campusSeatPlan(run, offer, choice, companion: companion)
             : offer.plans[full ? second : choice];
-        if (roster == null) throw const FormatException('课程组合不符合本段课表要求。');
+        if (roster == null) throw const FormatException('课程组合不符合本段课表要求');
         final enrolled = [
           ...roster,
           if (args['elective'] == true && offer.elective != null)
             offer.elective!
         ];
         if (campusLoad(catalog, enrolled) > campusSessionLimit(run)) {
-          throw const FormatException('超过本段学分上限。');
+          throw const FormatException('超过本段学分上限');
         }
         _saveCheckpoint(run);
         run.waitlist = full
@@ -534,7 +540,7 @@ class CampusEngine {
         if (waiting == null ||
             run.week != 0 ||
             args['swap'] == true && !seatOpens(run)) {
-          throw const FormatException('候补选课窗口已经关闭。');
+          throw const FormatException('候补选课窗口已经关闭');
         }
         if (args['swap'] == true) {
           final offer = campusOffer(run);
@@ -546,7 +552,7 @@ class CampusEngine {
           final plan = run.rushWaitlist
               ? campusSeatPlan(run, offer, waiting, companion: retained)
               : offer.plans[waiting];
-          if (plan == null) throw const FormatException('候补课的前置条件变了，请保留备选。');
+          if (plan == null) throw const FormatException('候补课的前置条件变了，请保留备选');
           run.courses = [
             ...plan,
             ...run.courses.where((id) => id.startsWith('WOC'))
@@ -575,6 +581,7 @@ class CampusEngine {
           run.messageId = event.id;
           run.messageAp = event.task.ap;
           run.pendingRelationship = event.relationship;
+          run.recordProfessor(event.relationship);
           run.phase = CampusPhase.message;
         } else {
           _settle(run, work);
@@ -584,7 +591,7 @@ class CampusEngine {
         final reply = args['reply'] as String;
         final event = campusMessage(run);
         if (reply != 'take' && reply != 'skip') {
-          throw const FormatException('请选择已显示的事件选项。');
+          throw const FormatException('请选择已显示的事件选项');
         }
         _saveCheckpoint(run);
         final work = tasks(run, includeMessage: true);
@@ -602,7 +609,8 @@ class CampusEngine {
           run.relationships.affinity.update(
               relationship.bond, (value) => value + run.relationshipChange,
               ifAbsent: () => run.relationshipChange);
-          if (event.id.startsWith('relationCustom:')) {
+          if (event.id.startsWith('relationCustom:') ||
+              relationship.bond == CampusBond.mentor) {
             run.completedCustomInvites[event.id] = relationship;
           }
           _remember(run, 'bond:${relationship.bond.name}');
@@ -639,7 +647,7 @@ class CampusEngine {
         final id = args['id'];
         final activity = campusMiniGameFor(run);
         if (activity == null || activity.id != id) {
-          throw const FormatException('当前周没有这个活动。');
+          throw const FormatException('当前周没有这个活动');
         }
         final reward = 'activity:${activity.id}:${run.round}';
         if (run.memories.contains(reward)) return save;
@@ -690,11 +698,11 @@ class CampusEngine {
         _expect(run, CampusPhase.track);
         final track = args['track'] as String;
         if (track != 'cs' && track != 'math') {
-          throw const FormatException('请选择专业方向。');
+          throw const FormatException('请选择专业方向');
         }
         final target = args['targetCourse'];
         if (target != null && !campusTargetOptions(track).contains(target)) {
-          throw const FormatException('请选择这个方向的目标课。');
+          throw const FormatException('请选择这个方向的目标课');
         }
         run.track = track;
         run.targetCourse = target as String?;
@@ -704,7 +712,7 @@ class CampusEngine {
         final path = args['path'] as String;
         final showcase = args['showcase'] == true;
         if (!canTakeSummerPath(run, path)) {
-          throw const FormatException('请先查看暑期机会要求。');
+          throw const FormatException('请先查看暑期机会要求');
         }
         _saveCheckpoint(run);
         switch (path) {
@@ -723,7 +731,7 @@ class CampusEngine {
         }
         _newSession(run);
       default:
-        throw const FormatException('未知的校园操作。');
+        throw const FormatException('未知的校园操作');
     }
     return save;
   }
@@ -739,7 +747,7 @@ class CampusEngine {
 
   static String _studentName(Object? value) =>
       CampusRun.validStudentName(value) ??
-      (throw const FormatException('请输入 1 到 24 个字符的姓名。'));
+      (throw const FormatException('请输入 1 到 24 个字符的姓名'));
 
   static Map<String, int> sessionGrades(CampusRun run) {
     final major = run.courses.first;
@@ -768,12 +776,12 @@ class CampusEngine {
 
   static List<String> _intents(Json args) {
     final draft = List<String>.from(args['draft'] as List);
-    if (draft.length > 20) throw const FormatException('计划太长。');
+    if (draft.length > 20) throw const FormatException('计划太长');
     return draft;
   }
 
   static void _expect(CampusRun run, CampusPhase phase) {
-    if (run.phase != phase) throw const FormatException('当前阶段不能执行这个操作。');
+    if (run.phase != phase) throw const FormatException('当前阶段不能执行这个操作');
   }
 
   static void _remember(CampusRun run, String key) {

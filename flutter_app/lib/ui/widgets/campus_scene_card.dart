@@ -124,12 +124,14 @@ class CampusSceneCard extends StatelessWidget {
                           ]),
                           const SizedBox(height: 5),
                           Text(title,
-                              style: const TextStyle(
-                                  color: _ink,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: .1,
-                                  height: 1.25)),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge!
+                                  .copyWith(
+                                      color: _ink,
+                                      fontSize: 22,
+                                      letterSpacing: .1,
+                                      height: 1.25)),
                         ]),
                   )),
                   Stack(alignment: Alignment.bottomCenter, children: [

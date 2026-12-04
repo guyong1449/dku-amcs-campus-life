@@ -40,12 +40,13 @@ EventAct eventAct(CampusTask task) => switch (task.id) {
       'share' ||
       'poster' ||
       'posterBlank' ||
+      'guestLecture' ||
       'seminar' ||
       'clubShowcase' ||
       'teachBack' ||
       'innovation' =>
         EventAct.talk,
-      'micEncore' || 'music' || 'band' => EventAct.music,
+      'clubMusical' || 'micEncore' || 'music' || 'band' => EventAct.music,
       'social' || 'online' || 'arcadeSnake' || 'diceThesis' => EventAct.game,
       'lakePicnic' ||
       'dumplingAlibi' ||
@@ -53,6 +54,7 @@ EventAct eventAct(CampusTask task) => switch (task.id) {
       'canteen' ||
       'takeout' =>
         EventAct.meal,
+      'hackTeam' ||
       'cloudHold' ||
       'lessonOffline' ||
       'source' ||

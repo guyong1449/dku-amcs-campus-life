@@ -23,6 +23,36 @@ class CampusRun {
   String? researchTopic;
   String? mentorCourse;
   String? mentorName;
+  final Map<String, RelationshipCopy> professorEncounters = {};
+
+  void recordProfessor(CampusRelationshipEpisode? event) {
+    if (event != null && event.bond == CampusBond.mentor) {
+      professorEncounters['$round/${event.id}'] = event.contact;
+    }
+  }
+
+  void _restoreProfessors(Map<String, dynamic> json) {
+    final saved = json['professorEncounters'];
+    if (saved is Map) {
+      for (final row in saved.entries) {
+        if (row.value case [final String en, final String zh]) {
+          professorEncounters[row.key as String] = (en, zh);
+        }
+      }
+    } else {
+      // Older saves retained the event ID, but only custom events kept a name snapshot.
+      for (final id in ['profCoffee', 'profLunch']) {
+        if (memories.contains('event:$id') || memories.contains('met:$id')) {
+          professorEncounters['legacy/$id'] =
+              completedCustomInvites[id]?.contact ?? contact(CampusBond.mentor);
+        }
+      }
+      for (final event in completedCustomInvites.values) {
+        recordProfessor(event);
+      }
+    }
+    recordProfessor(pendingRelationship);
+  }
 
   bool get hasResearchMentor =>
       memories.contains('lab:joined') &&
@@ -192,7 +222,8 @@ class CampusRun {
         ..ledger = [
           for (final row in json['ledger'] as List)
             ((row as List)[0] as String, row[1] as String, row[2] as int),
-        ];
+        ]
+        .._restoreProfessors(json);
 
   static int _restoredStudy(Map<String, dynamic> json) {
     final grades = (json['progress'] as Map).isNotEmpty
@@ -218,6 +249,10 @@ class CampusRun {
         'researchTopic': researchTopic,
         'mentorCourse': mentorCourse,
         'mentorName': mentorName,
+        'professorEncounters': {
+          for (final entry in professorEncounters.entries)
+            entry.key: [entry.value.$1, entry.value.$2]
+        },
         'relationships': relationships.toJson(),
         'pendingRelationship': pendingRelationship?.toJson(),
         if (completedCustomInvites.isNotEmpty)

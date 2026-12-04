@@ -68,7 +68,7 @@ class _CampusMiniGameDialogState extends State<CampusMiniGameDialog> {
             'Steer with the arrows. Eat three apples and avoid walls and your tail.',
             '点方向键开动，吃三颗苹果。别撞墙，也别咬到尾巴。')
         : context.choose('Move with the arrows or swipe to collect three keys.',
-            '用方向键或滑动移动小人，捡齐三把钥匙。');
+            '用方向键或滑动移动小人，捡齐三把钥匙');
     return Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
         child: ConstrainedBox(

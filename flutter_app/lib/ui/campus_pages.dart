@@ -110,12 +110,12 @@ CampusCopy _eventAction(String id) => switch (id) {
       'cat' => ('Find the care team', '联系照护组'),
       'peer' => ('Read the draft', '帮忙看一眼初稿'),
       'expo' => ('Join their table', '去桌游摊凑个人'),
-      'source' => ('Grab my notebook', '拿上笔记去采访'),
+      'source' => ('Grab my notebook', '带上本子去访谈'),
       'help' => ('Show the TA my bug', '带着报错找助教'),
       'club' => ('Take the rehearsal slot', '拎上东西去排练'),
       'data' => ('Check that file', '先看一眼数据'),
       'family' => ('Send a dinner photo', '拍张晚饭给家里'),
-      'fair' => ('Go meet the alum', '去和学长聊聊'),
+      'fair' => ('Go meet the alum', '去和校友聊聊'),
       'baseline' => ('Claim the machine', '先占住这台机器'),
       'gcc' => ('Help pick a topic', '帮小组定个题'),
       'rain' => ('Switch to tea', '改去喝茶'),
@@ -125,7 +125,7 @@ CampusCopy _eventAction(String id) => switch (id) {
       'archive' => ('Try to reproduce it', '从头复现一次'),
       'cc3' => ('Trade arguments', '和另一组换证据'),
       'band' => ('Take that seat', '坐过去给朋友捧场'),
-      'poster' => ('Fix the figure', '去救一下海报图例'),
+      'poster' => ('Fix the figure', '把图例改清楚'),
       'farewell' => ('Play one last round', '最后来一局'),
       'volunteer' => ('Host the first game', '帮忙带第一桌'),
       'swim' => ('Grab my swimsuit', '拿上泳衣就走'),
@@ -138,15 +138,15 @@ CampusCopy _eventAction(String id) => switch (id) {
       'ac' => ('Sort out the thermostat', '去找宿管调空调'),
       'exhibit' => ('See the exhibition', '去看展'),
       'innovation' => ('Finish the proposal', '补完申报书'),
-      'group' => ('Split the actual work', '重新拆分工'),
+      'group' => ('Split the actual work', '和组员把分工定下来'),
       'boardLost' => ('Check Lost & Found', '去失物招领'),
-      'takeout' => ('Find a dinner backup', '换个晚饭方案'),
-      'washer' => ('Sort out the laundry', '先解决洗衣'),
+      'takeout' => ('Find a dinner backup', '去食堂吃点别的'),
+      'washer' => ('Sort out the laundry', '问问是谁的衣服'),
       'dryer' => ('Hang it up and go', '晾起来再出门'),
       'dinner' => ('Join the table', '合上电脑去聚餐'),
       'online' => ('Join one round', '上线打一把'),
       'desk' => ('Run the experiment', '留在工位跑实验'),
-      _ => ('Make room', '腾时间接下'),
+      _ => ('Make room', '留点时间去看看'),
     };
 
 const _metrics = {
@@ -299,7 +299,7 @@ const _goals = {
 const _goalSubtitles = {
   'balanced': (
     'Keep up with class, make time for campus life, and get some rest.',
-    '跟上课程、过好校园生活，也留出休息时间。'
+    '跟上课程、过好校园生活，也留出休息时间'
   ),
   'gpa': (
     'Unlock my target major course early and keep GPA at 3.50+.',
@@ -315,7 +315,7 @@ const _goalSubtitles = {
   ),
   'life': (
     'Join events I genuinely like and collect distinct campus stories.',
-    '参加自己喜欢的活动，收集有区别的校园经历。'
+    '参加自己喜欢的活动，收集有区别的校园经历'
   ),
 };
 
@@ -389,7 +389,7 @@ class _StudentNameDialogState extends State<_StudentNameDialog> {
                   validator: (value) =>
                       CampusRun.validStudentName(value) == null
                           ? context.choose('Enter a name of 1–24 characters.',
-                              '请输入 1 到 24 个字符的名字。')
+                              '请输入 1 到 24 个字符的名字')
                           : null,
                 ),
               ]),
@@ -440,6 +440,7 @@ class CampusHome extends StatelessWidget {
             Text(context.gameTitle,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineMedium!.copyWith(
+                    fontFamily: 'CampusTitle',
                     fontWeight: FontWeight.w900,
                     height: 1.02,
                     letterSpacing: -0.7)),
@@ -447,7 +448,7 @@ class CampusHome extends StatelessWidget {
             Text(
                 context.choose(
                     'Help a student find their way through DKU, one week at a time.',
-                    '陪这个孩子一周一周过好 DKU 的校园生活。'),
+                    '陪这个孩子一周一周过好 DKU 的校园生活'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: softInk, height: 1.3)),
           ])),
@@ -518,7 +519,7 @@ class CampusHome extends StatelessWidget {
                                               ? null
                                               : Text(sheet.choose(
                                                   'Starting here replaces my current campus run.',
-                                                  '从这里开局会替换我当前的校园生涯。'))),
+                                                  '从这里开局会替换我当前的校园生涯'))),
                                       for (final entry in _goals.entries)
                                         ListTile(
                                             title: Text(
@@ -564,7 +565,7 @@ class CampusHome extends StatelessWidget {
                     title: Text(context.choose('Six slots left', '还有六格，去哪儿？')),
                     subtitle: Text(context.choose(
                         'An assignment, a lab slot, and anime con.',
-                        '作业、科研和漫展撞车。')),
+                        '作业、科研和漫展撞车')),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: controller.busy ? null : onDemo)),
             if (controller.save!.run != null)
@@ -888,7 +889,7 @@ class _CampusPageState extends State<CampusPage> {
                       '最多勾 4 门想上的课。开始后，哪门放出席位就点哪门。')
                   : context.choose(
                       'Pick your main course from your secured seats.',
-                      '从已抢到的席位里选一门主课。'),
+                      '从已抢到的席位里选一门主课'),
               Icons.event_seat_outlined,
               _butter),
           if (captures == null) ...[
@@ -1122,12 +1123,12 @@ class _CampusPageState extends State<CampusPage> {
   String _gradingNote(String style) => switch (style) {
         'projects' => context.choose(
             'Main course: +4 if coursework reaches 75; otherwise −4.',
-            '主课进度达到 75 时结课 +4，否则 −4。'),
+            '主课进度达到 75 时结课 +4，否则 −4'),
         'exam' => context.choose(
             'Main course: +5 with 5 energy at finals; otherwise −5.',
-            '期末精力至少 5 时主课 +5，否则 −5。'),
+            '期末精力至少 5 时主课 +5，否则 −5'),
         _ => context.choose(
-            'Main course score follows your coursework.', '主课按平时任务进度结课。'),
+            'Main course score follows your coursework.', '主课按平时任务进度结课'),
       };
 
   int _total(List<(String, String, int)> rows, String key) =>
@@ -1219,9 +1220,7 @@ class _CampusPageState extends State<CampusPage> {
     }
     setState(() {
       if (CampusEngine.fitSelections(run, next) == null) {
-        _capacityNotice = context.choose(
-            'No time for this. Tap a selected event to free up space.',
-            '时间不够。点一下已选事件，就能腾出空位。');
+        _capacityNotice = context.choose('Not enough time', '时间不够啦');
       } else {
         _capacityNotice = null;
         _focusedTask = next.containsKey(task.id) ? task.id : null;
@@ -1294,7 +1293,7 @@ class _CampusPageState extends State<CampusPage> {
                     message: campusPeak(run)
                         ? context.choose(
                             'Midterms and lab work overlap this week.',
-                            '这周几门课期中，还有实验室交付。')
+                            '这周几门课都要期中，组会也得准备')
                         : '',
                     appearance: appearance,
                     expression: event == null
@@ -1452,13 +1451,14 @@ class _CampusPageState extends State<CampusPage> {
         : task.course == null
             ? _taskLabel(task.id, [task])
             : '${_shortCode(task.course!)} · ${_say(context, task.title)}';
+    final midtermCourse = task.course != null && campusHasMidterm(task.course!);
     final status = switch (task) {
       _ when done => context.choose('Already handled', '已处理'),
       _ when task.course != null && run.demo =>
         context.choose('Due this week · overdue −6', '试玩本周到期 · 逾期 −6'),
-      _ when task.course != null && campusPeak(run) => context.choose(
+      _ when midtermCourse && campusPeak(run) => context.choose(
           'Midterms + lab · review recommended', '期中、重课与实验撞期 · 建议备考'),
-      _ when task.course != null && campusExamWeek(run) =>
+      _ when midtermCourse && campusExamWeek(run) =>
         context.choose('Exam week · optional review', '期中周 · 自选复习'),
       _ when task.course != null =>
         context.choose('Homework done · optional', '日常作业已完成 · 自选'),
@@ -1487,7 +1487,7 @@ class _CampusPageState extends State<CampusPage> {
       status,
       if (started > 0 && !done)
         context.choose('$started slots already spent', '已投入 $started 格'),
-      if (goalProgress != null)
+      if (midtermCourse && goalProgress != null)
         context.choose(
             'Exam review $goalProgress/${CampusEngine.requiredSlots}',
             '期中复习 $goalProgress/${CampusEngine.requiredSlots}'),
@@ -1557,11 +1557,14 @@ class _CampusPageState extends State<CampusPage> {
                                             CrossAxisAlignment.start,
                                         children: [
                                       Text(name,
-                                          style: const TextStyle(
-                                              color: gameInk,
-                                              fontWeight: FontWeight.w700,
-                                              fontSize: 15,
-                                              height: 1.28)),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleLarge!
+                                              .copyWith(
+                                                  color: gameInk,
+                                                  fontWeight: FontWeight.w900,
+                                                  fontSize: 15,
+                                                  height: 1.28)),
                                       const SizedBox(height: 2),
                                       Text(
                                           [
@@ -1720,7 +1723,7 @@ class _CampusPageState extends State<CampusPage> {
                   : 'Waitlist #2 · No seat opened this session.',
               can
                   ? '有人退课。换入后：${plan.map(_shortCode).join(' · ')}'
-                  : '候补第 2 位，本段没有空位。')),
+                  : '候补第 2 位，本段没有空位')),
           Wrap(spacing: 8, children: [
             if (can)
               TextButton(
@@ -1769,7 +1772,7 @@ class _CampusPageState extends State<CampusPage> {
           '「${run.researchTopic}」的对照结果已经可以写进初稿。'),
       'paperDraft' => context.choose(
           'The draft has a question, a comparison and limitations.',
-          '初稿里有了问题、对照图，也写下了实验的局限。'),
+          '初稿里有了问题、对照图，也写下了实验的局限'),
       'paperSubmit' => context.choose(
           'Submission receipt saved. Reviewer comments are next.',
           '收到投稿编号了。接下来看审稿人会追问什么。'),
@@ -1784,13 +1787,13 @@ class _CampusPageState extends State<CampusPage> {
           '散场后有人来要报告里的图。回到学校，社团新人也想试着复现。'),
       'mentorJunior' => context.choose(
           'The new member reproduced the curve and can run the next comparison independently.',
-          '新人自己复现了曲线，还提出了下一组要做的对照。'),
+          '新人自己复现了曲线，还提出了下一组要做的对照'),
       'studyBuddy' => context.choose(
           'Your new study partner wants to host a whiteboard session together.',
-          '学习搭子加了你好友，约好下次一起讲题。'),
+          '学习搭子加了你好友，约好下次一起讲题'),
       'teachBack' => context.choose(
           'Your classmates used your example on the problem set.',
-          '同学们拿你画的例子解出了习题。'),
+          '同学们拿你画的例子解出了习题'),
       _ => null,
     };
     final showMini = mini != null &&
@@ -1805,13 +1808,13 @@ class _CampusPageState extends State<CampusPage> {
         ? _eventResult(event, complete, lateWork)
         : lateWork
             ? context.choose(
-                'Oops—I missed that deadline for real.', '坏了，那个截止时间我是真的没赶上。')
+                'Oops—I missed that deadline for real.', '坏了，还是有份作业没赶上')
             : life > 0
                 ? context.choose(
                     'I finished my coursework and still made time for myself.',
-                    '我把作业交上了，也给自己留出了开心的时间。')
+                    '作业交了，也抽空做了点自己喜欢的事')
                 : context.choose('I wrapped up another week and packed my bag.',
-                    '我又稳稳过完了一周，把书包收好了。');
+                    '这周的事忙完了，收拾书包回宿舍');
     final next = run.demo
         ? context.choose('Finish demo', '完成试玩')
         : switch (run.session) {
@@ -1975,32 +1978,33 @@ class _CampusPageState extends State<CampusPage> {
         _say(context, event.relationship!.success),
       (true, _, _) when run.demo => context.choose(
           'I finished the full run and saved my baseline plot.',
-          '我跑完了完整实验，把基线图存了下来。'),
+          '我跑完了完整实验，把基线图存了下来'),
+      (true, _, _) when campusEventResults.containsKey(event.id) =>
+        _say(context, campusEventResults[event.id]!),
       (true, _, _) => scene == null
-          ? context.choose('I made time for “$title” and finished it.',
-              '我挤出时间，把「$title」做完了。')
+          ? context.choose(
+              'I made time for “$title” and finished it.', '这周腾出了时间，这件事也忙完了')
           : _say(context, scene.success),
       (_, true, _) => context.choose(
-          'My notes from this earlier run are in the diary.',
-          '这次实验的旧记录保存在日记里。'),
+          'My notes from this earlier run are in the diary.', '这次实验的旧记录保存在日记里'),
       (_, _, 'skip') when run.demo =>
-        context.choose('I left the GPU for another week.', '我把显卡和实验留到以后再排。'),
+        context.choose('I left the GPU for another week.', '这次没排显卡，实验下回再跑'),
       (_, _, 'skip') => scene == null
           ? context.choose('I stuck to my plan and passed on “$title”.',
-              '我按原计划走，先把「$title」放一放。')
+              '我看了眼这周的安排，还是先忙手头的事')
           : _say(context, scene.decline),
       _ => context.choose('I ran out of time before I could finish “$title”.',
-          '时间先用完了，我没来得及做完「$title」。'),
+          '后来还有别的事，这次没来得及忙完'),
     };
     final details = [
       result,
       if (run.demo)
         run.ledger.any((row) => row.$1 == conTask.id)
-            ? context.choose('I made the con check-in.', '我赶上了漫展检票。')
+            ? context.choose('I made the con check-in.', '我赶上了漫展检票')
             : context.choose(
-                'I didn’t make it to the con this week.', '这周我没去成漫展。'),
+                'I didn’t make it to the con this week.', '这周我没去成漫展'),
       if (lateWork)
-        context.choose('I missed a coursework deadline.', '我有作业没赶上截止时间。'),
+        context.choose('I missed a coursework deadline.', '还有份作业没赶上提交'),
     ];
     return details.join(' ');
   }
@@ -2109,7 +2113,7 @@ class _CampusPageState extends State<CampusPage> {
         _heading(
             context.choose('Choose your AMCS track', '选择 AMCS 方向'),
             context.choose(
-                'The next year changes your course offers.', '大二的专业课池将随方向变化。')),
+                'The next year changes your course offers.', '大二的专业课池将随方向变化')),
         _button(context.choose('Computer Science', '计算机科学 CS'),
             () => _chooseTrack('cs'),
             icon: Icons.code_rounded),
@@ -2153,7 +2157,7 @@ class _CampusPageState extends State<CampusPage> {
                 context.choose('How will you spend summer?', '这个暑假怎么过？'),
                 context.choose(
                     'Choose one main plan and bring something back in fall.',
-                    '选一个主要安排，开学带回一件成果。')),
+                    '选一个主要安排，开学带回一件成果')),
             for (final (id, title, detail, available) in [
               (
                 'srs',
@@ -2220,9 +2224,7 @@ class _CampusPageState extends State<CampusPage> {
                     run.demo
                         ? 'Try the same interruption with a different plan.'
                         : 'My grades, projects, and favorite moments carried me here.',
-                    run.demo
-                        ? '用同一个存档换另一种排法。'
-                        : '我一路攒下的课程、项目和校园经历，都收在这本纪念册里。')),
+                    run.demo ? '用同一个存档换另一种排法' : '我一路攒下的课程、项目和校园经历，都收在这本纪念册里。')),
             if (!run.demo)
               CampusStatus(controller: controller, run: run, inline: true),
             if (run.checkpoint != null) _rewindButton(),
@@ -2261,7 +2263,7 @@ class _CampusPageState extends State<CampusPage> {
       if (!srs && !intern)
         context.choose(
             'I ended this week without unlocking a summer opportunity.',
-            '这周过完了，我还没解锁新的暑期机会。'),
+            '这周过完了，我还没解锁新的暑期机会'),
     ];
   }
 }
@@ -2279,7 +2281,7 @@ class CampusStatus extends StatelessWidget {
     if (state == null) {
       return Center(
           child: Text(context.choose(
-              'Start a campus run to see your records.', '开始校园生涯后查看记录。')));
+              'Start a campus run to see your records.', '开始校园生涯后查看记录')));
     }
     final transcript = state.transcript;
     final summary = campusRouteSummary(controller.catalog, state);

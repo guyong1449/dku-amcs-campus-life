@@ -70,6 +70,31 @@ void main() {
   });
 
   test(
+      'all EAP courses keep optional practice during midterms and do not advance review',
+      () {
+    for (final eap in ['EAP101A', 'EAP101B', 'EAP102A', 'EAP102B']) {
+      final run = CampusRun(7)
+        ..courses = ['CS306', 'MATH105', eap]
+        ..session = 1
+        ..week = 1
+        ..memories = ['lab:joined']
+        ..requiredProgress = 0;
+      expect(campusPeak(run), isTrue);
+      final tasks = CampusEngine.tasks(run);
+      final practice = tasks.singleWhere((t) => t.course == eap);
+      expect(practice.title.$2, '课后加练');
+      expect(practice.ap, 1);
+      expect(tasks.singleWhere((t) => t.course == 'CS306').title.$2, '期中备考');
+      expect(CampusEngine.projectedDeadline(run, [practice.id, 'course:CS306']),
+          1);
+      expect(
+          CampusEngine.outcome(run, tasks, [])
+              .any((row) => row.$1 == 'late:${practice.id}'),
+          isFalse);
+    }
+  });
+
+  test(
       'the research chain is played in order; a declined invitation stays available',
       () {
     final save = GameSave();
@@ -341,7 +366,7 @@ void main() {
     final saved = replay(save).campus!;
     final diary = campusSharedEpisodes(saved, CampusBond.romance).first;
     expect(diary.id, outing.id);
-    expect(diary.success.$2, contains('实际相处 1 格 · ♥ +1'));
+    expect(diary.success.$2, contains('相处 1 格 · ♥ +1'));
     expect(() => send(save, 'reply', {'reply': 'skip', 'draft': <String>[]}),
         throwsFormatException);
     expect(run.metrics['romance'], before + 1);
@@ -622,6 +647,77 @@ void main() {
               'draft': [id, id]
             }),
         throwsFormatException);
+  });
+
+  test('campus activities rotate and Dayu Bay outings retain time and memories',
+      () {
+    final run = CampusRun(43)
+      ..courses = ['CS101']
+      ..memories = ['bond:friendship'];
+    const clubs = {'clubMusical', 'guestLecture', 'friendPhoto', 'hackTeam'};
+    final seen = <String>{};
+    final plans = <String>{};
+    for (var round = 2; round <= 14; round++) {
+      run.session = (round - 1) ~/ 2;
+      run.week = (round - 1) % 2;
+      final events = CampusEngine.tasks(run);
+      for (final task in events.where((t) => clubs.contains(t.id))) {
+        seen.add(task.id);
+        final schedule = List.filled(task.ap, task.id);
+        expect(CampusEngine.outcome(run, events, schedule),
+            contains((task.id, 'life', task.points)));
+      }
+      for (final task in campusOutings(run)) {
+        if (!task.title.$2.contains('大渔湾')) continue;
+        plans.add(task.title.$2);
+        final memory = campusOutingMemory(run, task, task.ap, task.ap);
+        expect(memory.affinity, task.ap);
+        expect(memory.title, task.title);
+        expect(memory.success.$2, contains('♥ +${task.ap}'));
+      }
+    }
+    expect(seen, clubs);
+    expect(plans.length, 3);
+  });
+
+  test(
+      'a visiting professor is pinned on arrival even if the invitation is skipped',
+      () {
+    var save = send(GameSave(), 'start');
+    final run = save.campus!
+      ..session = 1
+      ..phase = CampusPhase.plan
+      ..courses = ['CS101']
+      ..progress = {'CS101': 65}
+      ..mentorCourse = 'CS101'
+      ..mentorName = 'My instructor'
+      ..memories = ['lab:joined'];
+    send(save, 'relationships', {
+      'settings': {
+        'enabled': ['mentor'],
+        'contacts': {'mentor': 'Guest professor'},
+        'custom': {
+          'bond': 'mentor',
+          'title': 'Coffee',
+          'message': 'Coffee today?',
+          'action': 'Join',
+          'affinity': 2
+        },
+      }
+    });
+    expect(run.professorEncounters, isEmpty);
+    send(save, 'run', {
+      'strategy': 'fcfs',
+      'draft': ['course:CS101']
+    });
+    expect(run.pendingRelationship!.contact.$1, 'Guest professor');
+    expect(run.professorEncounters.values.single.$1, 'Guest professor');
+    send(save, 'reply', {'reply': 'skip', 'draft': <String>[]});
+    save = replay(save);
+    expect(
+        save.campus!.professorEncounters.values.single.$1, 'Guest professor');
+    expect(save.campus!.relationships.points(CampusBond.mentor), 0);
+    expect(campusSharedEpisodes(save.campus!, CampusBond.mentor), isEmpty);
   });
 
   test('a completed friendship event enables its follow-up invitation', () {

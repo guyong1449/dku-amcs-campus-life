@@ -16,8 +16,14 @@ final appTheme = ThemeData(
   brightness: Brightness.light,
   fontFamily: 'sans-serif',
   textTheme: const TextTheme(
-    titleLarge: TextStyle(fontFamily: 'CampusRounded', letterSpacing: 0),
-    headlineSmall: TextStyle(fontFamily: 'CampusRounded', letterSpacing: 0),
+    titleLarge: TextStyle(
+        fontFamily: 'CampusTitle',
+        fontWeight: FontWeight.w900,
+        letterSpacing: 0),
+    headlineSmall: TextStyle(
+        fontFamily: 'CampusTitle',
+        fontWeight: FontWeight.w900,
+        letterSpacing: 0),
     bodyLarge: TextStyle(letterSpacing: 0, wordSpacing: 0, height: 1.32),
     bodyMedium: TextStyle(letterSpacing: 0, wordSpacing: 0, height: 1.32),
     bodySmall: TextStyle(letterSpacing: 0, wordSpacing: 0, height: 1.30),
@@ -60,10 +66,8 @@ final appTheme = ThemeData(
       const InputDecorationTheme(border: OutlineInputBorder()),
 );
 
-TextStyle sectionStyle(BuildContext context) => Theme.of(context)
-    .textTheme
-    .titleLarge!
-    .copyWith(fontWeight: FontWeight.w700);
+TextStyle sectionStyle(BuildContext context) =>
+    Theme.of(context).textTheme.titleLarge!;
 
 class Panel extends StatelessWidget {
   const Panel(
