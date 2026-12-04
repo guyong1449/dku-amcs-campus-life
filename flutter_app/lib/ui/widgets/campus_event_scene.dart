@@ -139,8 +139,16 @@ EventAct eventAct(CampusTask task) => switch (task.id) {
 
 const _resultStart = .70;
 const _eventPlaybackRate = 1.2;
-Duration campusEventDuration(int originalMilliseconds) => Duration(
-    microseconds: (originalMilliseconds * 1000 / _eventPlaybackRate).round());
+Duration campusEventDuration(int originalMilliseconds, {int occurrence = 1}) {
+  final multiplier = switch (occurrence) {
+    >= 6 => 3.0,
+    5 => 2.0,
+    >= 3 => 1.5,
+    _ => 1.0,
+  };
+  return Duration(microseconds:
+      (originalMilliseconds * 1000 / (_eventPlaybackRate * multiplier)).round());
+}
 
 class CampusEventScene extends StatelessWidget {
   const CampusEventScene(
@@ -153,6 +161,7 @@ class CampusEventScene extends StatelessWidget {
       this.motion,
       this.npc,
       this.interactive = false,
+      this.occurrence = 1,
       required this.index,
       required this.total,
       required this.reduced,
@@ -164,6 +173,7 @@ class CampusEventScene extends StatelessWidget {
   final CampusCharacter? companion;
   final CampusEntrance? motion;
   final int index, total;
+  final int occurrence;
   final CampusNpcStyle? npc;
   final bool reduced, interactive;
   final VoidCallback onEnd, onSkip;
@@ -172,6 +182,7 @@ class CampusEventScene extends StatelessWidget {
   Widget build(BuildContext context) {
     return _EventPlayback(
         key: ValueKey((task.id, index)),
+        occurrence: occurrence,
         steps: interactive
             ? campusInteractionSteps[task.id] ?? const []
             : const [],

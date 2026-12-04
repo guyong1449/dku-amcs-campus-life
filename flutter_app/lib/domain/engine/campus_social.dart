@@ -12,7 +12,7 @@ const campusPeers = <String, CampusPeer>{
     question: ("I made two changes at the same time, so I don't know which one actually helped. Can we test them separately and work it out?", "我试的时候一下改了两处，也不知道哪处起了作用。咱俩分开测一测，能陪我弄吗？")
   ),
   'maya': (
-    name: ('Maya', '玛雅'),
+    name: ('Maya', 'Maya'),
     interest: ('read through a script', '一起琢磨台词'),
     question: ("Once I translated this line, the punchline just vanished. Can you listen to both versions and tell me which one actually gets a laugh?", "这句一翻成英文，笑点就没了。你听我念两版，哪个更能让人笑出来？")
   ),
@@ -255,7 +255,7 @@ const extraClubs = <String, CampusTask>{
       sceneSource: 'studyBuddy'),
   'projectInterview': CampusTask(
       'projectInterview',
-      ("Interview someone for the innovation project", "给大创项目做第一次访谈"),
+      ("Interview someone for the innovation project", "为学生创新项目做第一次访谈"),
       ("We came up with three questions, then asked a classmate to try the design we’d just sketched.", "我们仨先凑出三个问题，又请一个同学照刚画的方案试了一遍。"),
       'research',
       1,
@@ -305,7 +305,7 @@ const _dinnerPlaces = {
     ("We shared a pizza and talked for ages. When we finally looked down, the last slice was still sitting on the plate.", "我们点了一个披萨分着吃，聊了半天，一低头发现最后一块还在盘子里。")
   ),
   'goobne': (
-    ('Goobne', '贡乃'),
+    ('Goobne', 'Goobne'),
     ("We split a plate of fried chicken. Even after the plate was empty, we stuck around and kept talking for a while.", "我们分了一盘炸鸡，盘子都见底了也没散，又坐着聊了好一会儿。")
   ),
   'stalls': (
@@ -553,7 +553,7 @@ CampusCopy campusDinnerMemory(String venue, int count, CampusCopy name) {
     'mammamia' => ("We went back to Mammamia! and sat at the same window table as last time. This time we finally ordered the pizza we had spent ages deciding on, and my friend said we should have ordered it sooner.", "我们又去了 Mammamia!，坐的还是上次靠窗那桌。这回终于把那块犹豫了半天的披萨点了，对面那位吃完说早知道该早点点。"),
     'goobne' => (
         'Back at Goobne, ${name.$1} picked the fried chicken. We picked up our conversation over the first few bites.',
-        '又坐回贡乃那张桌子。这回${name.$2}点炸鸡。吃了两口，我们就接上了上次的话题。'
+        '又坐回 Goobne 那张桌子。这回${name.$2}点炸鸡。吃了两口，我们就接上了上次的话题。'
       ),
     _ => ("That little stall was still in the same spot, so after buying some food we walked over to the lake and sat there for a while.", "那家小摊还在老地方，我们买好东西就顺路去湖边坐了一会儿。"),
   };

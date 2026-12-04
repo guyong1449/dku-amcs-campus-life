@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dku_amcs_os_simulator/domain/engine/campus_catalog.dart';
+import 'package:dku_amcs_os_simulator/domain/models/campus_career.dart';
 import 'package:dku_amcs_os_simulator/domain/engine/campus_engine.dart';
 import 'package:dku_amcs_os_simulator/domain/engine/campus_expression.dart';
 import 'package:dku_amcs_os_simulator/domain/engine/campus_requirements.dart';
@@ -300,7 +301,10 @@ void main() {
     expect(
         rows.map((r) => r.$1), containsAll(['sanity:workload', 'sanity:peak']));
     final loss = CampusEngine.metricChanges(run, rows)['sanity']!;
-    expect(loss, inInclusiveRange(-6, -1));
+    final actual = rows.where((row) => row.$2 == 'sanity').fold<int>(
+        0, (sum, row) => sum + (row.$1.startsWith('homework:') ? row.$3 : row.$3 * 2));
+    expect(actual, lessThan(-6));
+    expect(loss, actual);
     run.week = 0;
     final quiet = CampusEngine.outcome(
         run, CampusEngine.tasks(run), List.filled(6, 'rest'));
@@ -344,6 +348,55 @@ void main() {
     final restored = CampusRun.fromJson(legacy);
     expect(restored.study, inInclusiveRange(0, 100));
     expect(restored.sanity, 5);
+  });
+
+  test('recurring invitations keep their pace across weeks and distinct venues', () {
+    final run = CampusRun.fresh(42)..session = 3;
+    for (var round = 1; round <= 5; round++) {
+      final id = 'peerInvite:$round:maya:lake';
+      run.careerWeeks[round] = CampusCareerWeek(round: round,
+        eventId: id, reply: round.isOdd ? 'skip' : 'take', rest: 0, switches: 0,
+        actions: [if (round.isEven)
+          (id: id, en: 'Walk', zh: '散步', metric: 'life', slots: 1)]);
+    }
+    expect(run.sceneOccurrence('peerInvite:7:zhou:lake'), 6);
+    expect(run.sceneOccurrence('peerInvite:7:zhou:theatre'), 1);
+    expect(CampusRun.fromJson(run.toJson()).sceneOccurrence('peerInvite:7:he:lake'), 6);
+  });
+
+  test('a repeated activity counts once per week through restore and rewind', () {
+    var save = send(GameSave(), 'start', {'seed': 42});
+    const action = 'dining:noodles';
+    while (save.campus!.round <= 6) {
+      final run = save.campus!;
+      switch (run.phase) {
+        case CampusPhase.enroll:
+          final offer = campusOffer(run);
+          send(save, 'enroll', {'main': offer.choices.first,
+              'backup': offer.choices.skip(1).firstOrNull});
+        case CampusPhase.plan:
+          expect(run.sceneOccurrence(action), run.round);
+          expect(run.sceneOccurrence('dining:steak'), 1);
+          send(save, 'run', {'strategy': 'fcfs', 'draft': [action]});
+        case CampusPhase.message:
+          send(save, 'reply', {'reply': 'skip', 'draft': CampusEngine.suggested(run, 'skip')});
+        case CampusPhase.receipt:
+          expect(run.careerWeeks[run.round]!.actions.single.id, action);
+          if (run.round == 6) {
+            final branch = replay(save);
+            send(branch, 'rewind');
+            expect(branch.campus!.careerWeeks.keys, orderedEquals([1, 2, 3, 4, 5]));
+            expect(branch.campus!.sceneOccurrence(action), 6);
+          }
+          send(save, 'next', {'quick': true});
+        default:
+          fail('Unexpected phase: ${run.phase}');
+      }
+      save = replay(save);
+    }
+    expect(save.campus!.careerWeeks, hasLength(6));
+    final legacy = save.campus!.toJson()..remove('careerWeeks')..remove('summerPaths');
+    expect(CampusRun.fromJson(legacy).careerWeeks, isEmpty);
   });
 
   test('ending titles follow the saved gender and support older saves', () {
@@ -768,7 +821,7 @@ void main() {
     final updated = CampusRelationshipEpisode.fromJson(old.toJson())!;
     expect(updated.success.$2, contains('炸鸡'));
     expect(updated.affinity, 1);
-    expect(updated.contact, old.contact);
+    expect(updated.contact, ('Maya', 'Maya'));
     expect(CampusRelationshipEpisode.fromJson(updated.toJson())!.success,
         updated.success);
   });
@@ -1425,6 +1478,15 @@ void main() {
         save = replay(save);
       }
       final finished = save.campus!;
+      expect(finished.careerWeeks.keys, orderedEquals(List.generate(20, (i) => i + 1)));
+      expect(finished.careerWeeks.values.where((w) => w.eventId != null), hasLength(15));
+      expect(finished.careerWeeks.values.where((w) => w.grades.isNotEmpty), hasLength(10));
+      expect(finished.careerWeeks[20]!.stats, finished.metrics);
+      expect(finished.summerPaths.keys, orderedEquals([1, 2]));
+      for (final w in finished.careerWeeks.values) {
+        final slots = w.actions.fold<int>(w.rest + w.switches, (n, a) => n + a.slots);
+        expect(slots, inInclusiveRange(CampusRun.minEnergy, CampusRun.maxEnergy));
+      }
       expect(receipts, 20);
       expect(holidays, 2);
       expect(registrations, 10);

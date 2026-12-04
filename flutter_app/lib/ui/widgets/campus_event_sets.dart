@@ -173,7 +173,7 @@ CampusSetting eventSetting(CampusTask task) {
     'newYearTable' || 'thanksKitchen' => CampusSetting.kitchen,
     'moonCake' => CampusSetting.lanterns,
     'cultureAfterparty' => CampusSetting.foodCart,
-    'social' when task.title.$2.contains('漫展') => CampusSetting.market,
+    'social' when task.id == conTask.id && task.contiguous => CampusSetting.gallery,
     _ => null
   };
   if (specific != null) return specific;

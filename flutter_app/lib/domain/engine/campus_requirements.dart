@@ -581,7 +581,7 @@ CampusRouteSummary campusRouteSummary(GameCatalog catalog, CampusRun run) {
             hasResearchStory
                 ? 'Result recorded (SRS presentation / poster / GPU benchmark)'
                 : 'Run an experiment, then show it at a poster session or rehearsal',
-            hasResearchStory ? '已完成实验和成果展示' : '跑基线、做同条件对照，再去组会或暑研展示',
+            hasResearchStory ? '已完成实验和成果展示' : '跑基线、做同条件对照，再去组会或暑期科研成果展示',
           ),
           done: hasResearchStory,
         ),

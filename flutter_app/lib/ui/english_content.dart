@@ -217,7 +217,7 @@ const englishContent = <String, String>{
   '食堂常客': 'Canteen Regular',
   '四年毕业。在学习队列以外，你也给校园生活留了时间片。':
       'You graduated and still saved time slices for campus life.',
-  '重生之我在 DKU 当调度器': 'Reborn as the Campus Scheduler',
+  '第二次毕业': 'Graduating a Second Time',
   '你实现了第二次毕业，并集齐全部 15 种校园事件。':
       'You graduated again after discovering all 15 campus events.',
   '普通毕业': 'Graduated',
@@ -293,9 +293,9 @@ const englishContent = <String, String>{
   '先去睡觉': 'Get some sleep',
   '留在 AMCS': 'Stay in AMCS',
   '转专业': 'Switch majors',
-  '加入开黑': 'Join the game',
+  '和室友组队打游戏': 'Join the game',
   '谢绝邀请': 'Skip the game',
-  'DDL 提前': 'Early Deadline',
+  '课程作业提前截止': 'Early Deadline',
   '队友失联': 'Missing Teammate',
   '宿舍断电': 'Dorm Power Outage',
   '食堂上新': 'Campus Lunch',
@@ -305,7 +305,7 @@ const englishContent = <String, String>{
   '转专业宣讲': 'Major Information Session',
   '奖学金评定': 'Scholarship Review',
   '感冒发烧': 'Caught a Cold',
-  '室友开黑': 'Roommate Game Night',
+  '室友邀请我组队打游戏': 'Roommate Game Night',
   '选课系统崩溃': 'Registration Crash',
   '图书馆抢到座': 'Library Seat Found',
   '期中成绩公布': 'Midterm Grades',
@@ -342,7 +342,7 @@ const englishContent = <String, String>{
       'Gain 15 sleep if your GPA at current progress is 3.5 or higher. Otherwise lose 10.',
   '本回合最后 3 格 AP 被中断，休息恢复 2 睡眠。':
       'The final 3 AP slots are interrupted. Rest restores 2 sleep.',
-  '加入开黑会消耗本回合最后 1 格 AP 和 5 睡眠。':
+  '和室友组队打游戏会消耗本回合最后 1 格 AP 和 5 睡眠。':
       'Join the game and spend the final 1 AP slot and 5 sleep.',
   '退掉排在最前的一门选修课，并取消它在本回合的 AP。':
       'Drop the first elective in the queue and cancel its AP this round.',
@@ -352,7 +352,7 @@ const englishContent = <String, String>{
       'Check your GPA at current progress after the round. Lose 10 sleep if any course is below 40%.',
   '在记忆库永久记录一条期中复习攻略。':
       'Record a permanent midterm study tip in the Memory Bank.',
-  '优先级反转发生于高优先级任务依赖低优先级任务时。游戏用突然插入的 DDL 表现代办顺序被打乱的压力。':
+  '优先级反转发生于高优先级任务依赖低优先级任务时。游戏用突然提前的截止日期 表现代办顺序被打乱的压力。':
       'Priority inversion happens when a high-priority task depends on a lower-priority task. A surprise deadline illustrates the pressure of disrupted priorities.',
   '死锁可能在多个进程各持有资源又互相等待时发生。队友相互等待提交，是这个依赖环的课堂类比。':
       'A deadlock can arise when processes hold resources while waiting on each other. Teammates waiting on each other’s work form a similar cycle.',

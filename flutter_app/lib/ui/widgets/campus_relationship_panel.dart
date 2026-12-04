@@ -60,6 +60,7 @@ class CampusRelationshipPanel extends StatefulWidget {
 }
 
 class _DirectoryState extends State<CampusRelationshipPanel> {
+  final _classPreviews = <String, int>{};
   bool? _faculty;
   CampusRun get run => widget.run;
   GameController get controller => widget.controller;
@@ -293,11 +294,14 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
     final instructor = run.instructor(course);
     final title = context.choose('$course with ${instructor.$1}', '$course · ${instructor.$2}上课');
     final task = campusClassTask(course);
+    final previews = _classPreviews.update(course, (count) => count + 1, ifAbsent: () => 1);
+    final occurrence = run.sceneOccurrence(task.id) + previews - 1;
     showDialog<void>(context: context, builder: (dialog) {
       void close() {
         if (ModalRoute.of(dialog)?.isCurrent == true) Navigator.of(dialog).pop();
       }
       return Dialog(child: CampusEventScene(
+          occurrence: occurrence,
           task: task, title: title, reward: context.choose('Class dismissed', '下课啦'),
           appearance: controller.save!.appearance, npc: campusSceneNpc(run, task),
           index: 0,total: 1, reduced: MediaQuery.disableAnimationsOf(dialog),

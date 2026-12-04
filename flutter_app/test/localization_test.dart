@@ -82,6 +82,11 @@ void main() {
       expect(find.text('六项数值均 ≥ 0'), findsNothing);
       expect(find.text('科研和恋爱可以一直保持为 0'), findsNothing);
       expect(find.text('阶段进度'), findsOneWidget);
+      expect(find.text('生涯统计'), phase == CampusPhase.finale ? findsOneWidget : findsNothing);
+      if (phase == CampusPhase.finale) {
+        expect(find.textContaining('周记录 0/20'), findsOneWidget);
+        expect(find.text('逐周回顾'), findsNothing);
+      }
       expect(find.text('大学生的日常'),
           phase == CampusPhase.finale ? findsOneWidget : findsNothing);
     }
@@ -158,6 +163,11 @@ void main() {
     }
     expect(campusEventDuration(4400).inMicroseconds, 3666667);
     expect(campusEventDuration(550).inMicroseconds, 458333);
+    for (final (visit, speed) in [(1, 1.0), (2, 1.0), (3, 1.5), (4, 1.5),
+      (5, 2.0), (6, 3.0), (12, 3.0)]) {
+      expect(campusEventDuration(4400, occurrence: visit).inMicroseconds,
+          closeTo(campusEventDuration(4400).inMicroseconds / speed, 1));
+    }
   });
 
   test('cast stays distinct across peers and instructors and survives reload',(){
@@ -615,6 +625,7 @@ void main() {
           key: ValueKey((entry.key, reduced)),
           task: CampusTask(entry.key, ('Task','行动'), ('',''), 'life', 1, 5),
           title: 'Event', reward: 'Handled', appearance: const CampusAppearance(),
+          occurrence: 6,
           index: 0, total: 1, reduced: reduced, interactive: true,
           onEnd: () => completed++, onSkip: () => fail('Skipped an interaction'),
         ))));

@@ -109,14 +109,20 @@ class CampusRelationshipEpisode {
         success.$2.replaceFirst('一盘烤鸡', '一盘炸鸡')
       );
     }
+    // Named peer records saved before Maya's name was standardized.
+    final oldContact = copy('contact');
+    final maya = oldContact == ('Maya', '玛雅') &&
+        (id.startsWith('meet:') || id.startsWith('peer') || id.startsWith('relationship:'));
+    RelationshipCopy display(RelationshipCopy pair) =>
+        maya ? (pair.$1, pair.$2.replaceAll('玛雅', 'Maya')) : pair;
     return CampusRelationshipEpisode(
         id: id,
         bond: bond,
-        contact: copy('contact'),
-        title: copy('title'),
-        message: copy('message'),
-        action: copy('action'),
-        success: success,
+        contact: display(copy('contact')),
+        title: display(copy('title')),
+        message: display(copy('message')),
+        action: display(copy('action')),
+        success: display(success),
         affinity: value['affinity'] as int);
   }
 
