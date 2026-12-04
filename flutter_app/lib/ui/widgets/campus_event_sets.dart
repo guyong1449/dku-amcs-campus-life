@@ -28,10 +28,30 @@ enum CampusSetting {
   dining,
   dorm,
   pool,
-  clubroom
+  clubroom,
+  pianoRoom,
+  kitchen,
+  workshop
 }
 
 CampusSetting eventSetting(CampusTask task) {
+  final specific = switch (task.id) {
+    'club' => CampusSetting.pianoRoom,
+    'rest' || 'cat' => CampusSetting.dorm,
+    'rain' => CampusSetting.track,
+    'peer' || 'cc3' || 'mock' || 'help' => CampusSetting.lecture,
+    'group' || 'teammate' => CampusSetting.library,
+    'expo' || 'volunteer' || 'sortRush' => CampusSetting.market,
+    'commonsMaze' => CampusSetting.garden,
+    'arcadeSnake' => CampusSetting.dining,
+    'pumpkinCarve' || 'couplets' => CampusSetting.workshop,
+    'newYearTable' || 'thanksKitchen' => CampusSetting.kitchen,
+    'moonCake' => CampusSetting.lanterns,
+    'cultureAfterparty' => CampusSetting.foodCart,
+    'social' when task.title.$2.contains('漫展') => CampusSetting.market,
+    _ => null
+  };
+  if (specific != null) return specific;
   final source = task.sceneSource ?? task.id;
   final id = campusRouteTasks[source]?.sceneSource ?? source;
   if (id.startsWith('peerStudy:')) {
@@ -107,7 +127,7 @@ CampusSetting eventSetting(CampusTask task) {
     'cultureAfterparty' =>
       CampusSetting.cafe,
     'washer' || 'dryer' || 'washerUnion' => CampusSetting.laundry,
-    'arcadeDate' || 'arcadeSnake' => CampusSetting.arcade,
+    'arcadeDate' => CampusSetting.arcade,
     'diceThesis' ||
     'clubWelcome' ||
     'social' ||
@@ -233,6 +253,7 @@ extension _EventSets on _EventPainter {
         (67.0, 47.0),
         (22.0, 71.0)
       ]) {
+        if (postcard) continue;
         oval(c, x, y, 24, 13, blush);
         for (var i = 0; i < 8; i++) {
           final xx = x + math.cos(i * 2.4) * 9, yy = y + math.sin(i * 2.4) * 4;
@@ -242,25 +263,10 @@ extension _EventSets on _EventPainter {
       }
       c.restore();
     }
-    for (var i = 0; i < 10; i++) {
+    for (var i = 0; !postcard && i < 10; i++) {
       final a = (t * .69 + i * .159) % 1;
       final x = 20.0 + i * 28 + math.sin(a * 7 + i) * 7;
       oval(c, x, 56 + a * 75, 3.7, 1.9, petal);
-    }
-    if (postcard) {
-      const edge = Color(0xfffaf1dc);
-      // In winter a classmate shows a spring photograph of this exact place.
-      c.drawRect(
-          const Rect.fromLTWH(2, 36, 296, 122),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 3
-            ..color = edge);
-      for (var i = 0; i < 3; i++) {
-        line(c, 249, 44.0 + i * 3, 268, 44.0 + i * 3, frame.withAlpha(145), .7);
-      }
-      outline(c, Path()..addOval(const Rect.fromLTWH(270, 39, 12, 12)),
-          frame.withAlpha(155), 1);
     }
   }
 
@@ -321,6 +327,37 @@ extension _EventSets on _EventPainter {
     switch (location) {
       case CampusSetting.wuhanCherryLane:
         _wuhanCherryLane(c, t, postcard: id == 'wuhanExchange');
+      case CampusSetting.pianoRoom:
+        _pianoRoom(c, t);
+      case CampusSetting.kitchen:
+      case CampusSetting.workshop:
+        final kitchen = location == CampusSetting.kitchen;
+        room(kitchen ? const Color(0xffe4ede3) : const Color(0xfff0ddc3),
+            const Color(0xffd1b89c));
+        window(25, 45, 54, 37);
+        shelves(205);
+        counter(
+            101, kitchen ? const Color(0xff88ac9d) : const Color(0xffba9069));
+        for (final xx in [35.0, 85.0, 135.0, 185.0, 235.0]) {
+          box(c, xx, 106, 32, 12, 1, paper);
+          line(c, xx + 14, 109, xx + 19, 109, wood, 1.3);
+        }
+        if (kitchen) {
+          oval(c, 104, 99, 30, 5, ink);
+          outline(
+              c,
+              Path()
+                ..moveTo(99, 96)
+                ..quadraticBezierTo(99, 79, 109, 86)
+                ..lineTo(109, 91),
+              ink,
+              2);
+        } else {
+          for (var i = 0; i < 4; i++) {
+            line(c, 132 + i * 4, 97, 130 + i * 5.0, 79 + i * 2.0, wood, 2);
+          }
+          box(c, 128, 92, 20, 9, 1, ink);
+        }
       case CampusSetting.track:
         room(const Color(0xffcee3dd), const Color(0xffbd7767), horizon: 102);
         box(c, 0, 85, 300, 17, 0, const Color(0xff82aa83));

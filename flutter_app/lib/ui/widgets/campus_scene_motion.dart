@@ -57,6 +57,9 @@ CampusFloor campusFloorFor(CampusSetting setting) => switch (setting) {
       CampusSetting.haunted ||
       CampusSetting.dining ||
       CampusSetting.dorm ||
+      CampusSetting.kitchen ||
+      CampusSetting.workshop ||
+      CampusSetting.pianoRoom ||
       CampusSetting.clubroom =>
         CampusFloor.aisle,
     };

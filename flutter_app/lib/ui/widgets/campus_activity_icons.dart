@@ -92,7 +92,7 @@ IconData campusActivityIcon(CampusTask task) {
     'dateTogether' => Icons.favorite_outline,
     'peerChat' => Icons.forum_outlined,
     'sortRush' || 'commonsMaze' => Icons.key,
-    'arcadeSnake' => Icons.sports_esports,
+    'arcadeSnake' => Icons.restaurant,
     final s when s.startsWith('facultyCustom:') => Icons.school_outlined,
     final s when s.startsWith('relationCustom:') => Icons.edit_calendar,
     final s when s.startsWith('relationship:') =>
@@ -101,6 +101,9 @@ IconData campusActivityIcon(CampusTask task) {
     final s when s.startsWith('outing:') && s.endsWith(':2') =>
       Icons.directions_bike,
     _ => switch (eventSetting(task)) {
+        CampusSetting.pianoRoom => Icons.piano_rounded,
+        CampusSetting.kitchen => Icons.restaurant_rounded,
+        CampusSetting.workshop => Icons.brush_rounded,
         CampusSetting.wuhanCherryLane => Icons.local_florist_outlined,
         CampusSetting.nyuQiantan => Icons.lightbulb_outline,
         CampusSetting.xjtluCentral => Icons.sports_soccer,

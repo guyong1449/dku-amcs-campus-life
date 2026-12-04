@@ -1,0 +1,309 @@
+part of 'campus_event_scene.dart';
+
+extension _DailyActions on _EventPainter {
+  void _drawDailyAction(
+      Canvas c, String action, double t, double x, double fx) {
+    const wood = Color(0xff9b7050);
+    const cream = Color(0xfffff3d8);
+    const green = Color(0xff54866c);
+    const blue = Color(0xff6a9ba5);
+    const orange = Color(0xffd68b50);
+    final pulse = math.sin(t * math.pi * 8);
+    final phase = t;
+    final hair = switch (character) {
+      CampusCharacter.blond => const Color(0xffefc161),
+      CampusCharacter.bubblegum => const Color(0xffed9fa7),
+      CampusCharacter.black || CampusCharacter.tan => const Color(0xff393438),
+      _ => const Color(0xff765343),
+    };
+    final skin = switch (character.skinTone) {
+      CampusSkinTone.light => const Color(0xffffd9b6),
+      CampusSkinTone.tan => const Color(0xffd69e78),
+      CampusSkinTone.deep => const Color(0xffaa7157),
+    };
+
+    switch (action) {
+      case 'sleep':
+        // Bed is a self-contained vignette; the painter's two walkers are hidden by its caller.
+        oval(c, 150, 145, 164, 9, const Color(0x33776248));
+        box(c, 76, 111, 149, 31, 5, wood);
+        box(c, 81, 107, 140, 30, 5, cream);
+        line(c, 86, 137, 84, 147, wood, 3);
+        line(c, 215, 137, 218, 147, wood, 3);
+        box(c, 92, 115, 47, 18, 8, const Color(0xffdbe7dc));
+        // Head peeks above the quilt without drawing an extra full character.
+        oval(c, 148, 121, 31, 26, hair);
+        oval(c, 150, 124, 24, 19, skin);
+        oval(c, 143, 114, 31, 13, hair);
+        line(c, 146, 124, 151, 125, _ink, 1.2);
+        box(c, 126, 128, 90, 17, 7, const Color(0xff83a99a));
+        box(c, 125, 126, 86, 5, 3, const Color(0xffa8c6ad));
+        for (var i = 0; i < 3; i++) {
+          glyph(c, Icons.nightlight_round, 174 + i * 11.0,
+              93 - i * 7.0 - pulse.abs(), 9, const Color(0xffd5a957));
+        }
+      case 'remote':
+        box(c, 237, 56, 40, 43, 3, const Color(0xffeee8d7));
+        box(c, 242, 61, 30, 32, 2, const Color(0xffd5e5df));
+        line(c, 248, 69, 266, 69, blue, 1.5);
+        line(c, 248, 76, 262, 76, blue, 1.5);
+        dot(c, 266, 84, 2, const Color(0xff69a16d));
+        line(c, x + 10, 111, 228, 78, orange, 1.5);
+        box(c, x + 7, 103, 8, 18, 3, const Color(0xff495665));
+        dot(c, x + 11, 107, 1.5, const Color(0xfff2d58b));
+        for (var i = 0; i < 3; i++) {
+          line(c, 217, 72 + i * 5.0, 224, 68 + i * 5.0, blue, 1);
+        }
+      case 'pickup':
+        box(c, 218, 90, 55, 54, 2, const Color(0xffc5aa78));
+        for (var i = 0; i < 3; i++) {
+          box(c, 222, 98 + i * 14.0, 47, 3, 1, wood);
+          box(c, 228, 91 + i * 14.0, 26, 11, 2, cream);
+        }
+        box(c, 129, 111, 28, 30, 2, const Color(0xffbd8050));
+        line(c, 134, 112, 136, 106, cream, 2);
+        line(c, 152, 112, 150, 106, cream, 2);
+        box(c, 161, 105, 27, 19, 2, const Color(0xfffff7de));
+        line(c, 166, 111, 183, 111, green, 1);
+        line(c, 166, 116, 179, 116, green, 1);
+        dot(c, 173, 122, 2.3, orange);
+      case 'phone':
+        box(c, x + (x < 150 ? 9 : -20), 102, 12, 21, 3,
+            const Color(0xff3c4954));
+        box(c, x + (x < 150 ? 11 : -18), 105, 8, 14, 1,
+            const Color(0xffb9d7d5));
+        for (var i = 0; i < 3; i++) {
+          final xx = x + (x < 150 ? 25 : -29) + i * (x < 150 ? 5 : -5);
+          line(c, xx, 100 - i * 3.0, xx + (x < 150 ? 3 : -3), 96 - i * 3.0,
+              blue, 1.2);
+        }
+        balloon(
+            c, 150, 77, Icons.favorite_border_rounded, const Color(0xffc56e79));
+      case 'wash':
+        box(c, 204, 87, 66, 58, 4, const Color(0xff81999a));
+        box(c, 209, 92, 56, 48, 3, const Color(0xffdcebe4));
+        oval(c, 238, 117, 38, 37, blue);
+        oval(c, 238, 117, 29, 28, const Color(0xffd5eee6));
+        line(c, 223, 94, 253, 94, _ink, 1.3);
+        line(c, 244, 104, 229, 119, orange, 3);
+        line(c, 229, 119, 244, 128, orange, 3);
+        box(c, x + 10, 104, 23, 18, 3, const Color(0xff83a99a));
+      case 'dry':
+        box(c, 211, 92, 64, 52, 4, const Color(0xff81999a));
+        oval(c, 241, 119, 37, 36, const Color(0xffdcebe4));
+        oval(c, 241, 119, 27, 26, blue);
+        line(c, x + 7, 111, x + 22, 117, green, 3);
+        line(c, x + 22, 117, x + 31, 110, green, 3);
+        for (var i = 0; i < 3; i++) {
+          line(c, x + 25 + i * 4.0, 121, x + 27 + i * 4.0, 126, blue, 1.2);
+        }
+        glyph(c, Icons.refresh_rounded, 195, 99 - pulse.abs() * 2, 14, orange);
+      case 'payment':
+        box(c, 208, 91, 62, 52, 4, const Color(0xff81999a));
+        oval(c, 239, 119, 36, 34, const Color(0xffe2eee6));
+        oval(c, 239, 119, 27, 25, const Color(0xff829da0));
+        box(c, x + 8, 99, 23, 29, 3, const Color(0xff4d5c68));
+        box(c, x + 10, 102, 19, 22, 1, const Color(0xffdceade));
+        line(c, x + 13, 107, x + 25, 107, green, 1.2);
+        line(c, x + 13, 112, x + 25, 112, green, 1.2);
+        glyph(c, Icons.check_circle_rounded, x + 19, 119, 8, orange);
+      case 'water':
+        // A single planter beside the path. Feet remain on either side.
+        box(c, 145, 129, 30, 10, 2, const Color(0xff987351));
+        oval(c, 160, 129, 30, 5, const Color(0xff715b44));
+        for (final px in [150.0, 158.0, 168.0]) {
+          line(c, px, 128, px + 1, 119, green, 1.5);
+          oval(c, px, 120, 8, 4, green);
+          dot(c, px + 2, 117, 2.5, const Color(0xffd58a95));
+        }
+        box(c, x + 8, 108, 19, 15, 5, blue);
+        outline(c, Path()..addOval(Rect.fromLTWH(x + 3, 111, 12, 9)), blue, 2);
+        line(c, x + 26, 111, x + 38, 105, blue, 2);
+        for (var i = 0; i < 5; i++) {
+          line(c, x + 36 + i * 3.0, 107 + (i % 2) * 2.0, x + 48 + i * 2.0,
+              123 + i * 2.0, const Color(0xff66aeb2), 1.4);
+        }
+      case 'record':
+        box(c, x + 9, 108, 20, 25, 2, cream);
+        box(c, x + 9, 108, 4, 25, 1, const Color(0xff6b8d76));
+        for (var i = 0; i < 3; i++) {
+          line(c, x + 16, 115 + i * 5.0, x + 25, 115 + i * 5.0, wood, 1);
+        }
+        line(c, x + 2, 105, 128, 99, const Color(0xff5a7580), 1.2);
+        dot(c, 130, 98, 3, const Color(0xffd9a353));
+      case 'volunteerRun':
+        box(c, 194, 112, 78, 30, 3, wood);
+        line(c, 201, 140, 201, 147, _ink, 2);
+        line(c, 263, 140, 263, 147, _ink, 2);
+        for (var i = 0; i < 4; i++) {
+          box(c, 200 + i * 17.0, 102, 14, 11, 2, i.isEven ? orange : green);
+        }
+        box(c, x + 7, 108, 17, 23, 4, const Color(0xffe6f2dd));
+        box(c, x + 6, 106, 19, 5, 2, orange);
+        line(c, x + 19, 110, 190, 112, skin, 2.3);
+        glyph(c, Icons.water_drop_rounded, x + 19, 103, 9, blue);
+      case 'picnic':
+        c.save();
+        c.translate(79, 85);
+        c.scale(.47, .40);
+        fill(
+            c,
+            Path()
+              ..moveTo(75, 137)
+              ..lineTo(112, 104)
+              ..lineTo(222, 104)
+              ..lineTo(257, 137)
+              ..close(),
+            const Color(0xffd6a974));
+        for (var i = 0; i < 4; i++) {
+          line(c, 99 + i * 36.0, 118, 120 + i * 26.0, 137,
+              const Color(0xffffe4b8), 1.3);
+        }
+        oval(c, 135, 119, 22, 13, const Color(0xfffaf1d8));
+        oval(c, 135, 118, 17, 9, const Color(0xffe0a657));
+        for (var i = 0; i < 5; i++) {
+          dot(c, 129 + i * 3.0, 117 + (i % 2) * 2.0, 1.3,
+              const Color(0xffa65743));
+        }
+        box(c, 166, 112, 19, 15, 3, const Color(0xff8aaa70));
+        dot(c, 175, 109, 5, const Color(0xffd97f70));
+        c.restore();
+      case 'tour':
+        final fold = math.sin(t * math.pi) * 2;
+        fill(
+            c,
+            Path()
+              ..moveTo(x + 7, 119)
+              ..lineTo(x + 19, 116)
+              ..lineTo(x + 32, 119)
+              ..lineTo(x + 34, 132)
+              ..lineTo(x + 20, 129)
+              ..lineTo(x + 8, 132)
+              ..close(),
+            cream);
+        line(c, x + 19, 118, x + 20, 129, green, .8);
+        line(c, x + 10, 125, x + 19, 122, blue, 1.5);
+        line(c, x + 19, 122, x + 28, 126, blue, 1.5);
+        dot(c, x + 28, 125, 1.8, orange);
+        line(c, x + 4, 127, x + 10, 128, skin, 2.5);
+        line(c, x + 13, 125, x + 24 + fold, 123, skin, 2);
+      case 'sportsWatch':
+        box(c, 102, 77, 96, 27, 3, const Color(0xff4d625f));
+        box(c, 107, 81, 86, 19, 2, const Color(0xffdce8cf));
+        glyph(c, Icons.sports_soccer_rounded, 126, 90, 13, green);
+        glyph(c, Icons.sports_score_rounded, 172, 90, 13, orange);
+        line(c, 115, 110, 106, 100, const Color(0xffa95f4e), 2);
+        line(c, 115, 110, 124, 100, const Color(0xffa95f4e), 2);
+        glyph(c, Icons.celebration_rounded, 136, 70 - pulse.abs(), 13, orange);
+      case 'travelPhoto':
+        box(c, x + (x < 150 ? 8 : -24), 105, 17, 13, 3,
+            const Color(0xff465566));
+        oval(c, x + (x < 150 ? 16 : -16), 111, 7, 7, blue);
+        for (var i = 0; i < 4; i++) {
+          line(c, 184 + i * 5.0, 78, 184 + i * 5.0, 97, green, 1);
+        }
+        line(c, 180, 98, 211, 98, wood, 2);
+        if (t > .47 && t < .54) {
+          oval(c, 183, 86, 23, 23, const Color(0x88fff2bd));
+        }
+        glyph(c, Icons.filter_center_focus_rounded, 194, 87, 23,
+            const Color(0xfff5e8c9));
+      case 'exchange':
+        box(c, 211, 112, 31, 30, 4, const Color(0xff657b87));
+        box(c, 216, 105, 21, 9, 3, const Color(0xff657b87));
+        line(c, 221, 115, 221, 139, cream, 1);
+        line(c, 230, 115, 230, 139, cream, 1);
+        box(c, 91, 86, 100, 49, 2, const Color(0xff768c78));
+        box(c, 95, 90, 92, 41, 1, cream);
+        line(c, 101, 122, 121, 117, green, 2);
+        line(c, 121, 117, 143, 121, orange, 2);
+        line(c, 143, 121, 174, 99, green, 2);
+        glyph(c, Icons.place_rounded, 174, 98, 12, orange);
+      case 'catMeet':
+        // Keep the chair to the side; the approaching student remains unobstructed.
+        box(c, 219, 113, 44, 7, 1, wood);
+        line(c, 225, 119, 222, 144, wood, 3);
+        line(c, 257, 119, 260, 144, wood, 3);
+        line(c, 223, 102, 223, 116, wood, 3);
+        line(c, 259, 102, 259, 116, wood, 3);
+        oval(c, 241, 103, 28, 18, const Color(0xffc08a5a));
+        oval(c, 238, 99, 7, 8, const Color(0xffc08a5a));
+        oval(c, 248, 99, 7, 8, const Color(0xffc08a5a));
+        line(c, 234, 109, 249, 109, const Color(0xff926344), 1.2);
+        glyph(c, Icons.favorite_rounded, 210, 93 - pulse.abs(), 9,
+            const Color(0xffd47b81));
+      case 'find':
+        box(c, 214, 88, 57, 51, 3, const Color(0xff778a78));
+        box(c, 220, 94, 45, 39, 1, cream);
+        for (var i = 0; i < 3; i++) {
+          line(c, 226, 101 + i * 9.0, 257, 101 + i * 9.0,
+              const Color(0xffb8c6ac), 1);
+        }
+        final icon = id == 'boardLost'
+            ? Icons.skateboarding_rounded
+            : id == 'idBoardLost' || id.toLowerCase().contains('id')
+                ? Icons.badge_rounded
+                : id == 'keyLost'
+                    ? Icons.key_rounded
+                    : Icons.vpn_key_rounded;
+        glyph(c, icon, 161, 135 - phase * 13, 19, const Color(0xffdda544));
+        line(c, x + 7, 108, 149, 129, skin, 2);
+        glyph(c, Icons.search_rounded, x + 12, 105, 11, blue);
+      case 'restRain':
+        glyph(c, Icons.cloud_rounded, 235, 68, 42, const Color(0xff849ba0));
+        for (var i = 0; i < 5; i++) {
+          line(c, 221 + i * 10.0, 83, 217 + i * 10.0, 93, blue, 1.4);
+        }
+        line(c, x + 7, 108, x + 24, 99, green, 2);
+        oval(c, x + 26, 97, 23, 6, orange);
+        line(c, x + 27, 97, x + 29, 101, wood, 1.2);
+        glyph(c, Icons.umbrella_rounded, 173, 100, 16, const Color(0xff637c89));
+      case 'countdown':
+        box(c, 112, 68, 76, 37, 3, const Color(0xff4b5d5d));
+        box(c, 117, 73, 66, 27, 2, const Color(0xffe5efcf));
+        final seconds = (10 * (1 - phase)).ceil().clamp(0, 10);
+        glyph(c, seconds == 0 ? Icons.celebration_rounded : Icons.timer_rounded,
+            150, 86, 20, seconds == 0 ? orange : green);
+        dot(c, 150, 90, 2.2, const Color(0xff53675a));
+        line(c, x + 7, 108, 143, 96, skin, 2);
+      case 'ride':
+        for (final rider in [x, fx]) {
+          final cx = rider - 13;
+          const cy = 141.0;
+          outline(
+              c,
+              Path()
+                ..addOval(Rect.fromCircle(center: Offset(cx, cy), radius: 13)),
+              _ink,
+              1.8);
+          outline(
+              c,
+              Path()
+                ..addOval(
+                    Rect.fromCircle(center: Offset(cx + 25, cy), radius: 13)),
+              _ink,
+              1.8);
+          final spin = t * math.pi * 6;
+          for (final center in [Offset(cx, cy), Offset(cx + 25, cy)]) {
+            line(
+                c,
+                center.dx - 10 * math.cos(spin),
+                center.dy - 10 * math.sin(spin),
+                center.dx + 10 * math.cos(spin),
+                center.dy + 10 * math.sin(spin),
+                const Color(0xff9caca2),
+                .8);
+          }
+          line(c, cx, cy, cx + 20, cy - 13, green, 2);
+          line(c, cx + 20, cy - 13, cx + 25, cy, green, 2);
+          line(c, cx + 25, cy, cx, cy, green, 2);
+          line(c, cx + 20, cy - 13, cx + 9, cy - 19, green, 2);
+          line(c, cx + 9, cy - 19, cx - 2, cy - 21, wood, 2);
+          line(c, cx + 20, cy - 13, cx + 26, cy - 24, green, 2);
+          line(c, cx + 22, cy - 25, cx + 31, cy - 25, wood, 2);
+          line(c, cx + 25, cy, cx + 12, cy + 3 * math.sin(spin), orange, 1.8);
+          line(c, cx + 3, cy - 1, cx + 11, cy + 1, orange, 1.6);
+        }
+    }
+  }
+}
