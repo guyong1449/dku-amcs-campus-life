@@ -37,6 +37,49 @@ void main() {
     });
   });
 
+  test('weekly workshops use compatible rooms and survive a save reload', () {
+    final run = CampusRun.fresh(782);
+    final all = <String>{};
+    final initial = campusWorkshopPlans(run).map((t) => t.id).toList();
+    for (var week = 0; week < 36; week++) {
+      run.session = week ~/ 2;
+      run.week = week % 2;
+      final plans = campusWorkshopPlans(run).toList();
+      expect(plans.length, 2);
+      expect(plans.map((t) => t.id.split('/')[1]).toSet().length, 2);
+      final loaded = CampusRun.fromJson(run.toJson());
+      expect(
+          campusWorkshopPlans(loaded).map((t) => t.id), plans.map((t) => t.id));
+      for (final task in plans) {
+        expect(all.add(task.id), isTrue);
+        expect(eventSetting(task).name, task.id.split('/')[2]);
+        final who = campusActivityPeer(run, task.id);
+        expect(campusPeers.containsKey(who), isTrue);
+        expect(
+            campusSceneNpc(loaded, task), campusPersonStyle(run, 'peer:$who'));
+      }
+    }
+    expect(all, campusWorkshopEditions.keys.toSet());
+    expect(all.length, 72);
+    expect(campusWorkshopPlans(CampusRun.fresh(385)).map((t) => t.id),
+        isNot(orderedEquals(initial)));
+  });
+
+  test('the campus listings rotate without repeats for twelve weeks', () {
+    final run = CampusRun.fresh(762);
+    final seen = <String>{};
+    for (var w = 0; w < 12; w++) {
+      run.session = w ~/ 2;
+      run.week = w % 2;
+      final list = campusProgrammePlans(run).toList();
+      expect(list.length, 2);
+      for (final t in list) {
+        expect(seen.add(t.id), isTrue);
+      }
+    }
+    expect(seen, campusProgrammes.keys.toSet());
+  });
+
   test('each environment has an event and glasses are a minority for faculty',
       () {
     final spaces = campusActivityIndex().map((e) => eventSetting(e.$2)).toSet();

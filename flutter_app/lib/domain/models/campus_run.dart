@@ -377,7 +377,7 @@ class CampusRun {
               !(json['memories'] as List).contains('lab:joined'))
             'lab:joined'
         ]
-        ..schedule = List<String>.from(json['schedule'] as List)
+        ..schedule = [for (final slot in (json['schedule'] as List).cast<String>()) _restoredActivity(slot)]
         ..messageId = json['messageId'] as String?
         ..messageSlot = (json['messageSlot'] as int?)?.clamp(1, 3)
         ..messageAp = json['messageAp'] as int?
@@ -386,9 +386,15 @@ class CampusRun {
             (json['lastMetricChange'] as Map?)?.cast<String, int>()
         ..ledger = [
           for (final row in json['ledger'] as List)
-            ((row as List)[0] as String, row[1] as String, row[2] as int),
+            (_restoredActivity((row as List)[0] as String), row[1] as String, row[2] as int),
         ]
         .._restoreProfessors(json);
+
+  static String _restoredActivity(String id) => switch (id) {
+        'womensDay' => 'readingCircle',
+        'switch:womensDay' => 'switch:readingCircle',
+        _ => id,
+      };
 
   static int _restoredStudy(Map<String, dynamic> json) {
     final grades = (json['progress'] as Map).isNotEmpty

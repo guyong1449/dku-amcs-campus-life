@@ -49,6 +49,12 @@ CampusFloor campusFloorFor(CampusSetting setting) => switch (setting) {
       CampusSetting.gallery ||
       CampusSetting.lecture =>
         CampusFloor.stage,
+      CampusSetting.teachingLab ||
+      CampusSetting.badmintonHall ||
+      CampusSetting.computerClass ||
+      CampusSetting.hybridForum ||
+      CampusSetting.mediaClass ||
+      CampusSetting.screeningRoom ||
       CampusSetting.tieredHall ||
       CampusSetting.seminarRoom ||
       CampusSetting.facultyOffice ||

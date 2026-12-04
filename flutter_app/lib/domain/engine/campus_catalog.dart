@@ -1,3 +1,4 @@
+import 'dart:math' show Random;
 import '../models/campus_run.dart';
 import '../models/campus_relationship.dart';
 import '../models/game.dart';
@@ -7,6 +8,8 @@ import 'amcs_courses.dart';
 part 'campus_social.dart';
 part 'campus_seasons.dart';
 part 'campus_coursework.dart';
+part 'campus_programmes.dart';
+part 'campus_workshops.dart';
 
 typedef CampusCopy = (String, String);
 typedef CampusOffer = ({
@@ -589,7 +592,7 @@ const _messageSeeds = <(String, CampusCopy, CampusCopy, String)>[
   ),
   (
     'baseline',
-    ('A lab machine just freed up', '实验室空出一台机器'),
+    ('A lab machine just freed up', '实验室有空机位了'),
     ("Someone in the group said a machine is free. If I start now, I should get baseline results before closing.", "群里说机器空出来了，现在开跑，赶在关门前应该能拿到基线结果。"),
     'research'
   ),
@@ -619,13 +622,13 @@ const _messageSeeds = <(String, CampusCopy, CampusCopy, String)>[
   ),
   (
     'mock',
-    ('Pop-up mock interview', '多了个模拟面试名额'),
+    ('Pop-up mock interview', '参加模拟面试'),
     ("A senior said there’s still a spot open. I want to give it a try and pitch my project in one minute.", "学长说还空着一个位置，让我试着用一分钟讲讲自己做的东西。"),
     'life'
   ),
   (
     'archive',
-    ('Reproduce my own plot', '这张图能再跑出来吗？'),
+    ('Reproduce my own plot', '核对上次实验的结果'),
     ("Going through my notes, I realized I forgot how I generated this figure. Good thing the original config is still there.", "整理笔记才发现图是怎么跑出来的我给忘了，好在原来的配置还留着。"),
     'research'
   ),
@@ -769,19 +772,19 @@ const _messageSeeds = <(String, CampusCopy, CampusCopy, String)>[
   ),
   (
     'desk',
-    ('Quiet desk, open terminal', '工位终于安静了'),
+    ('Run the next experiment', '坐下来跑一组实验'),
     ("The discussion next to me finally wrapped up. I have no class after this, so I'd like to finish today's batch of experiments", "旁边那桌的讨论终于散了。正好下一节没课，我想把今天那组实验跑完"),
     'research'
   ),
   (
     'diceThesis',
-    ('Emergency summons from the board game club', '桌游社临时缺个人'),
+    ('The board game club needs one more player', '桌游社临时缺个人'),
     ("The guy who said he'd run the campaign went off to revise his thesis, and the group chat went quiet. I checked my homework: one page to go", "约好来跑团的哥们说要去改论文了，群里喊半天没人应。我翻了翻自己的作业，还剩最后一页"),
     'life'
   ),
   (
     'posterBlank',
-    ('The printer went minimalist on me', '海报只印出了二维码'),
+    ('Only the QR code printed', '海报只印出了二维码'),
     ("The printer spat out a poster-sized sheet with one QR code in the middle. I scanned it and got today's cafeteria menu", "打印机轰地吐出好大一张纸，上头就中间一个码。我拿手机一扫，跳出来的是今天的食堂菜单"),
     'research'
   ),
@@ -794,12 +797,12 @@ const _messageSeeds = <(String, CampusCopy, CampusCopy, String)>[
   (
     'gpuAuction',
     ('The last working GPU has a waitlist', '排队等实验室的显卡'),
-    ("The whiteboard says 'everyone runs one small test first.' The guy ahead of me turned around: 'Does 80 epochs count as one test?'", "白板上写着‘每人先跑一组小实验’。排我前面那位扭头问：‘我跑八十轮算不算一组？’"),
+    ("The person ahead of me is saving their logs. I check my configuration so everything is ready for my turn.", "前一个人还在收日志。我先把这次要用的配置核对一遍，等他退出就能跑"),
     'research'
   ),
   (
     'dumplingAlibi',
-    ('My dumpling has retained counsel', '这盘饺子好像没熟'),
+    ('My dumplings are still raw', '这盘饺子好像没熟'),
     ("I picked up a dumpling, broke it open, and the middle was still raw. I didn't say anything, just sent a photo to my roommate. The reply: 'Take it back to the window and ask'", "我夹起一个饺子，掰开一看里面还是生的。我没说话，直接把照片发给了室友。室友说：‘先端回窗口问问吧’"),
     'life'
   ),
@@ -1305,7 +1308,13 @@ bool campusLabMember(CampusRun run) => run.memories.contains('lab:joined');
 bool campusPeak(CampusRun run) =>
     campusExamWeek(run) && campusStackedTerm(run) && campusLabMember(run);
 
-const campusRouteTasks = <String, CampusTask>{
+final campusRouteTasks = Map<String, CampusTask>.unmodifiable({
+  ...campusWorkshopEditions,
+  ..._fixedRouteTasks,
+});
+
+const _fixedRouteTasks = <String, CampusTask>{
+  ...campusProgrammes,
   ...extraClubs,
   ...campusVisits,
   ...festivalTasks,
@@ -1537,6 +1546,8 @@ List<CampusTask> campusStoryTasks(CampusRun run) {
       extraClubs[id]!,
     ...campusVisitPlans(run),
     ...campusSeasonPlans(run),
+    ...campusProgrammePlans(run),
+    ...campusWorkshopPlans(run),
     if (research != null &&
         (run.goal != 'open' || run.round >= 3 || m.contains('lab:contact')))
       campusRouteTasks[research]!
@@ -1911,8 +1922,11 @@ Iterable<(CampusCopy, CampusTask)> campusActivityIndex() sync* {
   for (final e in _relationshipStories.entries) {
     yield (relationships, entry(e.key, e.value.$2));
   }
-  for (final t in campusRouteTasks.values) {
-    yield (festivalTasks.containsKey(t.id) ? seasons : plans, t);
+  for (final t in _fixedRouteTasks.values) {
+    yield (campusProgrammes.containsKey(t.id) ? ('Campus programmes', '校园活动与讲座') : festivalTasks.containsKey(t.id) ? seasons : plans, t);
+  }
+  for (final course in campusCoursework.keys) {
+    yield (('Class sessions','课程课堂'), campusClassTask(course));
   }
   final weekly = <String, CampusTask>{};
   for (var i = 0; i < 20; i++) {
@@ -1990,5 +2004,8 @@ Iterable<(CampusCopy, CampusTask)> campusActivityIndex() sync* {
   yield (('Registration','选课'),entry('registration:seats',('Registration queue','抢课排队')));
   for (final t in campusDiningTasks) {
     yield (('Dining hall','食堂吃饭'),t);
+  }
+  for (final t in campusWorkshopEditions.values) {
+    yield (('Campus workshops', '随机工作坊'), t);
   }
 }

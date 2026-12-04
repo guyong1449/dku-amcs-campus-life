@@ -211,13 +211,6 @@ const festivalTasks = <String, CampusTask>{
       'life',
       1,
       3),
-  'womensDay': CampusTask(
-      'womensDay',
-      ('Join a Women’s Day reading circle', '去听三八节读书分享'),
-      ("A classmate brought a book by a woman writer they love, and we take turns reading the passage each of us marked.", "有个同学带了一本喜欢的女作家的书，大家挨个念自己标出来的那一段。"),
-      'life',
-      1,
-      3),
   'earthDay': CampusTask(
       'earthDay',
       ('Walk the lakeside on Earth Day', '地球日沿湖做观察记录'),
@@ -270,8 +263,6 @@ Iterable<(String, DateTime)> campusFestivals(CampusRun run) sync* {
       final date = _springFestival[y]!;
       yield ('newYearTable', DateTime(y, date.$1, date.$2));
       yield ('couplets', DateTime(y, date.$1, date.$2));
-    case 3:
-      yield ('womensDay', DateTime(y, 3, 8));
     case 4:
       yield ('earthDay', DateTime(y, 4, 22));
     case 5:
