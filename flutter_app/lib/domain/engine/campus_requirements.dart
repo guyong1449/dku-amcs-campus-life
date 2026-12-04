@@ -395,36 +395,36 @@ const campusRoutePointsMinimum = 24;
 
 enum CampusEnding {
   research(
-    ('Research Focus', '科研专注'),
+    ('Just One More Run', '跑完这组就睡'),
     ('Research stood out most in my campus record.', '这些周里，我的科研积累最突出'),
   ),
   academic(
-    ('Academic Focus', '学业专注'),
+    ('Library Regular', '图书馆钉子户'),
     ('My recent academic effort stood out most.', '这些周里，我在课业上的投入最突出'),
   ),
   life(
-    ('Campus Activities', '校园活动'),
+    ('Count Me In', '有局叫我'),
     (
       'Campus activities like club nights, meals and trips earned my highest route score.',
       '社团、聚餐、出游攒下的活动分，明显领先其他路线。'
     ),
   ),
   romance(
-    ('Romance', '恋爱'),
+    ('Rom-Com Lead', '恋爱番主角'),
     (
       'The time I spent getting closer to someone stood out most.',
       '回头看这段校园生活，我最在意的是和对方相处的时光。'
     ),
   ),
   balanced(
-    ('Balanced Development', '均衡发展'),
+    ('A Bit of Everything', '端水大师'),
     (
       'My time was spread across campus life, without one clear focus.',
       '回头看这段日子，学业、科研、校园活动和恋爱都没有明显领先。'
     ),
   ),
   open(
-    ('Open Ending', '开放结局'),
+    ('To Be Continued', '未完待续'),
     (
       'My record shows what I built and what I can pick up next.',
       '成绩单和纪念册记录了我的收获，也留下了下次可以继续的事。'

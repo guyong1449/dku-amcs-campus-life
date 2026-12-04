@@ -460,11 +460,9 @@ class CampusHome extends StatelessWidget {
       {super.key,
       required this.controller,
       required this.onPlay,
-      required this.onDemo,
       required this.onLegacy});
   final GameController controller;
   final ValueChanged<CampusStart?> onPlay;
-  final VoidCallback onDemo;
   final VoidCallback onLegacy;
 
   Future<void> _startWithAppearance(BuildContext context, String goal) async {
@@ -591,20 +589,6 @@ class CampusHome extends StatelessWidget {
                 label:
                     Text(context.choose('Choose starting goal', '选择开局目标'))),
           ]),
-      const SizedBox(height: 8),
-      _Paper(
-          color: _butter,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.confirmation_number_outlined,
-                  color: sky),
-              title: Text(context.choose('Six slots left', '还有六格，去哪儿？')),
-              subtitle: Text(context.choose(
-                  'An assignment, a lab slot, and anime con.',
-                  '作业、科研和漫展撞车')),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: controller.busy ? null : onDemo)),
       if (controller.save!.run != null)
         TextButton(
             onPressed: onLegacy,
@@ -614,7 +598,7 @@ class CampusHome extends StatelessWidget {
 }
 
 String _when(BuildContext context, CampusRun run) => run.demo
-    ? context.choose('CS-306 · Replayable demo', 'CS-306 · 可重复试玩')
+    ? context.choose('CS-306', 'CS-306')
     : context.choose(
         'Year ${run.year} · ${run.session % 4 < 2 ? 'Fall' : 'Spring'} · S${run.session % 4 + 1}',
         '大${const [
@@ -632,12 +616,10 @@ class CampusPage extends StatefulWidget {
       {super.key,
       required this.controller,
       required this.run,
-      required this.onHome,
-      required this.onReplay});
+      required this.onHome});
   final GameController controller;
   final CampusRun run;
   final VoidCallback onHome;
-  final VoidCallback onReplay;
 
   @override
   State<CampusPage> createState() => _CampusPageState();
@@ -1564,7 +1546,7 @@ class _CampusPageState extends State<CampusPage> {
     final status = switch (task) {
       _ when done => context.choose('Already handled', '已处理'),
       _ when task.course != null && run.demo =>
-        context.choose('Due this week · overdue −6', '试玩本周到期 · 逾期 −6'),
+        context.choose('Due this week · overdue −6', '本周截止 · 延交 −6'),
       _ when midtermCourse && campusPeak(run) => context.choose(
           'Midterms + lab · review recommended', '期中、重课与实验撞期 · 建议备考'),
       _ when midtermCourse && campusExamWeek(run) =>
@@ -1664,15 +1646,7 @@ class _CampusPageState extends State<CampusPage> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                      Text(name,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleLarge!
-                                              .copyWith(
-                                                  color: gameInk,
-                                                  fontWeight: FontWeight.w900,
-                                                  fontSize: 17,
-                                                  height: 1.35)),
+                                      Text(name, style: campusAction),
                                       const SizedBox(height: 5),
                                       Text(
                                           [
@@ -1794,8 +1768,8 @@ class _CampusPageState extends State<CampusPage> {
               const SizedBox(height: 5),
               Text(
                   expired
-                      ? context.choose('Overdue · makeup added to timeline',
-                          '已逾期 · 补交已加入时间表')
+                      ? context.choose('Makeup added to the weekly plan',
+                          '补交任务已加入周计划')
                       : context.choose(
                           'Due at the end of week 2', '第 2 周结束时截止'),
                   style: const TextStyle(fontSize: 12, color: softInk)),
@@ -1982,7 +1956,7 @@ class _CampusPageState extends State<CampusPage> {
                 : context.choose('I wrapped up another week and packed my bag.',
                     '这周的事忙完了，收拾书包回宿舍');
     final next = run.demo
-        ? context.choose('Finish demo', '完成试玩')
+        ? context.choose('Finish week', '结束本周')
         : switch (run.session) {
             3 when grades != null =>
               context.choose('Pick your track', '去选专业方向'),
@@ -2217,14 +2191,20 @@ class _CampusPageState extends State<CampusPage> {
 
   Widget _ledgerRow((String, String, int) row, List<CampusTask> tasks) {
     final (id, metric, value) = row;
+    final expired = id.startsWith('expired:') || id.startsWith('missed:') || id.startsWith('late:');
+    const muted = Color(0xff666966);
     final shown = metric == 'sanity' && !id.startsWith('activity:')
         ? CampusEngine.weeklySanityPoints(run, value)
         : value;
     return ListTile(
         minVerticalPadding: 10,
         contentPadding: const EdgeInsets.symmetric(horizontal: 6),
-        leading: Icon(_metrics[metric]!.$2, color: _metrics[metric]!.$3, size: 21),
-        title: Text(_reason(id, tasks), style: campusHeading.copyWith(fontSize: 16)),
+        leading: Icon(expired ? Icons.event_busy_outlined : _metrics[metric]!.$2,
+            color: expired ? muted : _metrics[metric]!.$3,
+            size: 21,
+            semanticLabel: expired ? context.choose('Expired', '已过期') : null),
+        title: Text(expired ? _taskLabel(id.substring(id.indexOf(':') + 1), tasks) : _reason(id, tasks),
+            style: campusAction.copyWith(fontSize: 16, color: expired ? muted : gameInk)),
         trailing: shown == 0 ? null : _ScoreBadge(shown));
   }
 
@@ -2269,11 +2249,6 @@ class _CampusPageState extends State<CampusPage> {
       return context.choose('${_shortCode(id.substring(15))} · homework done',
           '${_shortCode(id.substring(15))} · 日常作业已完成');
     }
-    if (id.startsWith('late:')) {
-      return context.choose(
-          '${_taskLabel(id.substring(5), tasks)} · deadline missed',
-          '${_taskLabel(id.substring(5), tasks)} · 逾期');
-    }
     if (id.startsWith('affinity:')) return '♡';
     if (id.startsWith('sample:')) {
       return context.choose('Previous experiment notes', '旧实验记录');
@@ -2285,10 +2260,6 @@ class _CampusPageState extends State<CampusPage> {
     if (id.startsWith('pending:')) {
       final name = _taskLabel(id.substring(8), tasks);
       return context.choose('$name · still pending', '$name · 继续待补交');
-    }
-    if (id.startsWith('expired:') || id.startsWith('missed:')) {
-      final name = _taskLabel(id.substring(id.indexOf(':') + 1), tasks);
-      return context.choose('$name · expired', '$name · 已到期');
     }
     return _taskLabel(id, tasks);
   }
@@ -2475,10 +2446,7 @@ class _CampusPageState extends State<CampusPage> {
 
   Widget _finale() => PhaseLayout(
           actions: _button(
-              run.demo
-                  ? context.choose('Replay demo', '重玩这个关卡')
-                  : context.choose('Back to campus desk', '回到校园书桌'),
-              run.demo ? widget.onReplay : widget.onHome),
+              context.choose('Back to campus desk', '回到校园书桌'), widget.onHome),
           children: [
             _heading(
                 context.choose(
@@ -2684,8 +2652,8 @@ class CampusStatus extends StatelessWidget {
                   '每周有 4–8 格行动时间。学习和科研消耗理智。休息能恢复理智和下周行动格。'))),
           ListTile(
               title: Text(context.choose(
-                  'Research and accumulated campus activity points are divided by 32, Romance by 8, and Study above 75 by 20. A route needs a lead of at least 0.20 and at least 20% of the runner-up’s score. With a smaller lead and all six stats at zero or above, you get Balanced Development.',
-                  '科研和历次校园活动累计的生活分各除以 32，恋爱除以 8，学业超过 75 的部分除以 20。第一名要同时领先 0.20 和第二名得分的 20%，才会触发专线结局。领先不足且六项数值均非负，结局为“均衡发展”。'))),
+                  'Research and accumulated campus activity points are divided by 32, Romance by 8, and Study above 75 by 20. A route needs a lead of at least 0.20 and at least 20% of the runner-up’s score. With a smaller lead and all six stats at zero or above, you get ${CampusEnding.balanced.title.$1}.',
+                  '科研和历次校园活动累计的生活分各除以 32，恋爱除以 8，学业超过 75 的部分除以 20。第一名要同时领先 0.20 和第二名得分的 20%，才会触发专线结局。领先不足且六项数值均非负，结局为“${CampusEnding.balanced.title.$2}”。'))),
           for (final result
               in CampusEnding.values.where((item) => item != CampusEnding.open))
             ListTile(

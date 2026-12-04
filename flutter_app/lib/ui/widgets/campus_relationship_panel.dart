@@ -227,6 +227,68 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
   String _sayTitle(BuildContext c, CampusCopy text) =>
       c.choose(text.$1, text.$2);
 
+  RelationshipCopy _teachingNote(String? course, String personKey) {
+    final notes = switch (course ?? '') {
+      final id when id.startsWith('MATH') || id.startsWith('STAT') => const [
+        (
+          "Before erasing a proof, waits for the last phone to go down. “Got the minus sign at the end?”",
+          "擦黑板前总等最后一部手机放下。临擦还要问一句：“最后那个负号拍到了吗？”",
+        ),
+        (
+          "Circles a crooked graph and writes “a perfect circle” beside it. The class has stopped arguing.",
+          "徒手画圆经常画扁。画完就在旁边标个“正圆”。现在全班都认这个记号。",
+        ),
+        (
+          "When an answer looks too neat, hands the chalk to the front row. “Try zero.”",
+          "答案漂亮得过了头，就把粉笔递给第一排：“你代个零试试。”",
+        ),
+      ],
+      final id when id.startsWith('CS') || id.startsWith('COMPSCI') => const [
+        (
+          "The test file is named final_final.py. Someone asked about the first final. “We don’t talk about that one.”",
+          "投影上有个文件叫 final_final.py。有人问第一个 final 呢。老师说：“那个先别开。”",
+        ),
+        (
+          "Last time the projector rebooted, the professor turned to the board. “Where were we before the crash?” Nobody agreed.",
+          "上回投影重启，老师转身问：“刚才运行到哪一行？”全班报了三个不同的答案。",
+        ),
+        (
+          "The two example threads are named after the professor’s cats. By midterm everyone knows which cat hogs the keyboard.",
+          "示例里的两个线程用了家里两只猫的名字。讲到抢资源那节，我们才知道是谁总占着键盘。",
+        ),
+      ],
+      final id when id.startsWith('EAP') || id.startsWith('WRIT') => const [
+        (
+          "Red pen for typos, green for sentences worth keeping. I got my draft back with one line of dialogue circled twice in green.",
+          "红笔改错字，绿笔圈喜欢的句子。我那页草稿上有句对话被绿笔圈了两遍。",
+        ),
+        (
+          "Reads a long sentence out loud and marks the spot where a breath runs out. That’s usually where we split it.",
+          "改长句时会念出声，念到得换气的地方就点一下纸。我终于知道那句该从哪儿断开了。",
+        ),
+        (
+          "Brought a draft about the lunch queue to class. We crossed out the first paragraph. “Good. I was rather attached to that bit.”",
+          "带来一篇自己写食堂排队的稿子。我们把第一段整个划了。老师看了一会儿：“我还挺喜欢那段的。”",
+        ),
+      ],
+      _ => const [
+        (
+          "Empties a tote bag onto the desk before class. Last Tuesday a chipped enamel mug was the whole lesson.",
+          "上课先从帆布包里往外掏东西。上周二掏出个掉了瓷的搪瓷缸，那节课就从杯底的厂名讲起。",
+        ),
+        (
+          "When the room goes quiet, unscrews a thermos and takes a sip. Usually someone has something to say before the lid goes back on.",
+          "讨论冷场时就拧开保温杯喝水。通常杯盖还没拧回去，已经有人忍不住开口了。",
+        ),
+        (
+          "Once brought tea for the last class. The bags ran out halfway down the row, so the second half raised cups of hot water.",
+          "最后一节课带了茶包，传到后排刚好分完。碰杯时我们这排举的全是白开水。",
+        ),
+      ],
+    };
+    return notes[campusPersonStyle(run, personKey).code % notes.length];
+  }
+
   Widget _professorTile(BuildContext context, RelationshipCopy contact,
       String? course, List<CampusRelationshipEpisode> meetings) {
     final episodes = meetings.where((e) => e.contact == contact).toList();
@@ -246,7 +308,7 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
         course == null ? role : '$course · $role',
         points,
         episodes,
-        'professor:${contact.$2}');
+        'professor:${contact.$2}', teachingNote: _teachingNote(course, 'professor:${contact.$2}'));
   }
 
   Widget _tile(
@@ -256,7 +318,7 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
       String? role,
       int points,
       List<CampusRelationshipEpisode> episodes,
-      String key) {
+      String key, {RelationshipCopy? teachingNote}) {
     final name = context.choose(contact.$1, contact.$2);
     return Material(
         color: _contactColors[bond],
@@ -265,7 +327,7 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
         child: InkWell(
             key: ValueKey(key),
             onTap: () =>
-                _details(context, bond, name, role, points, episodes, key),
+                _details(context, bond, name, role, points, episodes, key, teachingNote),
             child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 child: Row(children: [
@@ -285,7 +347,7 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
   }
 
   void _details(BuildContext context, CampusBond bond, String name, String? role,
-      int points, List<CampusRelationshipEpisode> episodes, String personKey) {
+      int points, List<CampusRelationshipEpisode> episodes, String personKey, RelationshipCopy? teachingNote) {
     showModalBottomSheet<void>(
         context: context,
         useSafeArea: true,
@@ -315,6 +377,12 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
                       const SizedBox(height: 6),
                       if (role != null) Text(role),
                       _hearts(sheet, points),
+                      if (teachingNote != null) ...[
+                        const SizedBox(height: 16),
+                        Align(alignment: Alignment.centerLeft,
+                            child: Text(_sayTitle(sheet, teachingNote),
+                                style: Theme.of(sheet).textTheme.bodyLarge)),
+                      ],
                       if (personKey.startsWith('peer:') &&
                           onOpenWeek != null &&
                           (run.phase == CampusPhase.plan ||
