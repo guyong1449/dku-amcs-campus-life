@@ -384,7 +384,7 @@ class _PlannerPageState extends State<PlannerPage> {
             child: ValueListenableBuilder<int>(
               valueListenable: controller.clock,
               builder: (context, now, child) => GameText(
-                  'DDL 倒计时 · ${controller.secondsLeft(deadline, now)} 秒',
+                  '提交倒计时 · ${controller.secondsLeft(deadline, now)} 秒',
                   style: const TextStyle(
                       color: sand, fontWeight: FontWeight.w700)),
             ),

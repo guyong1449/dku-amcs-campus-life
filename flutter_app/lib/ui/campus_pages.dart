@@ -16,6 +16,7 @@ import 'language.dart';
 import 'play_pages.dart' show PhaseLayout, semesterPadding;
 import 'theme.dart';
 import 'widgets/campus_portrait.dart';
+import 'widgets/campus_career_report.dart';
 import 'widgets/campus_mini_game.dart';
 import 'widgets/campus_relationship_panel.dart';
 import 'widgets/campus_scene_card.dart';
@@ -27,7 +28,7 @@ String _say(BuildContext context, CampusCopy copy) =>
     context.choose(copy.$1, copy.$2);
 String _signed(int n) => n > 0 ? '+$n' : '$n';
 
-final _clearActionDuration = campusEventDuration(330);
+
 
 const _mint = Color(0xffe2edda);
 const _peach = Color(0xfff6e1d5);
@@ -649,6 +650,9 @@ class _CampusPageState extends State<CampusPage> {
   CampusTask? _performing;
   String _performanceTitle = '', _performanceReward = '';
   int _performanceIndex = 0, _performanceCount = 0;
+  int _performanceOccurrence = 1;
+  Duration get _clearActionDuration =>
+      campusEventDuration(330, occurrence: _performanceOccurrence);
   Completer<void>? _sceneEnd;
   bool _skipScenes = false;
 
@@ -1346,6 +1350,7 @@ class _CampusPageState extends State<CampusPage> {
                     key: ValueKey('perform:${_performing!.id}'),
                     npc: campusSceneNpc(run,_performing!),
                     task: _performing!,
+                    occurrence: _performanceOccurrence,
                     title: _performanceTitle,
                     reward: _performanceReward,
                     appearance: appearance,
@@ -1519,6 +1524,8 @@ class _CampusPageState extends State<CampusPage> {
         _sceneEnd = Completer<void>();
         setState(() {
           _performing = task;
+          _performanceOccurrence = run.sceneOccurrence(task.id,
+              earlier: [...prefix, ...reached.take(index).map((t) => t.id)]);
           _performanceIndex = index;
           _performanceTitle = task.id == event?.id
               ? _say(context, event!.title)
@@ -2197,9 +2204,9 @@ class _CampusPageState extends State<CampusPage> {
       result,
       if (run.demo)
         run.ledger.any((row) => row.$1 == conTask.id)
-            ? context.choose('I made the con check-in.', '我赶上了漫展检票')
+            ? context.choose('I made it to the exhibition.', '我赶上了美术展检票')
             : context.choose(
-                'I didn’t make it to the con this week.', '这周我没去成漫展'),
+                'I missed the exhibition this week.', '这周我没去成美术展'),
       if (lateWork)
         context.choose('I missed a coursework deadline.', '还有份作业没赶上提交'),
     ];
@@ -2371,6 +2378,7 @@ class _CampusPageState extends State<CampusPage> {
                   title: title,
                   reward: reward,
                   companion: companion,
+                  occurrence: run.sceneOccurrence(task.id),
                   npc:campusSceneNpc(run,task,person:person),
                   appearance: appearance,
                   index: 0,
@@ -2413,7 +2421,7 @@ class _CampusPageState extends State<CampusPage> {
             for (final (id, title, detail, available) in [
               (
                 'srs',
-                ('SRS research', 'SRS 暑研'),
+                ('SRS research', '暑期科研项目'),
                 ('+10 research · baseline or poster', '+10 科研 · 实验或海报'),
                 CampusEngine.canTakeSummerPath(run, 'srs')
               ),
@@ -2515,7 +2523,7 @@ class _CampusPageState extends State<CampusPage> {
       if (srs)
         context.choose(
             'Research ${run.research} · I met the 8-point threshold for Summer SRS.',
-            '科研 ${run.research} · 我有了导师联系和申请暑研的研究准备。'),
+            '科研 ${run.research} · 我有了导师联系和申请暑期科研项目的研究准备。'),
       if (intern)
         context.choose(
             'Life ${run.life} · I met the 8-point threshold for a summer internship.',
@@ -2665,6 +2673,10 @@ class CampusStatus extends StatelessWidget {
         ),
       ],
       const SizedBox(height: 10),
+      if (ending != null && !state.demo) ...[
+        CampusCareerReport(run: state, catalog: controller.catalog),
+        const SizedBox(height: 10),
+      ],
       ExpansionTile(
         title: Text(context.choose('How scores affect the route', '数值如何影响路线')),
         children: [

@@ -4,6 +4,7 @@ import 'dart:math';
 import '../models/campus_appearance.dart';
 import '../models/campus_relationship.dart';
 import '../models/campus_run.dart';
+import '../models/campus_career.dart';
 import '../models/course.dart';
 import '../models/game.dart';
 import 'campus_catalog.dart';
@@ -433,8 +434,6 @@ class CampusEngine {
       final dailyChange =
           social > 0 ? (social / 2).ceil().clamp(1, 4) : (packed ? -2 : 0);
       totals['life'] = (current['life']! + dailyChange).clamp(0, 100);
-      final recovery = totals['sanity']! - run.sanity;
-      totals['sanity'] = run.sanity + recovery.clamp(-6, 4);
     }
     return {
       for (final entry in totals.entries)
@@ -817,6 +816,11 @@ class CampusEngine {
 
         final correct = activity.play(moves, run.seed + run.round).points;
 
+        final week = run.careerWeeks[run.round];
+        if (week != null) {
+          week.interactionId = activity.id;
+          week.interactionScore = correct;
+        }
         _remember(run, reward);
 
         _remember(run, 'keepsake:${activity.id}');
@@ -843,13 +847,16 @@ class CampusEngine {
 
       case 'next':
         if (run.phase == CampusPhase.receipt) {
+          run.careerWeeks[run.round]?.stats = Map.of(run.metrics);
           if (run.demo) {
             run.phase = CampusPhase.finale;
           } else if (run.week == 0) {
             run.week = 1;
             _newWeek(run, CampusPhase.plan);
           } else {
-            run.transcript.addAll(sessionGrades(run));
+            final grades = sessionGrades(run);
+            run.transcript.addAll(grades);
+            run.careerWeeks[run.round]?.grades = Map.of(grades);
             if (run.doingPe) run.pe = min(8, run.pe + 1);
             run.phase = CampusPhase.sessionEnd;
             if (args['quick'] == true) _afterSession(run);
@@ -889,6 +896,7 @@ class CampusEngine {
           throw const FormatException('请先查看暑期机会要求');
         }
         _saveCheckpoint(run);
+        run.summerPaths[run.year] = (path: path, showcase: showcase);
         switch (path) {
           case 'srs':
             run.research += 10;
@@ -979,6 +987,31 @@ class CampusEngine {
 
   static void _settle(CampusRun run, List<CampusTask> work) {
     run.ledger = outcome(run, work, run.schedule);
+    if (!run.demo) {
+      final byId = {for (final task in work) task.id: task};
+      final spent = <String,int>{};
+      var rest = 0;
+      var switches = 0;
+      for (final slot in run.schedule) {
+        if (slot == restTask.id) {
+          rest++;
+        } else if (isSwitch(slot)) {
+          switches++;
+        } else {
+          spent.update(slot, (n) => n + 1, ifAbsent: () => 1);
+        }
+      }
+      final event = byId[run.messageId];
+      run.careerWeeks[run.round] = CampusCareerWeek(
+        round: run.round, rest: rest, switches: switches,
+        eventId: run.messageId, eventEn: event?.title.$1, eventZh: event?.title.$2, reply: run.reply,
+        actions: [for (final entry in spent.entries)
+          if (byId[entry.key] case final task?)
+            (id: task.id, en: task.title.$1, zh: task.title.$2, metric: task.contactBond == CampusBond.romance ||
+                   run.ledger.any((row) => row.$1 == 'affinity:${task.id}' && row.$3 > 0)
+                   ? 'romance' : task.metric, slots: entry.value)],
+      );
+    }
     run.deferredLab =
         run.ledger.any((row) => row.$1 == 'carry:${plannedLabTask.id}');
     final change = metricChanges(run, run.ledger);

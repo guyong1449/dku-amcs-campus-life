@@ -1,5 +1,6 @@
 import '../engine/scheduler.dart';
 import 'campus_relationship.dart';
+import 'campus_career.dart';
 
 enum CampusPhase {
   enroll,
@@ -198,6 +199,26 @@ class CampusRun {
   List<String> courses = [];
   Map<String, int> progress = {};
   Map<String, int> transcript = {};
+  final careerWeeks = <int, CampusCareerWeek>{};
+  final summerPaths = <int, ({String path, bool showcase})>{};
+
+  int sceneOccurrence(String id, {Iterable<String> earlier = const []}) {
+    final key = campusRecurringEventKey(id);
+    var count = 1;
+    for (final week in careerWeeks.values) {
+      if (week.round < round) {
+        count += week.triggers.where((trigger) => campusRecurringEventKey(trigger) == key).length;
+      }
+    }
+    if (id == 'peerChat') {
+      count += studentHistory.values.expand((h) => h).where((e) => e.id.startsWith('meet:')).length;
+    }
+    if (id == 'dragonBoat') {
+      count += memories.where((m) => m.startsWith('summerFestival:')).length;
+    }
+    return count + earlier.toSet().where((other) =>
+        other != id && campusRecurringEventKey(other) == key).length;
+  }
   List<String> memories = [];
   List<String> schedule = [];
   String? messageId;
@@ -344,6 +365,14 @@ class CampusRun {
         ..fullCourse = json['fullCourse'] as String?
         ..courses = List<String>.from(json['courses'] as List)
         ..progress = Map<String, int>.from(json['progress'] as Map)
+        ..careerWeeks.addEntries([
+          for (final item in (json['careerWeeks'] as List? ?? const []).whereType<Map>())
+            MapEntry(item['round'] as int, CampusCareerWeek.fromJson(item)),
+        ])
+        ..summerPaths.addEntries([
+          for (final item in (json['summerPaths'] as List? ?? const []).whereType<Map>())
+            MapEntry(item['year'] as int, (path: item['path'] as String, showcase: item['showcase'] == true)),
+        ])
         ..transcript = Map<String, int>.from(json['transcript'] as Map)
         ..study = (json['study'] as int? ?? _restoredStudy(json)).clamp(0, 100)
         ..recentStudy = List<int>.from(json['recentStudy'] as List? ?? const [])
@@ -466,6 +495,9 @@ class CampusRun {
         'courses': courses,
         'progress': progress,
         'transcript': transcript,
+        if (careerWeeks.isNotEmpty) 'careerWeeks': [for (final w in careerWeeks.values) w.toJson()],
+        if (summerPaths.isNotEmpty) 'summerPaths': [for (final s in summerPaths.entries)
+          {'year': s.key, 'path': s.value.path, 'showcase': s.value.showcase}],
         'labRouteVersion': 1,
         'experimentVersion': 1,
         'memories': memories,

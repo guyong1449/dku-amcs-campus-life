@@ -85,10 +85,12 @@ class _EventPlayback extends StatefulWidget {
   const _EventPlayback(
       {super.key, required this.steps,
       required this.reduced,
+      required this.occurrence,
       required this.onEnd,
       required this.builder});
   final List<_EventStep> steps;
   final bool reduced;
+  final int occurrence;
   final VoidCallback onEnd;
   final Widget Function(
       double progress, bool pending, String? clue, Widget? controls) builder;
@@ -125,7 +127,7 @@ class _EventPlaybackState extends State<_EventPlayback> {
             : .55;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: pending ? .45 : 1),
-      duration: campusEventDuration((length * portion).round()),
+      duration: campusEventDuration((length * portion).round(), occurrence: widget.occurrence),
       onEnd: pending ? () => setState(() => arrived = true) : widget.onEnd,
       builder: (context, value, _) {
         final controls = current == null

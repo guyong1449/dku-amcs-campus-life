@@ -132,13 +132,13 @@ const campusCoursework = <String, ({CampusCopy first, CampusCopy second, CampusC
     classroom: ("We write a safety property for an elevator. The next group changes a single initial condition and finds a counterexample.", "让我们替电梯写一条安全约束。隔壁组只改了一个初始条件就找到反例。"),
   ),
   'EAP101A': (
-    first: ("Note a conversation that switched languages", "记下一次在两种语言间切换的对话"),
-    second: ("Open a paragraph with a line from your interview", "用采访里的一句话改写开头"),
+    first: ("Interview a classmate about the languages they use at home and in class. Summarize one difference in English.", "问一位同学在家和在课堂上分别使用哪些语言。用英语写一段话说明其中一个差别。"),
+    second: ("Quote one line from the interview and explain when the speaker switches languages.", "从访谈中选一句原话，解释受访者通常在什么情况下切换语言。"),
     classroom: ("We talk about the languages we speak at home. A classmate slips into dialect halfway through, and the teacher asks him to keep that line in his draft.", "上课聊大家在家怎么说话。有人讲到一半换了方言，老师请他把那句原话也留在稿子里。"),
   ),
   'EAP101B': (
-    first: ("Record a 60-second talk and compare pauses", "录60秒英文演讲，对比停顿位置"),
-    second: ("Link three steps with transition words", "用衔接词连接三个步骤"),
+    first: ("Compare two learners’ reasons for learning a language. Give one example from each account.", "比较两位学习者学外语的原因，各从他们的讲述中选一个例子。"),
+    second: ("Revise a paragraph about your motivation for learning English using peer feedback.", "根据同伴的意见，修改一段关于自己为什么学英语的短文。"),
     classroom: ("We put an interview next to our summary. On the third line the interviewee stops us. “I sounded less sure than that.”", "把访谈原话和我们写的摘要并排投出来。读到第三行，受访的同学说：「这句我当时没那么肯定。」"),
   ),
   'EAP102A': (
@@ -168,13 +168,13 @@ const campusCoursework = <String, ({CampusCopy first, CampusCopy second, CampusC
   ),
   'MATH101': (
     first: ("Find the stationary points of f(x)=x³−3x and classify where it increases or decreases", "求 f(x)=x³−3x 的驻点并判断增减"),
-    second: ("Compute left- and right-endpoint Riemann sums and the integral on [0,2]", "在 [0,2] 上把左矩形和右矩形和与积分各算一遍"),
+    second: ("Estimate the integral of x² on [0, 2] using four equal rectangles and their left endpoints.", "把区间 [0, 2] 四等分，用左端点矩形估算 x² 在这段区间上的积分。"),
     classroom: ("We pick the steepest stretch in a photo of a ramp, then zoom in on it to talk about slope.", "先在坡道照片上比哪一段最陡。等大家指完，再把那截坡道放大来看斜率。"),
   ),
   'MATH105': (
-    first: ("Draw the noon tangent on a temperature graph", "在温度曲线上画出中午的切线"),
-    second: ("Estimate the area under a curve with four rectangles", "用四个矩形估算曲线下的面积"),
-    classroom: ("Brings in a week of temperature readings. Everyone can spot the hottest moment. Asked when it warmed fastest, we all look again.", "拿来一周的气温曲线。大家都找到了最热的那一刻。问到几点升温最快，全班又低头看了一遍。"),
+    first: ("Find a so that f(x) = ax + 1 for x < 2 and f(x) = 7 otherwise is continuous at 2.", "当 x < 2 时 f(x) = ax + 1，其余时候 f(x) = 7。求使函数在 x = 2 处连续的 a。"),
+    second: ("Find the local maxima and minima of f(x) = x³ − 3x using its derivative.", "求 f(x) = x³ − 3x 的导数，再判断它在哪些点取得极大值或极小值。"),
+    classroom: ("We compare the values on either side of a break in a graph. The instructor asks what value would fill the gap.", "老师在黑板上画了一个有缺口的函数图像。我们先算左右极限，再讨论缺口处该填什么值。"),
   ),
   'MATH201': (
     first: ("Sketch the tangent plane to f(x,y)=x²y at (1,2).", "画出函数f(x,y)=x²y在点(1,2)切平面"),
@@ -362,8 +362,8 @@ const campusCoursework = <String, ({CampusCopy first, CampusCopy second, CampusC
     classroom: ("After a proposal pitch the first question is, “If you started tomorrow, where would you look for your first piece of evidence?”", "听完选题先问一句：「假如明天就开工，你打算去哪儿找第一条证据？」"),
   ),
   'WRIT': (
-    first: ("Leave your roommate a question about their draft", "给室友留一条读完初稿后的问题"),
-    second: ("Try a different opening for the first paragraph", "换个开头重写第一段"),
+    first: ("Find the main claim in a partner’s draft and flag one passage that needs evidence.", "读同桌的初稿，找出中心论点，标出一处还需要证据的地方。"),
+    second: ("Revise the opening paragraph so the reader knows which question the essay answers.", "修改文章的第一段，让读者看出你要回答哪个问题。"),
     classroom: ("My partner reads my opening about my grandmother and keeps asking about her kitchen radio. That radio opens my second draft.", "让同桌读我的开头。我本来想写外婆，她读完却一直在问厨房里那台收音机。第二稿我就从收音机写起。"),
   ),
 };
