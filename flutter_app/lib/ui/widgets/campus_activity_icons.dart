@@ -87,7 +87,9 @@ IconData campusActivityIcon(CampusTask task) {
         CampusSetting.gallery => Icons.photo_camera_outlined,
         CampusSetting.pizzeria => Icons.local_pizza_outlined,
         CampusSetting.chicken => Icons.fastfood_outlined,
-        CampusSetting.market => Icons.storefront_outlined,
+        CampusSetting.market ||
+        CampusSetting.foodCart =>
+          Icons.storefront_outlined,
         CampusSetting.lake => Icons.water,
         CampusSetting.pool => Icons.pool,
         CampusSetting.lanterns => Icons.nightlight_round,

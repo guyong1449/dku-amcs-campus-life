@@ -8,6 +8,7 @@ enum CampusSetting {
   pizzeria,
   chicken,
   market,
+  foodCart,
   lake,
   garden,
   lab,
@@ -34,7 +35,7 @@ CampusSetting eventSetting(CampusTask task) {
     return switch (id.split(':').last) {
       'mammamia' => CampusSetting.pizzeria,
       'goobne' => CampusSetting.chicken,
-      _ => CampusSetting.market
+      _ => CampusSetting.foodCart
     };
   }
   if (id.startsWith('outing:')) {
@@ -42,7 +43,7 @@ CampusSetting eventSetting(CampusTask task) {
       '0' => CampusSetting.cafe,
       '1' => CampusSetting.dining,
       '2' => CampusSetting.lake,
-      '3' => CampusSetting.market,
+      '3' => CampusSetting.foodCart,
       '4' => CampusSetting.theatre,
       _ => CampusSetting.gallery
     };
@@ -59,7 +60,8 @@ CampusSetting eventSetting(CampusTask task) {
     'friendPhoto' || 'exhibit' => CampusSetting.gallery,
     'mammamia' => CampusSetting.pizzeria,
     'goobne' => CampusSetting.chicken,
-    'stalls' || 'fair' || 'cultureBooth' => CampusSetting.market,
+    'stalls' => CampusSetting.foodCart,
+    'fair' || 'cultureBooth' => CampusSetting.market,
     'lake' ||
     'nationalDay' ||
     'mayDay' ||
@@ -385,18 +387,13 @@ extension _EventSets on _EventPainter {
           dot(c, 8 + i * 24.0, 42 + math.sin(i * .45) * 3, 2.5, paper);
         }
       case CampusSetting.lake:
-      case CampusSetting.lanterns:
-        final night = location == CampusSetting.lanterns;
-        room(night ? const Color(0xff393e67) : const Color(0xfff3c6b0),
-            const Color(0xffc3ac90),
-            horizon: 117);
-        dot(c, 234, 58, 12, night ? paper : const Color(0xffffdf9f));
+        room(const Color(0xfff3c6b0), const Color(0xffc3ac90), horizon: 117);
+        dot(c, 234, 58, 12, const Color(0xffffdf9f));
         for (var i = 0; i < 12; i++) {
           oval(
               c, i * 28.0, 83, 54, 17 + (i % 3) * 5.0, const Color(0xff788f8c));
         }
-        box(c, 0, 84, 300, 31, 0,
-            night ? const Color(0xff566689) : const Color(0xff83b2b6));
+        box(c, 0, 84, 300, 31, 0, const Color(0xff83b2b6));
         for (var i = 0; i < 20; i++) {
           final x = (i * 29.0 + t * 17) % 300;
           line(c, x, 89 + i % 5 * 5, x + 8, 89 + i % 5 * 5,
@@ -406,28 +403,188 @@ extension _EventSets on _EventPainter {
           box(c, i * 40.0, 106, 3, 15, 1, wood);
         }
         line(c, 0, 110, 300, 110, wood, 2);
-        if (night) {
-          line(c, 0, 44, 300, 47, ink, 1.5);
+      case CampusSetting.foodCart:
+        room(const Color(0xffe6cdaf), const Color(0xffc5ad94), horizon: 91);
+        for (var i = 0; i < 9; i++) {
+          oval(
+              c, i * 39.0, 72, 66, 18 + (i % 3) * 4.0, const Color(0xff90a397));
+        }
+        box(c, 0, 73, 300, 17, 0, const Color(0xff9bb9b7));
+        for (var i = 0; i < 12; i++) {
+          final x = (i * 29 + t * 9) % 300;
+          line(c, x, 78 + i % 3 * 3, x + 9, 78 + i % 3 * 3,
+              const Color(0xffc9d6c7), 1);
+        }
+        // Leave open pavement between carts so their frames and wheels read clearly.
+        void cart(
+            double x, double base, double scale, Color frame, Color canopy) {
+          c.save();
+          c.translate(x, base);
+          c.scale(scale);
+          oval(c, 41, 0, 100, 6, const Color(0x296d6755));
+          for (final wheel in [14.0, 70.0]) {
+            dot(c, wheel, -7, 8, _ink);
+            dot(c, wheel, -7, 5.4, const Color(0xffcfcbc0));
+            line(c, wheel - 4, -7, wheel + 4, -7, frame, 1);
+            line(c, wheel, -11, wheel, -3, frame, 1);
+            dot(c, wheel, -7, 1.8, _ink);
+          }
+          line(c, 77, -28, 86, -35, _ink, 2.5);
+          line(c, 86, -35, 94, -35, wood, 3);
+          box(c, 3, -34, 75, 22, 3, frame);
+          box(c, 3, -33, 75, 3, 1, paper);
+          box(c, 12, -30, 48, 13, 2, canopy);
+          line(c, 9, -14, 74, -14, _ink, 1.3);
+          box(c, 0, -38, 81, 4, 1, wood);
+          for (final pole in [5.0, 73.0]) {
+            line(c, pole, -38, pole, -67, wood, 2);
+          }
+          fill(
+              c,
+              Path()
+                ..moveTo(-3, -61)
+                ..lineTo(4, -70)
+                ..lineTo(72, -70)
+                ..lineTo(82, -61)
+                ..close(),
+              canopy);
           for (var i = 0; i < 8; i++) {
-            final x = 11 + i * 39 + beat * 2;
-            line(c, x, 45, x, 55, wood, 1);
-            oval(c, x, 61, 14, 15, const Color(0xffe78352));
-            line(c, x, 68, x + beat, 74, paper, 1.5);
+            box(c, -2 + i * 10, -62, 10, 4, 1, i.isEven ? canopy : paper);
+          }
+          box(c, 12, -43, 31, 5, 1, _ink);
+          for (var i = 0; i < 4; i++) {
+            final sx = 15 + i * 7.0;
+            line(c, sx, -41, sx + 4, -48, wood, 1);
+            oval(c, sx + 2, -45, 4, 3, const Color(0xffc9834d));
+          }
+          for (var i = 0; i < 2; i++) {
+            box(c, 54 + i * 8, -47, 5, 9, 1, i == 0 ? paper : canopy);
+            box(c, 55 + i * 8, -49, 3, 2, 1, wood);
+          }
+          for (var i = 0; i < 2; i++) {
+            final phase = (t * .9 + i * .5) % 1;
+            final sx = 23 + i * 11.0;
+            final sy = -47 - phase * 9;
+            outline(
+                c,
+                Path()
+                  ..moveTo(sx, sy)
+                  ..quadraticBezierTo(sx + 3, sy - 2, sx + 1, sy - 5),
+                paper.withAlpha((165 * (1 - phase)).round()),
+                1.2);
+          }
+          c.restore();
+        }
+        cart(11, 119, .94, const Color(0xff667f76), const Color(0xffc17f68));
+        cart(219, 106, .77, const Color(0xff967453), const Color(0xff839784));
+      case CampusSetting.lanterns:
+        room(const Color(0xffdfc7a3), const Color(0xffb59179), horizon: 104);
+        box(c, 0, 34, 300, 7, 0, const Color(0xff73524e));
+        box(c, 0, 41, 300, 3, 0, const Color(0xffa77759));
+        for (final x in [12.0, 105.0, 198.0, 288.0]) {
+          box(c, x, 43, 4, 60, 0, const Color(0xffb38e70));
+        }
+        for (final x in [52.0, 243.0]) {
+          dot(c, x, 73, 19, wood);
+          dot(c, x, 73, 16, const Color(0xff62717c));
+          c.save();
+          c.clipPath(Path()
+            ..addOval(Rect.fromCircle(center: Offset(x, 73), radius: 15.5)));
+          if (x > 200) {
+            dot(c, x + 5, 69, 6, const Color(0xffffdea0));
+          }
+          oval(c, x, 91, 40, 13, const Color(0xff434f55));
+          line(c, x, 57, x, 89, wood, 1.7);
+          c.restore();
+        }
+        box(c, 0, 98, 300, 5, 0, wood);
+        for (final y in [117.0, 140.0]) {
+          line(c, 0, y, 300, y, const Color(0xffb08c75), 1);
+        }
+        for (final x in [6.0, 232.0]) {
+          box(c, x, 96, 59, 3, 1, wood);
+          line(c, x + 4, 99, x + 3, 109, wood, 2);
+          line(c, x + 55, 99, x + 56, 109, wood, 2);
+          oval(c, x + 24, 94, 21, 4, paper);
+          for (var i = 0; i < 3; i++) {
+            oval(c, x + 18 + i * 5, 92, 6, 4, const Color(0xffbd884d));
           }
         }
-      case CampusSetting.garden:
-        room(const Color(0xffcee4d7), const Color(0xffbcac83), horizon: 100);
-        for (var i = 0; i < 6; i++) {
-          line(c, i * 54.0, 34, i * 54.0, 101, const Color(0xff8ba99c), 3);
+        // Thin riddle strips move with each lantern, suspended from the bottom cap.
+        for (final (x, drop, r, tone) in [
+          (24.0, 11.0, 8.0, const Color(0xffbd6150)),
+          (86.0, 17.0, 11.0, const Color(0xffd49354)),
+          (150.0, 22.0, 15.0, const Color(0xffb95346)),
+          (212.0, 12.0, 9.0, const Color(0xffc87f53)),
+          (275.0, 18.0, 11.0, const Color(0xffbd6150))
+        ]) {
+          c.save();
+          c.translate(x, 41);
+          c.rotate(.023 * math.sin(t * 6 + x * .1));
+          line(c, 0, 0, 0, drop, _ink, 1);
+          oval(c, 0, drop + r, r * 2.3, r * 2, tone);
+          oval(c, 0, drop + r, r * 1.4, r * 1.88, const Color(0x44ffbb6b));
+          oval(c, 0, drop + r, r * .56, r * 1.85, const Color(0x55ffd38a));
+          for (final y in [drop, drop + 2 * r]) {
+            box(c, -r * .52, y - 1, r * 1.04, 2, 1, wood);
+          }
+          final y = drop + r * 2 + 4;
+          line(c, 0, y - 3, 0, y + 1, wood, .9);
+          fill(
+              c,
+              Path()
+                ..moveTo(-3.5, y)
+                ..lineTo(3.5, y)
+                ..lineTo(3.5, y + 12)
+                ..lineTo(-3.5, y + 14)
+                ..close(),
+              paper);
+          final writing = TextPainter(
+              text: const TextSpan(
+                  text: '谜',
+                  style: TextStyle(
+                      fontFamily: 'CampusTitle',
+                      height: 1,
+                      fontSize: 6,
+                      color: Color(0xff864e41))),
+              textDirection: TextDirection.ltr)
+            ..layout();
+          writing.paint(c, Offset(-writing.width / 2, y + 2));
+          writing.dispose();
+          c.restore();
         }
-        for (var r = 0; r < 2; r++) {
-          box(c, 9, 89 + r * 17, 282, 11, 3, wood);
-          for (var i = 0; i < 14; i++) {
-            final x = 17 + i * 20.0;
-            final y = 90 + r * 17.0;
-            line(c, x, y, x + beat * 1.4, y - 8, _ink, 1);
-            oval(c, x - 3, y - 7, 7, 4, const Color(0xff6d975c));
-            oval(c, x + 3 + beat, y - 10, 8, 5, const Color(0xff468167));
+      case CampusSetting.garden:
+        room(const Color(0xffd6e4d9), const Color(0xffbbae88), horizon: 103);
+        for (var i = 0; i < 10; i++) {
+          final x = 10 + i * 32.0;
+          final y = 50 + (i % 3) * 4.0;
+          box(c, x - 2, y, 5, 32, 1, wood);
+          line(c, x, y + 17, x - 7, y + 6, wood, 2);
+          oval(c, x - 6, y - 1, 33, 24, const Color(0xff668977));
+          oval(c, x + 8, y - 5, 32, 26, const Color(0xff82a389));
+          oval(c, x + 1, y - 10, 24, 18, const Color(0xff9cb597));
+        }
+        box(c, 0, 72, 300, 29, 0, const Color(0xffd2caba));
+        box(c, 0, 69, 300, 4, 1, const Color(0xff8c9486));
+        box(c, 0, 73, 300, 2, 0, const Color(0xffb5b4a4));
+        box(c, 0, 96, 300, 6, 0, const Color(0xffbab9a8));
+        for (final x in [26.0, 132.0, 254.0]) {
+          box(c, x, 72, 8, 29, .6, const Color(0xffc0bcab));
+          box(c, x - 1, 69, 10, 4, 1, const Color(0xff939889));
+        }
+        for (final (left, n) in [(5.0, 8), (105.0, 7), (204.0, 8)]) {
+          oval(c, left + 41, 107, 90, 13, const Color(0xff9b9878));
+          oval(c, left + 41, 104, 86, 10, const Color(0xff796f51));
+          for (var j = 0; j < n; j++) {
+            final x = left + 5 + j * 10;
+            final y = 102.0 + (j % 3);
+            line(c, x, y, x + beat * .6, y - 7, _ink, 1);
+            oval(c, x - 2, y - 4, 6, 3, const Color(0xff72915d));
+            oval(c, x + 2, y - 7, 7, 4, const Color(0xff547b59));
+            if (j % 3 != 0) {
+              dot(c, x + beat * .6, y - 9, 2.3,
+                  j.isEven ? const Color(0xffdfb36d) : const Color(0xffc69083));
+            }
           }
         }
       case CampusSetting.hackathon:

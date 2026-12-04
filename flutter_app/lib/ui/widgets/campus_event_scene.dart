@@ -23,7 +23,8 @@ enum EventAct {
   laundry,
   talk,
   cat,
-  hunt
+  hunt,
+  readRiddle
 }
 
 EventAct eventAct(CampusTask task) => switch (task.id) {
@@ -41,7 +42,8 @@ EventAct eventAct(CampusTask task) => switch (task.id) {
           '5' => EventAct.talk,
           _ => EventAct.walk
         },
-      'midAutumn' || 'halloween' || 'greenTrail' => EventAct.hunt,
+      'midAutumn' => EventAct.readRiddle,
+      'halloween' || 'greenTrail' => EventAct.hunt,
       'newYearTable' || 'friendsgiving' || 'dragonBoat' => EventAct.meal,
       'theatreNight' => EventAct.music,
       'speakerQuestion' ||
@@ -197,7 +199,8 @@ class CampusEventScene extends StatelessWidget {
                                         'The laundry cycle ends',
                                         'The team presents a chart',
                                         'A student meets a cat',
-                                        'The lost item is found'
+                                        'The lost item is found',
+                                        'Two students read the riddle hanging from a lantern'
                                       ][eventAct(task).index],
                                       const [
                                         '两个同学追上飞跑的课本',
@@ -212,7 +215,8 @@ class CampusEventScene extends StatelessWidget {
                                         '洗衣机转完了',
                                         '两人在白板前讲解',
                                         '学生遇见小猫',
-                                        '找到了遗失的物品'
+                                        '找到了遗失的物品',
+                                        '两位同学停在室内的灯笼下，一起读谜签'
                                       ][eventAct(task).index]),
                               child: RepaintBoundary(
                                   child: _SceneDrawing(
@@ -271,7 +275,7 @@ class _SceneResult extends StatelessWidget {
           Icons.restaurant_rounded,
           const Color(0xff985d40)
         ),
-      CampusSetting.market => (
+      CampusSetting.foodCart || CampusSetting.market => (
           Icons.storefront_outlined,
           const Color(0xffa16d39)
         ),
@@ -983,13 +987,13 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
           }
           box(c, 165, 116, 8, 4, 1, const Color(0xffe8dabd));
           oval(c, 169, 116, 7, 2, tone);
-        } else if (setting == CampusSetting.market) {
-          for (var i = 0; i < 3; i++) {
-            final xx = 136 + i * 10.0;
-            line(c, xx - 4, 122, xx + 8, 108 + wave, _ink, 1.3);
+        } else if (setting == CampusSetting.foodCart) {
+          for (final (hand, dir) in [(x + 8, 1.0), (fx - 8, -1.0)]) {
+            line(c, hand, 126, hand + dir * 8, 115, const Color(0xff886343),
+                1.3);
             for (var j = 0; j < 3; j++) {
-              oval(c, xx + j * 2.4, 117 - j * 2.7 + wave, 6, 4,
-                  const Color(0xffb56c3a));
+              oval(c, hand + dir * (4 + j * 1.6), 121 - j * 2.3, 4.5, 3.3,
+                  const Color(0xffc38450));
             }
           }
         } else if (setting == CampusSetting.cafe) {
@@ -1038,14 +1042,15 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
         c.rotate(t * 12);
         oval(c, 1, 1, 12, 5, const Color(0xfff8dead));
         c.restore();
+      case EventAct.readRiddle:
+        // The clue is attached to the central lantern in the set itself.
+        break;
       case EventAct.hunt:
-        final found = id == 'midAutumn'
-            ? Icons.article_outlined
-            : id == 'halloween'
-                ? Icons.flashlight_on
-                : id == 'boardLost'
-                    ? Icons.skateboarding_rounded
-                    : Icons.vpn_key_rounded;
+        final found = id == 'halloween'
+            ? Icons.flashlight_on
+            : id == 'boardLost'
+                ? Icons.skateboarding_rounded
+                : Icons.vpn_key_rounded;
         glyph(c, found, 165, 127 - 12 * settle, 22, const Color(0xffd59d38));
       case EventAct.cat:
         glyph(c, Icons.pets_rounded, 178 - 32 * ease, 130 - wave * 2, 24,

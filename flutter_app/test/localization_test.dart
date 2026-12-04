@@ -149,6 +149,18 @@ void main() {
     expect(eventSetting(task('peerChat', from: 'hackTeam')),
         CampusSetting.hackathon);
     expect(eventSetting(task('midAutumn')), CampusSetting.lanterns);
+    expect(eventAct(task('midAutumn')), EventAct.readRiddle);
+    expect(eventSetting(task('gardenClub')), CampusSetting.garden);
+    for (final t in [
+      task('peerMeal:4:maya:stalls'),
+      task('outing:4:friendship:3'),
+      task('peerInvite:4:maya:stalls', from: 'stalls'),
+      task('shareTable'),
+      task('peerChat', from: 'shareTable')
+    ]) {
+      expect(eventSetting(t), CampusSetting.foodCart);
+    }
+    expect(eventSetting(task('cultureBooth')), CampusSetting.market);
     expect(eventSetting(task('peerInvite:3:maya:lake', from: 'lake')),
         CampusSetting.lake);
   });

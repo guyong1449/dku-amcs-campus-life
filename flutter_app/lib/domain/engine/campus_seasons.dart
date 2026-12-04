@@ -26,8 +26,8 @@ const festivalTasks = <String, CampusTask>{
       'midAutumn',
       ('Mid-Autumn lantern riddles', '去中秋游园会猜灯谜'),
       (
-        'A classmate saved the hardest lantern riddle for us.',
-        '朋友给我留了张最难猜的灯谜，说猜完再一起去领月饼'
+        'Inside the hall, a friend points to a slip beneath a red lantern. “Sometimes a sickle, sometimes a plate. What is it?”',
+        '朋友拉我走到厅里的红灯笼下，念起挂着的谜面：“有时像镰刀，有时像圆盘。猜猜是什么？”'
       ),
       'life',
       1,
