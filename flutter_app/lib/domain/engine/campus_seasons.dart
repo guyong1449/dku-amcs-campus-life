@@ -125,24 +125,24 @@ const campusVisits = <String, CampusTask>{
       "wuhanVisit",
       ("Visit Wuhan University in spring", "春天去武大交流"),
       (
-        "A student shows us the campus after the visit. We trade notes about courses on the way.",
-        "活动结束后，武大的同学带我们逛校园。走着走着，两边的人都开始打听对方最喜欢的选修课"
+        "A Wuhan University student takes us down Cherry Blossom Avenue. We stop by the stone arches to take a photo.",
+        "武大的同学带我们走樱花大道。走到老斋舍的拱门前，正好起了阵风，我们赶紧停下来拍照"
       ),
       "life",
       3,
       5,
-      sceneSource: "gardenClub"),
+      sceneSource: "wuhanCherryLane"),
   "wuhanExchange": CampusTask(
       "wuhanExchange",
       ("Join the winter exchange at Wuhan University", "寒假去武大交换"),
       (
-        "At the winter exchange, a Wuhan University classmate shows me their project. We compare notes after class.",
-        "寒假到武大交流，和我同组的同学把电脑转过来，给我看他们刚做完的项目。下课后我们又聊了半天"
+        "After our exchange class, a teammate shows me a photo of the Old Dormitories in bloom. We find the arch where they took it.",
+        "交换课结束后，队友翻出春天拍的照片，领我去找老斋舍的拱门：“就是这儿。三月你再来，这一路都是樱花”"
       ),
       "academic",
       1,
       3,
-      sceneSource: "guestLecture"),
+      sceneSource: "wuhanCherryLane"),
   "courseShowcase": CampusTask(
       "courseShowcase",
       ("Present the last course project", "在结课展示上讲自己的项目"),

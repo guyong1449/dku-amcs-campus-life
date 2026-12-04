@@ -61,6 +61,15 @@ class _SceneController extends GameController {
 }
 
 void main() {
+  test('both Wuhan visits use Cherry Blossom Avenue and events play at 1.2x',
+      () {
+    for (final id in ['wuhanVisit', 'wuhanExchange']) {
+      expect(eventSetting(campusVisits[id]!), CampusSetting.wuhanCherryLane);
+    }
+    expect(campusEventDuration(4400).inMicroseconds, 3666667);
+    expect(campusEventDuration(550).inMicroseconds, 458333);
+  });
+
   testWidgets(
       'festival scenery stays inside the design viewport at both aspect ratios',
       (tester) async {
@@ -414,9 +423,9 @@ void main() {
         await tester.tap(find.byTooltip('Skip animations'));
         await tester.pumpAndSettle();
       } else {
-        await tester.pump(const Duration(milliseconds: 2700));
+        await tester.pump(campusEventDuration(2700));
         expect(find.byKey(const ValueKey('event-completion')), findsNothing);
-        await tester.pump(const Duration(milliseconds: 800));
+        await tester.pump(campusEventDuration(800));
         expect(find.textContaining('✓ Handled'), findsOneWidget);
         final shot =
             tester.widget<CampusEventScene>(find.byType(CampusEventScene));
@@ -428,7 +437,7 @@ void main() {
             portrait.expression,
             campusActionExpression(shot.task.id, shot.task.metric,
                 character: shot.appearance.character));
-        await tester.pump(const Duration(milliseconds: 950));
+        await tester.pump(campusEventDuration(950));
         await tester.pump();
         expect(
             tester
@@ -436,9 +445,9 @@ void main() {
                 .task
                 .id,
             order.last);
-        await tester.pump(const Duration(milliseconds: 4450));
+        await tester.pump(campusEventDuration(4450));
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 310));
+        await tester.pump(campusEventDuration(310));
         await tester.pumpAndSettle();
       }
       expect(controller.calls.single['action'], 'run');

@@ -101,6 +101,7 @@ IconData campusActivityIcon(CampusTask task) {
     final s when s.startsWith('outing:') && s.endsWith(':2') =>
       Icons.directions_bike,
     _ => switch (eventSetting(task)) {
+        CampusSetting.wuhanCherryLane => Icons.local_florist_outlined,
         CampusSetting.track => Icons.directions_run,
         CampusSetting.shanghai => Icons.train_outlined,
         CampusSetting.hangzhou => Icons.landscape_outlined,

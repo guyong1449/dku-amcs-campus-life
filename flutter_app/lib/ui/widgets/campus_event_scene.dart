@@ -122,6 +122,9 @@ EventAct eventAct(CampusTask task) => switch (task.id) {
     };
 
 const _resultStart = .70;
+const _eventPlaybackRate = 1.2;
+Duration campusEventDuration(int originalMilliseconds) => Duration(
+    microseconds: (originalMilliseconds * 1000 / _eventPlaybackRate).round());
 
 class CampusEventScene extends StatelessWidget {
   const CampusEventScene(
@@ -148,7 +151,7 @@ class CampusEventScene extends StatelessWidget {
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
-        duration: Duration(milliseconds: reduced ? 550 : 4400),
+        duration: campusEventDuration(reduced ? 550 : 4400),
         onEnd: onEnd,
         builder: (context, value, _) {
           final finished = reduced || value >= _resultStart;
@@ -291,6 +294,10 @@ class _SceneResult extends StatelessWidget {
       CampusSetting.lanterns => (
           Icons.nightlight_round,
           const Color(0xff9c6740)
+        ),
+      CampusSetting.wuhanCherryLane => (
+          Icons.local_florist_outlined,
+          const Color(0xffa26078)
         ),
       CampusSetting.garden => (Icons.eco_outlined, const Color(0xff517955)),
       CampusSetting.lab || CampusSetting.hackathon => (
@@ -923,6 +930,12 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
               const Color(0xffd77181));
         }
       case EventAct.talk:
+        if (setting == CampusSetting.wuhanCherryLane) {
+          final xx = x + 12;
+          box(c, xx, 110 - wave, 13, 10, 1, const Color(0xffffeee2));
+          box(c, xx + 1.5, 111 - wave, 10, 6, 0, const Color(0xffdfacbc));
+          break;
+        }
         if (setting == CampusSetting.gallery) {
           glyph(c, Icons.camera_alt, x + 10, 115, 18, const Color(0xff45465b));
           if (t > .47 && t < .54) {
@@ -1096,6 +1109,9 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
           }
         } else if (setting == CampusSetting.gallery) {
           glyph(c, Icons.camera_alt, x + 7, 114, 16, const Color(0xff425867));
+        } else if (setting == CampusSetting.wuhanCherryLane) {
+          glyph(c, Icons.camera_alt_outlined, x + 12, 117, 12,
+              const Color(0xff705763));
         } else if (setting != CampusSetting.lake) {
           glyph(c, Icons.place_rounded, 167, 100 + wave * 2, 21,
               const Color(0xffc1794d));

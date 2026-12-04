@@ -1,6 +1,7 @@
 part of 'campus_event_scene.dart';
 
 enum CampusSetting {
+  wuhanCherryLane,
   track,
   shanghai,
   hangzhou,
@@ -52,6 +53,7 @@ CampusSetting eventSetting(CampusTask task) {
     };
   }
   return switch (id) {
+    'wuhanCherryLane' => CampusSetting.wuhanCherryLane,
     'track' => CampusSetting.track,
     'shanghai' => CampusSetting.shanghai,
     'hangzhou' => CampusSetting.hangzhou,
@@ -141,6 +143,123 @@ CampusSetting eventSetting(CampusTask task) {
 }
 
 extension _EventSets on _EventPainter {
+  // The four dormitory wings share three stone archways on Lion Hill.
+  void _wuhanCherryLane(Canvas c, double t, {required bool postcard}) {
+    const granite = Color(0xffc4beb0),
+        shadow = Color(0xff88887f),
+        roof = Color(0xff396f6c),
+        frame = Color(0xff966053),
+        bark = Color(0xff755756),
+        blush = Color(0xffe5a8b7),
+        petal = Color(0xffffe4e5);
+    box(c, 0, 34, 300, 128, 0, const Color(0xffd3e7e8));
+    for (final x in [5.0, 84.0, 168.0, 249.0]) {
+      oval(c, x, 81, 145, 41, const Color(0xff99b2a1));
+    }
+    box(c, 0, 111, 300, 51, 0, const Color(0xffd9cbb8));
+    box(c, 25, 71, 250, 43, 1, granite);
+    for (final y in [79.0, 96.0, 109.0]) {
+      line(c, 25, y, 275, y, shadow, .8);
+    }
+    for (final x in [29.0, 88.0, 153.0, 215.0]) {
+      box(c, x, 64, 56, 16, 0, granite);
+      for (var i = 0; i < 5; i++) {
+        final xx = x + 4 + i * 10;
+        for (final y in [68.0, 84.0]) {
+          box(c, xx, y, 5, 7, .3, frame);
+          line(c, xx + 2.5, y, xx + 2.5, y + 7, granite, .65);
+        }
+      }
+      box(c, x - 2, 62, 60, 3, .5, roof);
+    }
+    for (final x in [103.0, 194.0]) {
+      box(c, x - 12, 52, 24, 10, 0, granite);
+      for (final dx in [-8.0, -1.0, 6.0]) {
+        box(c, x + dx, 54, 3, 6, .5, frame);
+      }
+      fill(
+          c,
+          Path()
+            ..moveTo(x - 21, 53)
+            ..quadraticBezierTo(x - 11, 52, x - 5, 43)
+            ..lineTo(x + 5, 43)
+            ..quadraticBezierTo(x + 11, 52, x + 21, 53)
+            ..quadraticBezierTo(x, 58, x - 21, 53)
+            ..close(),
+          roof);
+      line(c, x - 7, 43, x + 7, 43, const Color(0xff618b81), 1.8);
+    }
+    for (final x in [84.0, 148.0, 212.0]) {
+      final arch = Path()
+        ..moveTo(x - 10, 114)
+        ..lineTo(x - 10, 94)
+        ..arcToPoint(Offset(x + 10, 94), radius: const Radius.circular(10))
+        ..lineTo(x + 10, 114)
+        ..close();
+      fill(c, arch, const Color(0xff5b6462));
+      outline(c, arch, const Color(0xffe6ddc9), 2.5);
+      for (var step = 0; step < 5; step++) {
+        final half = 7.0 + step * 1.6, y = 104.0 + step * 2.6;
+        line(c, x - half, y, x + half, y, const Color(0xffadaaa0), 1.3);
+      }
+    }
+    // Side branches frame the architecture and leave the actors' faces clear.
+    for (final side in [1.0, -1.0]) {
+      c.save();
+      if (side < 0) {
+        c.translate(300, 0);
+        c.scale(-1, 1);
+      }
+      outline(
+          c,
+          Path()
+            ..moveTo(13, 121)
+            ..quadraticBezierTo(20, 96, 14, 79)
+            ..quadraticBezierTo(26, 66, 39, 58),
+          bark,
+          5);
+      line(c, 16, 88, 4, 69, bark, 3);
+      line(c, 23, 72, 66, 52, bark, 2.5);
+      for (final (x, y) in [
+        (5.0, 66.0),
+        (15.0, 56.0),
+        (30.0, 62.0),
+        (40.0, 51.0),
+        (58.0, 54.0),
+        (67.0, 47.0),
+        (22.0, 71.0)
+      ]) {
+        oval(c, x, y, 24, 13, blush);
+        for (var i = 0; i < 8; i++) {
+          final xx = x + math.cos(i * 2.4) * 9, yy = y + math.sin(i * 2.4) * 4;
+          dot(c, xx, yy, 2.4, i.isEven ? petal : const Color(0xfff5cbd4));
+          dot(c, xx + .4, yy + .6, .65, const Color(0xffc78986));
+        }
+      }
+      c.restore();
+    }
+    for (var i = 0; i < 10; i++) {
+      final a = (t * .69 + i * .159) % 1;
+      final x = 20.0 + i * 28 + math.sin(a * 7 + i) * 7;
+      oval(c, x, 56 + a * 75, 3.7, 1.9, petal);
+    }
+    if (postcard) {
+      const edge = Color(0xfffaf1dc);
+      // In winter a classmate shows a spring photograph of this exact place.
+      c.drawRect(
+          const Rect.fromLTWH(2, 36, 296, 122),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3
+            ..color = edge);
+      for (var i = 0; i < 3; i++) {
+        line(c, 249, 44.0 + i * 3, 268, 44.0 + i * 3, frame.withAlpha(145), .7);
+      }
+      outline(c, Path()..addOval(const Rect.fromLTWH(270, 39, 12, 12)),
+          frame.withAlpha(155), 1);
+    }
+  }
+
   void drawSetting(Canvas c, CampusSetting location, double t) {
     // All sets share the actors' ground line at y=140; the visible top is y=34.
     const wood = Color(0xff96654e),
@@ -196,6 +315,8 @@ extension _EventSets on _EventPainter {
 
     final beat = math.sin(t * 12);
     switch (location) {
+      case CampusSetting.wuhanCherryLane:
+        _wuhanCherryLane(c, t, postcard: id == 'wuhanExchange');
       case CampusSetting.track:
         room(const Color(0xffcee3dd), const Color(0xffbd7767), horizon: 102);
         box(c, 0, 85, 300, 17, 0, const Color(0xff82aa83));

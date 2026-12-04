@@ -1454,7 +1454,7 @@ class _CampusPageState extends State<CampusPage> {
         setState(() => _clearing!.add(task.id));
       }
       if (!_skipScenes && !reduced && reached.isNotEmpty) {
-        await Future<void>.delayed(const Duration(milliseconds: 270));
+        await Future<void>.delayed(campusEventDuration(270));
       }
       if (mounted) await _send(event == null ? 'run' : 'reply', args);
     } finally {
