@@ -61,6 +61,32 @@ class _SceneController extends GameController {
 }
 
 void main() {
+  testWidgets('campus status omits the route progress card and keeps the ending', (tester) async {
+    final controller = GameController()
+      ..catalog = GameCatalog(File('assets/curriculum.json').readAsStringSync(),
+          File('assets/events.json').readAsStringSync());
+    addTearDown(controller.dispose);
+    final run = CampusRun.fresh(42)..goal = 'balanced';
+    for (final phase in [CampusPhase.plan, CampusPhase.finale]) {
+      run.phase = phase;
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('zh'),
+        supportedLocales: const [Locale('zh')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: Scaffold(body: SingleChildScrollView(
+          child: CampusStatus(controller: controller, run: run, inline: true),
+        )),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('我的路线进度'), findsNothing);
+      expect(find.text('六项数值均 ≥ 0'), findsNothing);
+      expect(find.text('科研和恋爱可以一直保持为 0'), findsNothing);
+      expect(find.text('阶段进度'), findsOneWidget);
+      expect(find.text('大学生的日常'),
+          phase == CampusPhase.finale ? findsOneWidget : findsNothing);
+    }
+  });
+
   test(
       'all entrances stay in view and meet their action marks before the result',
       () {
