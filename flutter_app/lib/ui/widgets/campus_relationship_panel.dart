@@ -179,11 +179,11 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
             final width = wide ? (space.maxWidth - 12) / 2 : space.maxWidth;
             return Wrap(spacing: 12, runSpacing: 12, children: [
               if (faculty)
-                for (final prof in professors.entries)
+                for (final (i, prof) in professors.entries.indexed)
                   SizedBox(
                       width: width,
                       child: _professorTile(
-                          context, prof.key, prof.value, meetings)),
+                          context, prof.key, prof.value, meetings, i)),
               if (!faculty)
                 for (final student in run.studentHistory.entries)
                   if (student.value.isNotEmpty)
@@ -228,7 +228,7 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
       c.choose(text.$1, text.$2);
 
   Widget _professorTile(BuildContext context, RelationshipCopy contact,
-      String? course, List<CampusRelationshipEpisode> meetings) {
+      String? course, List<CampusRelationshipEpisode> meetings, int index) {
     final episodes = meetings.where((e) => e.contact == contact).toList();
     final points =
         episodes.reversed.fold<int>(0, (n, e) => (n + e.affinity).clamp(0, 99));
@@ -246,7 +246,8 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
         course == null ? role : '$course · $role',
         points,
         episodes,
-        'professor:${contact.$2}');
+        'professor:${contact.$2}', teachingNote: campusCoursework[course]?.classroom,
+        color: const [Color(0xfff3e9d6), Color(0xffe4eddc), Color(0xffeee5f2), Color(0xfff6e3dd), Color(0xffe0edf1)][index % 5]);
   }
 
   Widget _tile(
@@ -256,16 +257,16 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
       String? role,
       int points,
       List<CampusRelationshipEpisode> episodes,
-      String key) {
+      String key, {RelationshipCopy? teachingNote, Color? color}) {
     final name = context.choose(contact.$1, contact.$2);
     return Material(
-        color: _contactColors[bond],
+        color: color ?? _contactColors[bond],
         borderRadius: BorderRadius.circular(12),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
             key: ValueKey(key),
             onTap: () =>
-                _details(context, bond, name, role, points, episodes, key),
+                _details(context, bond, name, role, points, episodes, key, teachingNote, color ?? _contactColors[bond]!),
             child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 child: Row(children: [
@@ -280,12 +281,32 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
                     ],
                     const SizedBox(height: 4),
                     _hearts(context, points),
+                    if (teachingNote != null) ...[
+                      const SizedBox(height: 6),
+                      Text(_sayTitle(context, teachingNote), maxLines: 2, overflow: TextOverflow.ellipsis),
+                    ],
                   ])),
                 ]))));
   }
 
+  void _visitClass(BuildContext context, String course) {
+    final instructor = run.instructor(course);
+    final title = context.choose('$course with ${instructor.$1}', '$course · ${instructor.$2}上课');
+    final task = CampusTask('classroom:$course', (title, title), ('', ''), 'academic', 0, 0, course: course);
+    showDialog<void>(context: context, builder: (dialog) {
+      void close() {
+        if (ModalRoute.of(dialog)?.isCurrent == true) Navigator.of(dialog).pop();
+      }
+      return Dialog(child: CampusEventScene(
+          task: task, title: title, reward: context.choose('Class dismissed', '下课啦'),
+          appearance: controller.save!.appearance, npc: campusSceneNpc(run, task),
+          index: 0,total: 1, reduced: MediaQuery.disableAnimationsOf(dialog),
+          onEnd: close,onSkip: close));
+    });
+  }
+
   void _details(BuildContext context, CampusBond bond, String name, String? role,
-      int points, List<CampusRelationshipEpisode> episodes, String personKey) {
+      int points, List<CampusRelationshipEpisode> episodes, String personKey, RelationshipCopy? teachingNote, Color color) {
     showModalBottomSheet<void>(
         context: context,
         useSafeArea: true,
@@ -299,22 +320,32 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      DecoratedBox(
-                          decoration: BoxDecoration(
-                              color: _contactColors[bond],
-                              borderRadius: BorderRadius.circular(14)),
-                          child: Center(
-                              child: CampusContactAvatar(bond,
-                                  size: 106,npc:campusPersonStyle(run,personKey),
-                                  character: personKey.startsWith('peer:')
-                                      ? campusPeerCharacter(
-                                          personKey.substring(5))
-                                      : null))),
-                      const SizedBox(height: 10),
-                      Text(name, style: sectionStyle(sheet)),
-                      const SizedBox(height: 6),
-                      if (role != null) Text(role),
-                      _hearts(sheet, points),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(14)),
+                        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          CampusContactAvatar(bond, size: 60, npc: campusPersonStyle(run, personKey),
+                              character: personKey.startsWith('peer:') ? campusPeerCharacter(personKey.substring(5)) : null),
+                          const SizedBox(width: 12),
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(name, style: sectionStyle(sheet)),
+                            if (role != null) ...[const SizedBox(height: 4), Text(role)],
+                            _hearts(sheet, points),
+                            if (teachingNote != null) ...[
+                              const SizedBox(height: 10),
+                              Text(_sayTitle(sheet, teachingNote), style: Theme.of(sheet).textTheme.bodyLarge),
+                            ],
+                          ])),
+                        ]),
+                      ),
+                      if (personKey.startsWith('professor:'))
+                        for (final course in run.courses)
+                          if ('professor:${run.instructor(course).$2}' == personKey)
+                            TextButton.icon(
+                              icon: const Icon(Icons.co_present_outlined),
+                              label: Text(sheet.choose('Visit $course class', '去听 $course 的课')),
+                              onPressed: () => _visitClass(sheet, course),
+                            ),
                       if (personKey.startsWith('peer:') &&
                           onOpenWeek != null &&
                           (run.phase == CampusPhase.plan ||

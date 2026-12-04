@@ -9,42 +9,27 @@ const campusPeers = <String, CampusPeer>{
   'che': (
     name: ('Che', '阿澈'),
     interest: ('compare two prototypes', '一起测原型'),
-    question: (
-      'I changed two things at once. Can we figure out which one helped?',
-      '我昨天一下改了两处，看不出来是哪处有用。你能帮我一起测一下吗？'
-    )
+    question: ("I made two changes at the same time, so I don't know which one actually helped. Can we test them separately and work it out?", "我试的时候一下改了两处，也不知道哪处起了作用。咱俩分开测一测，能陪我弄吗？")
   ),
   'maya': (
     name: ('Maya', '玛雅'),
     interest: ('read through a script', '一起琢磨台词'),
-    question: (
-      'This joke falls flat in translation. Want to read both versions with me?',
-      '这句台词我一翻译，笑点就没了。你能帮我听听哪个版本好一点吗？'
-    )
+    question: ("Once I translated this line, the punchline just vanished. Can you listen to both versions and tell me which one actually gets a laugh?", "这句一翻成英文，笑点就没了。你听我念两版，哪个更能让人笑出来？")
   ),
   'he': (
     name: ('Xiao He', '小禾'),
     interest: ('compare field notes', '一起看观察记录'),
-    question: (
-      'Only one patch of seedlings wilted. Could we compare our notes?',
-      '偏偏就那一块苗蔫了。你有空和我对一下这周的浇水记录吗？'
-    )
+    question: ("Only that one small patch of seedlings wilted, and I'm stumped too. When are you free? Let's compare our watering notes for this week.", "就那一小块苗蔫了，我也有点懵。你哪天有空，咱俩把这周的浇水记录对一下？")
   ),
   'yan': (
     name: ('Yan', '阿妍'),
     interest: ('look through a contact sheet', '一起挑照片'),
-    question: (
-      'I tried two exposures in the same spot. Which one shows the shadows better?',
-      '同一个地方我试了两种曝光。你帮我看看，哪张还能看清暗处的细节？'
-    )
+    question: ("I took two shots of the same spot with different exposures. Which one can you actually still make out the shadows in?", "同一个位置我拍了两张，曝光不一样。你帮我看看哪张暗部还能看清？")
   ),
   'zhou': (
     name: ('Zhou', '小周'),
     interest: ('compare project ideas', '一起聊选题'),
-    question: (
-      'I have two ideas for the assignment and only time for one. Can I run them by you?',
-      '作业我想了两个题，只来得及做一个。你有空听我讲讲吗？'
-    )
+    question: ("I've come up with two directions for the assignment, but only have time for one. Can I talk them through with you?", "作业我琢磨出两个方向，但时间只够做一个。能听我讲讲吗？")
   ),
 };
 
@@ -52,277 +37,166 @@ typedef PeerMeeting = ({List<String> people, CampusCopy greeting});
 const _meetings = <String, PeerMeeting>{
   "algoRelay": (
     people: ["che", "zhou"],
-    greeting: (
-      "How did you pass that last problem? My edge case kept failing.",
-      "你刚才最后一题怎么过的？我一直卡在那组边界上"
-    )
+    greeting: ("How did you get through the last problem? I keep getting stuck on that set of edge cases.", "你最后那题是怎么过的？我一直卡在那组边界上。")
   ),
   "mathModel": (
     people: ["he", "zhou"],
-    greeting: ("Could you send me the plot you made?", "你做的那张图我还想再看看，可以发给我吗？")
+    greeting: ("I want another close look at the plot you made. Could you send me a copy?", "你之前画的那张图我想再细看下，能发我一份吗？")
   ),
   "fridayRun": (
     people: ["he", "che"],
-    greeting: (
-      "Same time next week? I know a shadier route.",
-      "下周还跑吗？我知道一条树荫多的路"
-    )
+    greeting: ("Still running next week? I know a route with way more tree shade.", "下周还跑吗？我知道一条树荫更多的路线。")
   ),
   "parkRun": (
     people: ["yan", "che"],
-    greeting: ("I got a photo of that finish. Want a copy?", "刚才冲线那张拍得挺好，我发给你吧")
+    greeting: ("I got a shot of that finish line, and it came out nice. Want me to send you a copy?", "刚才冲线那下我拍到了，挺好看的。要我发你一份吗？")
   ),
   "visitorDay": (
     people: ["yan", "he"],
-    greeting: ("Would you two like a photo together?", "你带朋友来玩呀？要不要我帮你们拍一张合照？")
+    greeting: ("You brought a friend along! Want me to take a photo of you two together?", "你还带了朋友来呀！要不要我给你们拍张合照？")
   ),
   "nyuChallenge": (
     people: ["che", "zhou"],
-    greeting: (
-      "Bring the final version next time you come to Shanghai!",
-      "下次你们来上海，记得把最后那版带给我看看"
-    )
+    greeting: ("Next time you come to Shanghai, remember to bring the final version so I can take a look.", "下次你们来上海，记得把最后那版带上，我想瞧瞧。")
   ),
   "xjtluCup": (
     people: ["yan", "zhou"],
-    greeting: (
-      "I caught the last goal on camera. Want to see it?",
-      "我拍到最后那个进球了，一起看回放吗？"
-    )
+    greeting: ("I caught that last goal on camera. Want to watch the replay together?", "最后那个进球我拍到了，要不要一起看下回放？")
   ),
   "shanghaiDay": (
     people: ["yan", "maya"],
-    greeting: (
-      "Come back another weekend? I saved some places near the station.",
-      "下次还想来吗？我存了几家靠近车站的小店"
-    )
+    greeting: ("Coming again next weekend? I've got a few little spots saved near the station, and I can show you around.", "下个周末还来吗？我存了几家车站附近的小店，到时候带你去。")
   ),
   "hangzhouDay": (
     people: ["he", "yan"],
-    greeting: (
-      "Send me the bridge photo when we get home?",
-      "回去把照片发我一份吧，刚才那张桥影我很喜欢"
-    )
+    greeting: ("Let's have my friend pass the photos around later — I really like that shot of the bridge reflection.", "待会儿把照片分给大家吧，刚才那张桥的倒影我挺喜欢。")
   ),
   "wuhanVisit": (
     people: ["zhou", "he"],
-    greeting: (
-      "Want the link for the course we were talking about?",
-      "刚才说的那门课，我把介绍发给你？"
-    )
+    greeting: ("I'll send you the intro for the course we just talked about?", "刚聊到的那门课，我把介绍发你？")
   ),
   "wuhanExchange": (
     people: ["zhou", "che"],
-    greeting: (
-      "Want to try the next exercise together tomorrow?",
-      "明天那节课要不要一起坐？后面那道题我还想跟你讨论一下"
-    )
+    greeting: ("Can we grab seats together tomorrow? I still want to work through that last problem with you.", "明天那节课咱俩挨着坐呗？后头那道题我还想再跟你捋一遍")
   ),
   "courseShowcase": (
     people: ["che", "zhou"],
-    greeting: (
-      "What was the idea you said you had run out of time to try?",
-      "你刚才说有一个想法没来得及试，是哪个？"
-    )
+    greeting: ("You mentioned an idea you didn't get to try—what was it?", "你刚说有个点子没机会试，是哪个来着？")
   ),
   "gradPhoto": (
     people: ["yan", "maya"],
-    greeting: (
-      "You are in this one too. Let me send the original.",
-      "你也在这张里，把微信给我，我把原图发给你"
-    )
+    greeting: ("You're in this one too. Add me on WeChat and I'll send you the original.", "这张里边也有你，加个微信呗，我把原图发你")
   ),
   "countdown": (
     people: ["maya", "zhou"],
-    greeting: (
-      "Happy new year! Did you get a video of the countdown?",
-      "新年快乐！刚才那段倒数你录到了吗？"
-    )
+    greeting: ("Happy New Year! Did you manage to film us counting down just now?", "新年快乐！刚才一起倒数那段你拍下来了吗？")
   ),
   "pumpkinCarve": (
     people: ["maya", "yan"],
-    greeting: (
-      "Shall we get a photo of both lanterns together?",
-      "要不要把两盏灯放在一起拍？"
-    )
+    greeting: ("Want to put both lanterns side by side and take a photo?", "要不把两盏灯摆一块儿拍一张？")
   ),
   "couplets": (
     people: ["he", "zhou"],
-    greeting: (
-      "May I have the spare paper? I want to write one more character.",
-      "剩下那张红纸给我吧，我想再写个福字"
-    )
+    greeting: ("Can I have that last sheet of red paper? I want to write another 福.", "剩下那张红纸能给我吗？我想再写个福字")
   ),
   "moonCake": (
     people: ["yan", "he"],
-    greeting: (
-      "What filling do you think it is? It tastes like osmanthus.",
-      "你尝出来了吗？我觉得这块像桂花"
-    )
+    greeting: ("Did you catch that? I think this one's osmanthus filling.", "你把出来了吗？我吃着像桂花馅")
   ),
   "thanksKitchen": (
     people: ["zhou", "maya"],
-    greeting: (
-      "How did you make the dressing? I want to try it next time.",
-      "那个酱怎么调的？下次我想自己试试"
-    )
+    greeting: ("Did you mix this sauce yourself? I want to try making it next time.", "这酱你自己调的吗？下次我也照着试试")
   ),
   'boothShift': (
     people: ['che', 'zhou'],
-    greeting: (
-      "A student saves me the last club sticker and asks when I will be back.",
-      "隔壁摊的同学给我留了张贴纸：“你下次值班是哪天？”"
-    )
+    greeting: ("The student from the stall next door saved me a sticker and asked when I'm on shift again.", "隔壁摊的同学给我留了张贴纸，还问我哪天再去值班")
   ),
   'soundCheck': (
     people: ['maya', 'zhou'],
-    greeting: (
-      "A singer asks which line got lost when the band came in.",
-      "台上的同学跑下来问：“乐队一进来，你还能听清我最后那句吗？”"
-    )
+    greeting: ("The singer on stage ran over and asked, \"Could you still hear my last line once the band kicked in?\"", "台上那位同学跑下来问我：“乐队一进来，我最后那句你还能听清吗？”")
   ),
   'speakerQuestion': (
     people: ['zhou', 'he'],
-    greeting: (
-      "Someone opens their notes to the same page. We go up together.",
-      "旁边的同学翻到同一页：“我也想问这个，要不一起去？”"
-    )
+    greeting: ("The person next to me flipped their notes to the same page: \"I've got a question about this too—wanna go up together?\"", "旁边的同学把笔记翻到同一页：“这家我也想问问，一起去？”")
   ),
   'hangPrints': (
     people: ['yan', 'maya'],
-    greeting: (
-      "The student holding the level asks me to step back and check the frame.",
-      "扶着画框的同学朝我招手：“你退两步看看，右边是不是还低一点？”"
-    )
+    greeting: ("The student holding the frame waved me over: \"Step back a bit—does the right side still look off?\"", "扶着画框的同学冲我招手：“你往后站两步看看，右边是不是还歪着？”")
   ),
   'demoRehearsal': (
     people: ['che', 'zhou'],
-    greeting: (
-      "My teammate hands me the clicker and offers to time the next run.",
-      "队友把翻页笔递给我：“这回你先讲，我坐下面给你掐时间”"
-    )
+    greeting: ("My teammate handed me the clicker: \"You go first next round; I'll sit in front and time you.\"", "队友把翻页笔塞到我手里：“下回你先上，我坐底下给你掐表”")
   ),
   'swapNotes': (
     people: ['he', 'zhou'],
-    greeting: (
-      "My neighbor got the missing line but wants a photo of my diagram.",
-      "旁边的同学把本子推过来：“我记了那行。你的图能借我拍一下吗？”"
-    )
+    greeting: ("The person next to me slid their notebook over: \"I wrote down that line—can I take a photo of your diagram?\"", "旁边的同学把本子推过来：“这句我记下了，你那张图能拍给我吗？”")
   ),
   'projectInterview': (
     people: ['che', 'he'],
-    greeting: (
-      "The student tries it a different way and asks to see our next version.",
-      "来试用的同学反过来教了我们一种用法，还问下回改好了能不能叫上他"
-    )
+    greeting: ("The student trying our project figured out a different way to use it and asked us to ping him when the next version is ready.", "来试用的同学自己摸索出另一种用法，还问我们下一版好了能不能喊他")
   ),
   'shareTable': (
     people: ['yan', 'he'],
-    greeting: (
-      "The student across the table asks which stall sold those skewers.",
-      "对面的同学看了看我手里的烤串：“你是在哪家买的？我刚才绕了一圈都没找到”"
-    )
+    greeting: ("The student across from me looked at my skewers: \"Where'd you get those? I walked around the whole time and couldn't find the stall.\"", "对面的同学看着我手里的烤串：“这哪儿买的？我转了一圈都没找着”")
   ),
   'hackTeam': (
     people: ['che', 'zhou'],
-    greeting: (
-      'Our teammate pulls up a chair. “Want to see the bit I finally got working?”',
-      '队友把电脑转过来：“刚才演示的时候你站得远，要不要看看我们最后怎么跑通的？”'
-    )
+    greeting: ("My teammate swings the laptop around. \"You were standing way back during the demo. Come sit, I'll run it once more and show you how it works.\"", "队友把电脑转过来：“你刚才站那么远，过来坐，我再跑一遍给你看，看它怎么跑通的。”")
   ),
   'clubMusical': (
     people: ['maya', 'yan'],
-    greeting: (
-      'As the lights come up, the student next to me asks which song I liked best.',
-      '散场时，旁边的同学问：“你最喜欢哪首？我到现在还在哼开场那段”'
-    )
+    greeting: ("People started heading out and the student next to me is still humming. \"Which one did you like best? I can't stop singing the opener.\"", "散场了大家往门口走，旁边同学还哼着调子：“你最喜欢哪首？开场那段我到现在都没停下来。”")
   ),
   'guestLecture': (
     people: ['zhou', 'he'],
-    greeting: (
-      'Someone beside me has circled the same slide. “Did you catch the name of that book?”',
-      '旁边的同学也在记刚才那页：“你听清老师说的书名了吗？”'
-    )
+    greeting: ("The student next to me circled the same page and leans over. \"Did you catch the book name? I want to write it down.\"", "旁边的同学跟我圈了同一页，凑过来：“老师刚说的那本书，你听清书名没？我想记下来。”")
   ),
   'friendPhoto': (
     people: ['yan', 'maya'],
-    greeting: (
-      'A student stops beside the same print. “Have you ever seen the lake look that color?”',
-      '我们在同一张照片前站了好一会儿。旁边的同学问：“你见过湖边这么红的晚霞吗？”'
-    )
+    greeting: ("We stand in front of the same photo for a while. \"Have you ever seen the lake that red before?\" the student next to me asks.", "我们俩在那张照片前停了好一会儿，旁边的同学问：“湖边你见过这么红的晚霞没？”")
   ),
   'gardenClub': (
     people: ['he', 'yan'],
-    greeting: (
-      'We finish labeling the seedlings. “Want to see how these looked a week ago?”',
-      '刚插完最后一块名牌，旁边的同学翻出手机：“你看，上星期这棵还这么小”'
-    )
+    greeting: ("The last name tag goes in, and the student next to me holds up their phone. \"Look, a week ago these seedlings were this tiny.\"", "最后一块名牌刚插稳，旁边的同学就把手机递过来：“你看，上个星期这棵苗才这么点。”")
   ),
   'theatreNight': (
     people: ['maya', 'zhou'],
-    greeting: (
-      'Backstage, someone hands me a script. “How did that last line sound from the audience?”',
-      '后台有人递来一页剧本：“刚才最后那句，坐在台下能听清吗？”'
-    )
+    greeting: ("Someone backstage hands me a script. \"Could you hear that last line from the seats? From the doorway it sounded a bit thin.\"", "后台有人把剧本塞给我：“刚才最后那句，你坐台下能听清吗？我站门口觉得有点飘。”")
   ),
   'majorMixer': (
     people: ['zhou', 'che'],
-    greeting: (
-      'We both stay after the panel to ask the same question about courses.',
-      '散场后我们都没走，原来两个人都想问学长同一门选修课'
-    )
+    greeting: ("Neither of us left after the panel. Turns out we both wanted to ask the senior about the same elective, so we said we'd go over together.", "散场后我们都没急着走，一聊发现俩人都想问那位学长同一门选修课，干脆约好一起过去。")
   ),
   'greenTrail': (
     people: ['he', 'che'],
-    greeting: (
-      'At the last stop a teammate shows me a shortcut they marked on the map.',
-      '走完最后一站，队友拿出刚才那张地图：“咱俩开头好像绕了好大一圈”'
-    )
+    greeting: ("At the last stop my teammate unfolds the map and runs a finger along it. \"I think we looped around in a big circle at the start.\"", "最后一站出来，队友把那张地图摊给我看，手指在上面划着：“咱俩开头好像绕了好大一圈。”")
   ),
   'midAutumn': (
     people: ['yan', 'he'],
-    greeting: (
-      'Someone holds up a lantern riddle. “Have you worked this one out?”',
-      '旁边的同学举起一张灯谜：“这张你猜出来没？我卡好久了”'
-    )
+    greeting: ("The student beside me holds up a riddle card. \"Did you get this one? I've been stuck on it forever.\"", "旁边的同学把一张灯谜举到我眼前：“这张你猜出来没？我都卡好久了。”")
   ),
   'halloween': (
     people: ['maya', 'che'],
-    greeting: (
-      'Outside the haunted house we recognize each other from class under the face paint.',
-      '出了鬼屋才发现，一直走在我前面那个画了猫脸的人，居然跟我上同一门课'
-    )
+    greeting: ("Once we're out of the haunted house I realize the person with the cat face who kept walking ahead of me is in my class.", "出鬼屋才看清，那个一直走在我前面、画着猫脸的人，居然跟我上同一门课。")
   ),
   'friendsgiving': (
     people: ['zhou', 'maya'],
-    greeting: (
-      'Someone passes me a dish. “It’s a family recipe. Want to try it?”',
-      '隔壁桌的同学端来一盘菜：“按我家里的做法做的，尝尝？”'
-    )
+    greeting: ("The student at the next table brings over a plate. \"I made it the way my family does. Want to try? It might need more salt.\"", "隔壁桌的同学端着个盘子过来：“按家里做法做的，你尝尝？咸淡可能得调调。”")
   ),
   'newYearTable': (
     people: ['he', 'zhou'],
-    greeting: (
-      'The student at the next table offers to show me a different dumpling fold.',
-      '隔壁桌的同学看见我捏的饺子漏了馅，笑着过来教我怎么收口'
-    )
+    greeting: ("My dumpling bursts open again, and the student at the next table walks over. \"Here, let me show you another way to seal it.\"", "我捏的饺子又漏馅了，隔壁桌的同学看见了，笑着走过来：“来，我教你换个收口法。”")
   ),
   'earthDay': (
     people: ['he', 'yan'],
-    greeting: (
-      'A teammate shows me the bird they spotted while we were counting litter.',
-      '一路记垃圾数量的同学叫住我：“先别走，你看树上那只鸟”'
-    )
+    greeting: ("The teammate who's been tallying litter grabs my arm. \"Hold on, look at that bird in the tree.\"", "记了一路垃圾数量的同学忽然拉住我：“先别走，你抬头看树上那只鸟。”")
   ),
 };
 const extraClubs = <String, CampusTask>{
   'boothShift': CampusTask(
       'boothShift',
       ("Help run the club booth", "去社团招新摊值班"),
-      (
-        "The demo table is already full. We need a second person to explain the game.",
-        "摊位前排起了队，朋友把一叠卡片递给我，让我先带排头的两个人玩一轮"
-      ),
+      ("The line at the table keeps growing. My friend shoves a stack of cards at me. \"Could you take the first two in line through a round? I'll handle the rest.\"", "摊位前排的队越来越长，朋友把一叠卡塞给我：“你带排头这两位先玩一轮成吗？我在后面接。”"),
       'life',
       1,
       3,
@@ -330,10 +204,7 @@ const extraClubs = <String, CampusTask>{
   'soundCheck': CampusTask(
       'soundCheck',
       ("Help with the musical sound check", "去剧场帮忙试麦"),
-      (
-        "The crew needs someone in the back row to listen for the singers.",
-        "音响台想找个人坐到最后一排，听听合唱的时候能不能听清主唱"
-      ),
+      ("The audio crew is looking for a volunteer. \"Could you sit in the back row for us? We want to know if the lead singer carries during the chorus.\"", "音响台那边在找人：“能帮我们坐到最后一排吗？想听听合唱时主唱的声音够不够清。”"),
       'life',
       1,
       3,
@@ -341,10 +212,7 @@ const extraClubs = <String, CampusTask>{
   'speakerQuestion': CampusTask(
       'speakerQuestion',
       ("Stay for a question after the talk", "讲座散场后去问个问题"),
-      (
-        "I circled a question in the margin. The speaker is still by the lectern.",
-        "笔记边上还圈着个问号。主讲人还在收电脑，我决定过去问问"
-      ),
+      ("That question mark in the margin has bugged me all evening. The speaker is still packing up, so I'm going to ask.", "笔记边上的问号我圈了一晚上，主讲人还在收电脑，我打算过去问一句。"),
       'academic',
       1,
       3,
@@ -352,10 +220,7 @@ const extraClubs = <String, CampusTask>{
   'hangPrints': CampusTask(
       'hangPrints',
       ("Help hang the photo prints", "去帮朋友布摄影展"),
-      (
-        "There is one empty frame and two prints left to choose from.",
-        "墙上还剩一个空位，朋友带来了两张备选照片，让我站远一点帮忙挑"
-      ),
+      ("One empty spot left on the wall. A friend held up two photos and called out, “Stand back and tell me which one looks better.”", "墙上就剩一个空位了，朋友把两张备选照片举起来喊我：“你站远点，帮我看看哪张更顺眼。”"),
       'life',
       1,
       3,
@@ -363,10 +228,7 @@ const extraClubs = <String, CampusTask>{
   'demoRehearsal': CampusTask(
       'demoRehearsal',
       ("Rehearse the hackathon demo", "和黑客松队友彩排演示"),
-      (
-        "Our first run took four minutes. We have three on stage.",
-        "第一次讲完用了四分钟，上台只有三分钟。我们决定删掉一页，从真正能跑的地方开始讲"
-      ),
+      ("Our practice run took four minutes, and we only have three on stage. So we cut a slide and now open with the step that actually runs.", "我们试讲了一遍，花了四分钟，可台上只给三分钟。于是删掉一页，开场直接从真能跑起来的那一步讲。"),
       'academic',
       1,
       3,
@@ -374,10 +236,7 @@ const extraClubs = <String, CampusTask>{
   'swapNotes': CampusTask(
       'swapNotes',
       ("Compare class notes", "下课和同学对笔记"),
-      (
-        "I copied the diagram but missed a condition on the board.",
-        "图倒是画全了，老师擦黑板前补的那个条件我没抄到"
-      ),
+      ("I copied the whole diagram, but the teacher added one more condition just before wiping the board, and I didn’t manage to jot it down.", "图我照着一笔一笔画全了，可老师擦黑板前补的那条条件我没来得及抄下来。"),
       'academic',
       1,
       3,
@@ -385,10 +244,7 @@ const extraClubs = <String, CampusTask>{
   'projectInterview': CampusTask(
       'projectInterview',
       ("Interview someone for the innovation project", "给大创项目做第一次访谈"),
-      (
-        "We have three questions and a classmate willing to try our idea.",
-        "我们列了三个问题，请一位同学试了试刚画出来的方案"
-      ),
+      ("We came up with three questions, then asked a classmate to try the design we’d just sketched.", "我们仨先凑出三个问题，又请一个同学照刚画的方案试了一遍。"),
       'research',
       1,
       3,
@@ -396,10 +252,7 @@ const extraClubs = <String, CampusTask>{
   'shareTable': CampusTask(
       'shareTable',
       ("Share a table at Dayu Bay", "去大渔湾和同学拼桌"),
-      (
-        "Only one table by the water has any room left.",
-        "湖边只剩一桌还有空位，我端着刚买的小吃过去问能不能坐"
-      ),
+      ("Only one table by the lake had room left. I walked over with my snacks and asked, “Is anyone sitting here?”", "湖边就剩一张桌上还有空位，我端着刚买的小吃走过去问：“同学，这儿有人吗？”"),
       'life',
       1,
       3,
@@ -407,40 +260,28 @@ const extraClubs = <String, CampusTask>{
   'gardenClub': CampusTask(
       'gardenClub',
       ('Join the campus garden workshop', '去校园花园帮忙'),
-      (
-        'There are seedlings to label and a watering rota to sort out.',
-        '花圃新种了一批苗，大家正忙着认品种、写名牌和排浇水的班'
-      ),
+      ("A fresh batch of seedlings just went in. We split up to figure out the varieties, write the name tags, and put together the watering schedule.", "花圃里刚种下一批苗，大家分头忙：认品种、写名牌、排浇水的班。"),
       'life',
       1,
       3),
   'theatreNight': CampusTask(
       'theatreNight',
       ('Help backstage at Chinese Theater Night', '去中文戏剧之夜帮后台'),
-      (
-        'The crew needs someone to check when the props come on.',
-        '朋友说今晚演短剧，后台还缺个人对道具出场的顺序'
-      ),
+      ("My friend said there’s a short play tonight and asked me to hang out backstage and keep track of the props’ cue order.", "朋友说今晚要演短剧，让我去后台帮忙盯道具，按顺序跟一跟什么时候该上场。"),
       'life',
       2,
       6),
   'majorMixer': CampusTask(
       'majorMixer',
       ('Go to a student major panel', '去听学长学姐聊选课'),
-      (
-        'Students from several majors are bringing their own schedules.',
-        '几位学长学姐带了自己的课表来，想问的那门课正好有人上过'
-      ),
+      ("A few upperclassmen came with their course schedules, and someone’s taken the exact class I wanted to ask about.", "几位学长学姐带着自己的课表来了，我想问的那门课刚好有人上过。"),
       'academic',
       1,
       3),
   'greenTrail': CampusTask(
       'greenTrail',
       ('Try the Sustainability Day trail', '参加可持续发展日的校园寻宝'),
-      (
-        'Our team has a map and a handful of clues about places around campus.',
-        '我们领到一张地图，要顺着线索在校园里找到几个平时没留意过的地方'
-      ),
+      ("Our team got a map and some clues. Next up, we’re hunting for a few corners of campus we’d never normally notice.", "我们队拿到一张地图和几条线索，接下来要在校园里找出几个平时根本不会注意的角落。"),
       'life',
       1,
       3),
@@ -449,24 +290,15 @@ const extraClubs = <String, CampusTask>{
 const _dinnerPlaces = {
   'mammamia': (
     ('Mammamia!', 'Mammamia!'),
-    (
-      'We split a pizza and kept chatting over the last slice.',
-      '我们点了个披萨分着吃，聊了半天才发现最后一块还在盘子里'
-    )
+    ("We shared a pizza and talked for ages. When we finally looked down, the last slice was still sitting on the plate.", "我们点了一个披萨分着吃，聊了半天，一低头发现最后一块还在盘子里。")
   ),
   'goobne': (
     ('Goobne', '贡乃'),
-    (
-      'We shared a plate of fried chicken and stayed to talk after the plates were cleared.',
-      '我们分着吃了一盘炸鸡，盘子都空了还坐着聊了好一会儿'
-    )
+    ("We split a plate of fried chicken. Even after the plate was empty, we stuck around and kept talking for a while.", "我们分了一盘炸鸡，盘子都见底了也没散，又坐着聊了好一会儿。")
   ),
   'stalls': (
     ('the waterfront stalls', '湖边的小摊'),
-    (
-      'We walked between the stalls and each picked something for the other to try.',
-      '我们沿着湖边的小摊慢慢逛，一人挑了一样，换着尝了尝'
-    )
+    ("We wandered past the stalls by the lake, each picked something, and traded bites.", "我们沿着湖边的小摊一家家慢慢逛，各自挑了一样，再换着互相尝。")
   ),
 };
 
@@ -476,6 +308,12 @@ typedef StudentEncounter = ({
   CampusCopy title,
   CampusCopy greeting
 });
+String? campusActivityPeer(CampusRun run, String source) {
+  final meeting = _meetings[source];
+  if (meeting == null) return null;
+  return meeting.people[(run.seed + run.round ~/ 8) % meeting.people.length];
+}
+
 Iterable<StudentEncounter> campusStudentEncounters(CampusRun run) sync* {
   if (run.demo ||
       run.phase != CampusPhase.receipt ||
@@ -486,8 +324,7 @@ Iterable<StudentEncounter> campusStudentEncounters(CampusRun run) sync* {
     if (gain <= 0) continue;
     final meeting = _meetings[source];
     if (meeting != null) {
-      final who =
-          meeting.people[(run.seed + run.round ~/ 8) % meeting.people.length];
+      final who = campusActivityPeer(run, source)!;
       yield (
         id: 'meet:${run.round}:$source',
         person: who,
@@ -506,8 +343,8 @@ Iterable<StudentEncounter> campusStudentEncounters(CampusRun run) sync* {
         person: who,
         title: ('Introduced by ${name.$1}', '${name.$2}介绍认识的朋友'),
         greeting: (
-          '${name.$1} brings a classmate who has been wondering about the same thing.',
-          '${name.$2}拉来一位同学：“上次我们聊的那个问题，你俩都试过，正好认识一下”'
+          '${name.$1} waves me over. “This is the classmate I mentioned. Are you two stuck on the same part?”',
+          '${name.$2}朝我招手：“这是我上次提到的那位。你们俩是不是卡在同一个地方？”'
         )
       );
     }
@@ -558,14 +395,8 @@ void choosePeerRelationship(CampusRun run, String who, String choice) {
       message: title,
       action: title,
       success: dating
-          ? (
-              'I said I liked them too. We held hands on the way back.',
-              '我说我也喜欢你。回去的时候，我们牵了一路的手'
-            )
-          : (
-              'We agreed we liked things the way they were. Our dinner plans still stand.',
-              '我说想继续当朋友。对方点点头：“那说好了，上次那家店还得再去”'
-            ),
+          ? ("I told them I liked them too. We held hands all the way back.", "我跟他说我也喜欢他。回宿舍的路上，我们一路都牵着手。")
+          : ("I said I’d like to stay friends. They nodded: “Deal. We still have to go back to that place from last time.”", "我说还是想继续做朋友。对方点点头：“行，那说定了，上次那家店还得再去一次。”"),
       affinity: dating ? 2 : 0));
   if (run.phase == CampusPhase.receipt && dating) {
     final delta = run.romanceScore - before;
@@ -579,42 +410,27 @@ const _peerHangouts = [
   (
     'shanghai',
     ('a day in Shanghai', '周末去上海'),
-    (
-      'Want to catch a morning train and walk along the river?',
-      '周六搭早一点的车去上海吗？我们可以沿江走走'
-    )
+    ("Want to take an early train to Shanghai on Saturday and walk along the river?", "周六要不要坐早班车去上海，沿着江边走一走？")
   ),
   (
     'hangzhou',
     ('a day by West Lake', '周末去杭州'),
-    (
-      'How about a day at West Lake? I can check the return trains.',
-      '周日想不想去杭州逛西湖？我来查回程的车'
-    )
+    ("How about Hangzhou and West Lake on Sunday? I’ll look up the trains back.", "周日去杭州逛西湖怎么样？回程的车我来查。")
   ),
   (
     'lake',
     ('a walk at Dayu Bay', '去大渔湾散步'),
-    (
-      'Want to walk by the lake after class? I still want to hear the rest of that story.',
-      '下课去湖边走走吗？上次吃饭你讲的那件事，后来怎么样了？'
-    )
+    ("Want to loop around the lake after class? You left that story half told over dinner last time, and I still want to hear the rest.", "下课要不要绕着湖走两圈？上次吃饭你讲到一半那件事，我还等着听后半段呢。")
   ),
   (
     'theatre',
     ('the student musical', '去看音乐剧'),
-    (
-      'I have two seats for Friday’s show. Want the one next to me?',
-      '周五那场我留了两个座，你要不要坐我旁边？'
-    )
+    ("I've got two seats for Friday's show. Want to sit next to me?", "周五那场我订到了两个座位，你要坐我旁边吗？")
   ),
   (
     'stalls',
     ('the waterfront stalls', '去大渔湾逛小摊'),
-    (
-      'The stall we passed last time is back. Shall we split something?',
-      '上次路过的那家摊又出摊了，一起去买点东西分着吃？'
-    )
+    ("That stall we passed last time is set up again. Want to go grab something and split it?", "上次路过的那家摊子又支起来啦，一起去买点分着吃？")
   ),
 ];
 
@@ -703,13 +519,10 @@ Iterable<CampusTask> campusPeerPlans(CampusRun run) sync* {
             ),
       hasMeal
           ? (topic == null
-              ? (
-                  'Remember what we talked about over dinner? I found something we can try.',
-                  '上次吃饭聊的那个问题，我找到个办法了。要不要找间讨论室试一下？'
-                )
+              ? ("I've come up with a way to tackle the question we talked about over dinner. Want to grab a discussion room and try it out?", "上次吃饭聊的那个问题，我想出个法子，要不要找间讨论室试一下？")
               : (
-                  'I found something about “$topic” after dinner. Want to try it together?',
-                  '上次吃饭你提到的「$topic」，我找到点资料。咱们一起试试？'
+                  'Remember “$topic” from dinner? I found an example we could try. Free after class?',
+                  '还记得吃饭时聊的「$topic」吗？我找到了个例子。下课一起试试？'
                 ))
           : person.question,
       kind,
@@ -721,18 +534,12 @@ CampusCopy campusDinnerMemory(String venue, int count, CampusCopy name) {
   final usual = _dinnerPlaces[venue]!.$2;
   if (count.isEven) return usual;
   return switch (venue) {
-    'mammamia' => (
-        'We went back to Mammamia! and tried the pizza we almost ordered last time.',
-        '我们在 Mammamia! 坐回上次靠窗的那桌，点了上回犹豫了半天没点的披萨'
-      ),
+    'mammamia' => ("We went back to Mammamia! and sat at the same window table as last time. This time we finally ordered the pizza we had spent ages deciding on, and my friend said we should have ordered it sooner.", "我们又去了 Mammamia!，坐的还是上次靠窗那桌。这回终于把那块犹豫了半天的披萨点了，对面那位吃完说早知道该早点点。"),
     'goobne' => (
-        'We went back to Goobne and let ${name.$1} pick the flavor this time.',
-        '又约在贡乃，这回让${name.$2}挑炸鸡的口味。我俩边吃边把上次没聊完的事接着讲了'
+        'Back at Goobne, ${name.$1} picked the fried chicken. We picked up our conversation over the first few bites.',
+        '又坐回贡乃那张桌子。这回${name.$2}点炸鸡。吃了两口，我们就接上了上次的话题。'
       ),
-    _ => (
-        'We stopped by our favorite stall again and sat by the water.',
-        '上次那家小摊还在，我们买完吃的，顺路去湖边坐了一会儿'
-      ),
+    _ => ("That little stall was still in the same spot, so after buying some food we walked over to the lake and sat there for a while.", "那家小摊还在老地方，我们买好东西就顺路去湖边坐了一会儿。"),
   };
 }
 
@@ -747,26 +554,11 @@ void recordPeerPlan(CampusRun run, CampusTask task) {
       campusPeerRelationship(run, who) == PeerRelationship.dating;
   final success = invite
       ? switch (parts.last) {
-          'shanghai' => (
-              'We walked along the Huangpu River and talked on the train home.',
-              '我们沿着黄浦江走到傍晚，回程的车上还有话没聊完'
-            ),
-          'hangzhou' => (
-              'We shared noodles after walking around West Lake.',
-              '从西湖走出来，我们点了两碗面，边吃边翻今天的照片'
-            ),
-          'lake' => (
-              'We sat by the lake until the lights came on.',
-              '我们沿湖走了一圈，在长椅上聊到岸边的灯都亮了'
-            ),
-          'theatre' => (
-              'We waited until the curtain call to compare favorite songs.',
-              '谢幕的时候我俩还在鼓掌。出了剧场才发现，我们最喜欢的是同一首歌'
-            ),
-          _ => (
-              'We shared a couple of skewers by the water.',
-              '我们挑了两串刚烤好的，找了个靠水的地方坐下来分着吃'
-            )
+          'shanghai' => ("We walked along the Huangpu River until dark and were still talking on the ride back, with the conversation going right up until we got off.", "我们沿着黄浦江一路走到天黑，回来在车上还在聊，话头都没聊完就到站了。"),
+          'hangzhou' => ("After walking around West Lake we found a place for two bowls of noodles, and went through today's photos between bites, cracking up.", "从西湖绕出来，我们找家店点两碗面，一边吸溜一边翻今天的照片，笑个不停。"),
+          'lake' => ("We walked the whole way around the lake, then sat on a bench talking until every light along the shore was on, and we still hadn't left.", "沿湖走完一整圈，我们就坐在长椅上聊，聊到岸边的灯全亮起来还没走。"),
+          'theatre' => ("my friend grabbed me and clapped hard through the curtain call, and once we got outside we found out we both had the exact same favorite song.", "谢幕那会儿朋友拉着我使劲鼓掌，出来一聊才发现，我俩最喜欢的居然是同一首歌。"),
+          _ => ("We picked two skewers fresh off the grill, found a spot by the water, and split them bite by bite.", "刚烤好的串儿我们挑了俩，走到水边找块地方坐下，一口一口分着吃。")
         }
       : dinner
           ? campusDinnerMemory(
@@ -778,14 +570,8 @@ void recordPeerPlan(CampusRun run, CampusTask task) {
                   .length,
               campusPeers[who]!.name)
           : parts.last == 'research'
-              ? (
-                  'We compared our attempts and wrote down what to try next.',
-                  '我们把各自试过的办法放在一起比了比，约好下次接着试'
-                )
-              : (
-                  'We compared notes after class and worked through the question together.',
-                  '下课碰面后，我们把笔记摊开，一起把那个问题理顺了'
-                );
+              ? ("We laid out the approaches we'd each tried side by side, and it was clear which worked and which didn't. We agreed to keep going next time.", "我们把各自试过的法子摆在一块儿对比，哪些行哪些不行一目了然，也约好了下次接着试。")
+              : ("We met after class, spread out our notes, and talked it through line by line until the question finally made sense.", "下课后我们碰了面，笔记一摊开，你一句我一句，总算把那个问题捋清楚了。");
   history.add(CampusRelationshipEpisode(
       id: task.id,
       bond: dating ? CampusBond.romance : CampusBond.club,

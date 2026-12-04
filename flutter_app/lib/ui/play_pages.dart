@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../domain/engine/game_engine.dart';
 import '../domain/engine/scheduler.dart';
+import '../domain/engine/campus_catalog.dart';
 import '../domain/models/course.dart';
 import '../domain/models/game.dart';
 import 'game_controller.dart';
@@ -239,12 +240,15 @@ class _CourseDetails extends StatelessWidget {
   final CourseDefinition course;
 
   @override
-  Widget build(BuildContext context) => GameText(
+  Widget build(BuildContext context) {
+    final note = campusCoursework[course.id]?.classroom;
+    return GameText(
         '${course.code} · ${course.credits} 学分 · W ${course.workload} · 难度 ${course.difficulty}'
         '${course.group ? ' · 小组课' : ''}'
-        '${courseJokes[course.id] == null ? '' : '\n${courseJokes[course.id]}'}',
+        '${note == null ? '' : '\n${context.choose(note.$1, note.$2)}'}',
         style: const TextStyle(color: softInk, height: 1.28),
       );
+  }
 }
 
 class _SelectionGroup extends StatelessWidget {
@@ -605,7 +609,7 @@ class _EventPageState extends State<EventPage> {
                       _flipped ? eventNotes[card.id]! : card.effect),
                   if (!_flipped && quote != null) ...[
                     const SizedBox(height: 10),
-                    GameText(quote, style: const TextStyle(color: sand)),
+                    Text(context.choose(quote.$1, quote.$2), style: const TextStyle(color: sand)),
                   ],
                 ],
               ),

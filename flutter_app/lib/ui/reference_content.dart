@@ -1,19 +1,21 @@
 import '../domain/engine/ending_engine.dart';
 
-const courseJokes = {
-  'CS101': '教授：能复现的 bug，才是好 bug。',
-  'MATH202': '教授：换一组基底试试。这题当场完成了上下文切换。',
-  'CS306': '教授：我的 Office Hour 是 page fault handler，记得带上出错页。',
-  'CS308': '教授：常数项可以忽略，截止时间不行。',
-  'MATH308': '教授：任取一个 ε。学生：能任取一个截止日期吗？',
-};
-
 const classroomLines = {
-  1: '教授：「这题留作习题，截止时间我刚更新了。」',
-  2: '组内消息：「等你推代码我就改文档。」对方的状态也是等待。',
-  7: '考前你去了 Office Hour，试图触发缺页处理。',
-  14: '教授：「看清楚，是当前成绩，不是最终成绩。」',
-  15: '学长：「第 2 回合结束前，先把每门课推过 40%。」',
+  1: ("The email that said “next week” just vanished. Someone in the class chat has a screenshot.", "老师撤回了那封写着「下周交」的邮件。课群里已经有人翻出截屏。"),
+  2: ("Two messages arrive together. “Waiting for your code.” “I’m waiting for your data.”", "群里两条消息挨在一起。「等你推代码。」「我在等你的数据。」"),
+  3: ("The fan and the desk lamp cut out together. In the dark someone asks, “Did anyone save?”", "风扇和台灯一起停了。黑暗里有人小声问了一句：「你们刚才保存了吗？」"),
+  4: ("The table next to us got the new dish. We follow the smell to the counter, then the line back to its end.", "隔壁桌端回一份新菜。我们循着香味找到窗口，也找到了队尾。"),
+  5: ("My roommate has turned out the light. My cursor is still blinking at the start of paragraph three.", "室友已经关灯。我的光标还停在第三段开头。"),
+  6: ("The class moves on my calendar. The group that finally found a meeting time yesterday starts another poll.", "日历弹出调课通知。昨天刚凑齐人的小组立刻又开了个时间投票。"),
+  7: ("I open my notes. The bookmark in the last chapter still says “next week.”", "我翻开笔记。夹在最后一章的书签上还写着「下周再看」。"),
+  8: ("After the talk a few students stay to ask about courses. A friend saves me a spot.", "宣讲结束后还有人围着学长问课。朋友给我占了个位置。"),
+  9: ("The scholarship email is out. Across the table another student is refreshing their inbox.", "奖学金通知刚发到邮箱。坐我对面的同学也在刷新。"),
+  10: ("The alarm rings twice. I reach for the water by my bed and pull the blanket back up.", "闹钟响了两遍。我伸手摸到床边那杯水，又把被子拉了回来。"),
+  11: ("My roommate peers over the edge of the bunk. “One spot left. You in?”", "隔壁床探出半个脑袋：「缺一个。你这一局来不来？」"),
+  12: ("My timetable reloads. A square that had a course in it a second ago is blank.", "课表重新载入。刚才还有字的那一栏空了。"),
+  13: ("A window seat opens in the library. An outlet, a lamp and a whole desk to myself.", "图书馆窗边空了个座。插座、台灯和桌面全是我的了。"),
+  14: ("Midterm results are up. We open the same page and go quiet for a moment.", "期中成绩出来了。大家点开同一页，各自安静了一会儿。"),
+  15: ("A senior unfolds an old timetable. The paper is fraying, but the pencil marks are still there.", "学长翻到自己当年的课表。纸都起毛了，那几处铅笔记号还在。"),
 };
 
 const eventChoices = {

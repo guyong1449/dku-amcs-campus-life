@@ -36,7 +36,6 @@ extension _DiningArt on _EventPainter {
       drumstick(161, 117, .3);
       final dip = (1 - math.cos(t * math.pi * 4)) * .5;
       final wrist = Offset(x + 9 + dip * 2, 124 - dip);
-      line(c, x + 7, 127, wrist.dx, wrist.dy, const Color(0xffe8b691), 2.6);
       drumstick(wrist.dx + 6, wrist.dy - 4 + dip, -.3 + dip * .55);
       return;
     }
@@ -88,8 +87,6 @@ extension _DiningArt on _EventPainter {
         outline(c, tri, const Color(0xffa96f42), 1.2);
         line(c, 141, 120, 159, 120, const Color(0xff6b9355), 1.4);
         line(c, 143, 121, 157, 121, const Color(0xffc94f41), 1.1);
-        line(c, x + 8, handY, x + 10 + pulse * 2, 119, const Color(0xffd7aa85),
-            2);
         break;
       case 'steak':
         oval(c, 150, 121, 29, 4, const Color(0xfff0e5d0));
@@ -126,9 +123,6 @@ extension _DiningArt on _EventPainter {
         oval(c, 150, 121, 26, 4, const Color(0xfff2e6ca));
         oval(c, 150, 119, 14, 4, const Color(0xffcf9851));
     }
-    // A tiny wrist/fingertip gesture near the character; never spans the table.
-    line(
-        c, fx - 8, handY, fx - 10 - pulse * 2, 122, const Color(0xffd7aa85), 2);
-    dot(c, fx - 10 - pulse * 2, 122, 1.4, const Color(0xffd7aa85));
+
   }
 }

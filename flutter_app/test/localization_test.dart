@@ -275,8 +275,7 @@ void main() {
             body: CampusPage(
                 controller: controller,
                 run: run,
-                onHome: () {},
-                onReplay: () {})));
+                onHome: () {})));
     await tester.pumpWidget(week());
     final chat = find.text('Chat and exchange contacts');
     await revealTimeline(tester, chat);
@@ -424,8 +423,7 @@ void main() {
             body: CampusPage(
                 controller: controller,
                 run: run,
-                onHome: () {},
-                onReplay: () {}))));
+                onHome: () {}))));
     await tester.pumpAndSettle();
     final setup = find.text('Enter my research direction');
     await revealTimeline(tester, setup);
@@ -471,8 +469,7 @@ void main() {
               body: CampusPage(
                   controller: controller,
                   run: run,
-                  onHome: () {},
-                  onReplay: () {}))));
+                  onHome: () {}))));
       await tester.pumpAndSettle();
       const ids = ['course:CS101', 'pitch'];
       for (final id in ids) {
@@ -652,8 +649,7 @@ void main() {
                   key: ValueKey(revision),
                   controller: controller,
                   run: run,
-                  onHome: () {},
-                  onReplay: () {}))));
+                  onHome: () {}))));
       await tester.pumpAndSettle();
     }
 
@@ -740,8 +736,7 @@ void main() {
           body: CampusPage(
               controller: controller,
               run: run,
-              onHome: () {},
-              onReplay: () {})),
+              onHome: () {})),
     ));
     await tester.pumpAndSettle();
     final list = find.byType(ListView);
@@ -795,8 +790,7 @@ void main() {
           body: CampusPage(
               controller: controller,
               run: run,
-              onHome: () {},
-              onReplay: () {})),
+              onHome: () {})),
     ));
     final next = tester.getRect(find.byKey(const ValueKey('recap-next')));
     final recap = tester.getRect(find.byType(CampusSceneCard));
@@ -828,8 +822,8 @@ void main() {
         card.concept,
         eventNotes[card.id]!
       ],
-      ...courseJokes.values,
-      ...classroomLines.values,
+      for (final work in campusCoursework.values) ...[work.first.$1, work.second.$1, work.classroom.$1],
+      for (final line in classroomLines.values) line.$1,
       ...faq.keys,
       ...faq.values,
     ];
@@ -918,18 +912,18 @@ void main() {
           CampusHome(
               controller: controller,
               onPlay: (_) {},
-              onDemo: () {},
               onLegacy: () {})));
       await tester.pumpAndSettle();
       expect(find.text(cover), findsOneWidget);
+      expect(find.text(locale.languageCode == 'zh' ? '开始大一生活' : 'Start freshman year'), findsOneWidget);
+      expect(find.byIcon(Icons.confirmation_number_outlined), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(app(
           locale,
           CampusPage(
               controller: controller,
               run: demo,
-              onHome: () {},
-              onReplay: () {})));
+              onHome: () {})));
       await tester.pumpAndSettle();
       await revealTimeline(tester, find.text(choice));
       expect(find.byKey(const ValueKey('timeline-event-sample')), findsNothing);
@@ -975,7 +969,6 @@ void main() {
         controller: controller,
         run: run,
         onHome: () {},
-        onReplay: () {},
       )),
     ));
     await tester.pumpAndSettle();
@@ -1036,8 +1029,7 @@ void main() {
             body: CampusPage(
                 controller: controller,
                 run: run,
-                onHome: () {},
-                onReplay: () {})),
+                onHome: () {})),
       ));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('vital:romance')), findsOneWidget);
@@ -1069,7 +1061,6 @@ void main() {
           body: CampusHome(
         controller: controller,
         onPlay: started.add,
-        onDemo: () {},
         onLegacy: () {},
       )),
     ));

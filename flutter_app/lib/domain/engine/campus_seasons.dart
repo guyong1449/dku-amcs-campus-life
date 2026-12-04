@@ -25,10 +25,7 @@ const campusVisits = <String, CampusTask>{
   "algoRelay": CampusTask(
       "algoRelay",
       ("Team algorithm contest", "和队友打算法赛"),
-      (
-        "My teammate caught the empty-input case. I will patch it while they check the next problem.",
-        "队友突然问了一句：“输入是空的呢？”我赶紧补上这组测试，让他先看下一题"
-      ),
+      ("A teammate asked me, \"What if the input's empty?\" So I add that test case, and they move on to the next problem.", "队友丢过来一句“输入是空的呢？”，我赶紧把这条测试补上，让他先去看下一题。"),
       "academic",
       2,
       5,
@@ -36,10 +33,7 @@ const campusVisits = <String, CampusTask>{
   "mathModel": CampusTask(
       "mathModel",
       ("Join a modeling team", "和队友参加数学建模比赛"),
-      (
-        "One column has missing values. We compare two ways to handle them before writing up the model.",
-        "我们把两种假设下的结果并排放进图里，才发现结论差这么远。队友说这段一定得写进报告"
-      ),
+      ("We put the two results side by side and the difference is huge. My teammate insists we keep that comparison word for word in the report.", "我们把两种处理方式的图并排一放，差得也太明显了。队友说这个对比得原样写进报告。"),
       "academic",
       3,
       6,
@@ -47,10 +41,7 @@ const campusVisits = <String, CampusTask>{
   "fridayRun": CampusTask(
       "fridayRun",
       ("Run with a club friend on Friday", "周五跟跑团朋友慢跑"),
-      (
-        "A friend from the running club is doing an easy lap after class and asks if I want to come.",
-        "跑团的同学问我周五下课要不要慢跑一圈：“不用追配速，我今天也想跑慢点”"
-      ),
+      ("A friend from the running club says they want a slow lap after class and don't care about pace. I tell them I'm in.", "跑团的朋友下课后凑过来，说想慢慢跑一圈，不用管配速，问我去不去。"),
       "life",
       1,
       3,
@@ -58,10 +49,7 @@ const campusVisits = <String, CampusTask>{
   "parkRun": CampusTask(
       "parkRun",
       ("Help at a campus 5K", "去校园五公里做志愿者"),
-      (
-        "We set out cones at the turn and cheer the last runner through.",
-        "我们把转弯处的路标摆好，等最后一位跑者过来，跟着他一路拍手到终点"
-      ),
+      ("We put out the markers at the corner, wait for the last runner, and clap all the way to the finish with him.", "我们把路标摆在拐弯的地方，等最后一位跑者跑过来，跟着他一路拍手到终点。"),
       "life",
       1,
       3,
@@ -69,10 +57,7 @@ const campusVisits = <String, CampusTask>{
   "visitorDay": CampusTask(
       "visitorDay",
       ("Show a visiting friend around DKU", "带外校朋友逛 DKU"),
-      (
-        "My friend has seen the lake in my photos and asks me to show them where I took them.",
-        "朋友说总看我发湖边的照片，这次要我带路。走到那棵树下，我们照着上次的角度又拍了一张"
-      ),
+      ("My friend kept seeing my lake photos, so this time I'm the guide. Under that tree we shoot the same angle as last time.", "朋友老刷到我拍的湖，这次要我带路。到了那棵树下，我们照着上次的角度又拍了一张。"),
       "life",
       2,
       4,
@@ -80,10 +65,7 @@ const campusVisits = <String, CampusTask>{
   "nyuChallenge": CampusTask(
       "nyuChallenge",
       ("Join a DKU–NYU Shanghai challenge", "和上纽同学做创新挑战"),
-      (
-        "Our NYU Shanghai teammates meet us in the Qiantan courtyard. We try the prototype once more before our three-minute demo.",
-        "上纽的队友在前滩校园的庭院等我们。离演示还剩十分钟，正好把原型再试一遍"
-      ),
+      ("Our NYU Shanghai teammates are waiting in the Qiantan courtyard, and with ten minutes to go we run through the prototype one more time.", "上纽的队友在前滩校园的庭院等着，演示还有十分钟，我们正好把原型再跑一遍。"),
       "academic",
       2,
       5,
@@ -91,10 +73,7 @@ const campusVisits = <String, CampusTask>{
   "xjtluCup": CampusTask(
       "xjtluCup",
       ("Cheer at an intercollegiate match", "去西浦看校际比赛"),
-      (
-        "We meet in front of the Central Building, then head to the match. A friend hands me the scoreboard at halftime.",
-        "朋友约我在中心楼前碰头，再一起去看比赛。中场休息时，他把记分板递给了我"
-      ),
+      ("My friend and I meet in front of the Central Building for the match, and at halftime he hands me the scoreboard.", "我和朋友约在中心楼前碰头，一起去看比赛。中场休息的时候，他把记分板塞给了我。"),
       "life",
       2,
       4,
@@ -102,10 +81,7 @@ const campusVisits = <String, CampusTask>{
   "shanghaiDay": CampusTask(
       "shanghaiDay",
       ("Spend Saturday in Shanghai", "周六约朋友逛上海"),
-      (
-        "We take the train into Shanghai and leave the afternoon free to walk along the river.",
-        "我们只订了来回的车票。中午从小店出来，谁也不急着赶路，就顺着江边慢慢走"
-      ),
+      ("We only bought round-trip tickets to Shanghai. After lunch at that little shop, nobody's in a hurry, so we wander along the river.", "我们就买了去上海的往返票。中午从小店里出来，谁都不赶时间，就沿着江边一路晃过去。"),
       "life",
       2,
       4,
@@ -113,10 +89,7 @@ const campusVisits = <String, CampusTask>{
   "hangzhouDay": CampusTask(
       "hangzhouDay",
       ("Take a weekend trip to Hangzhou", "周末约朋友去杭州"),
-      (
-        "We get off by West Lake and stop for noodles when our shoes begin to rub.",
-        "我们沿西湖走到脚酸，钻进路边的面馆坐下。朋友一边翻照片一边说，刚才那段桥真好看"
-      ),
+      ("We walk along West Lake until our feet ache and duck into a noodle shop. My friend scrolls through photos: \"That bridge back there was really pretty.\"", "西湖边走了一路，脚都快磨破了，我们拐进路边一家面馆坐下。朋友翻着手机相册说：“刚才那座桥真好看。”"),
       "life",
       3,
       5,
@@ -124,10 +97,7 @@ const campusVisits = <String, CampusTask>{
   "wuhanVisit": CampusTask(
       "wuhanVisit",
       ("Visit Wuhan University in spring", "春天去武大交流"),
-      (
-        "A Wuhan University student takes us down Cherry Blossom Avenue. We stop by the stone arches to take a photo.",
-        "武大的同学带我们走樱花大道。走到老斋舍的拱门前，正好起了阵风，我们赶紧停下来拍照"
-      ),
+      ("A Wuhan University student shows us Cherry Blossom Avenue. Right at the stone arches of the Old Dormitories the wind picks up, so we stop for a photo.", "武大的同学带我们逛樱花大道，走到老斋舍的拱门前刚好起风，我们赶紧停下来拍了一张。"),
       "life",
       3,
       5,
@@ -135,10 +105,7 @@ const campusVisits = <String, CampusTask>{
   "wuhanExchange": CampusTask(
       "wuhanExchange",
       ("Join the winter exchange at Wuhan University", "寒假去武大交换"),
-      (
-        "After our exchange class, a teammate shows me a photo of the Old Dormitories in bloom. We find the arch where they took it.",
-        "交换课结束后，队友翻出春天拍的照片，领我去找老斋舍的拱门：“就是这儿。三月你再来，这一路都是樱花”"
-      ),
+      ("After exchange class, my teammate pulls up a spring photo and walks me to the arch by the Old Dormitories. \"This is it. Come back in March and this whole road is cherry blossoms.\"", "交换课下课后，队友翻出春天拍的照片，领我到老斋舍的拱门前：“就这儿。你三月再来，这一整条路都是樱花。”"),
       "academic",
       1,
       3,
@@ -146,10 +113,7 @@ const campusVisits = <String, CampusTask>{
   "courseShowcase": CampusTask(
       "courseShowcase",
       ("Present the last course project", "在结课展示上讲自己的项目"),
-      (
-        "We try the demo once more before classmates come over to ask how we built it.",
-        "展示前我把演示跑了最后一遍。讲完后，有同学还站在桌边，想看我们是怎么做出那个效果的"
-      ),
+      ("Before going up I ran the demo one last time. Even after I finished, a few classmates stayed by the table, wanting to see how we pulled off that effect.", "上台之前，我把演示又完整跑了一遍。讲完以后还有同学站在桌边没走，想看看那个效果到底是怎么弄出来的。"),
       "academic",
       1,
       3,
@@ -157,10 +121,7 @@ const campusVisits = <String, CampusTask>{
   "gradPhoto": CampusTask(
       "gradPhoto",
       ("Take a graduation photo with a senior", "陪学长学姐拍毕业照"),
-      (
-        "I hold the flowers while a senior straightens their cap, then join the picture.",
-        "学姐把花塞给我，腾出手扶正帽子。快门按下前，她又把我拉进了镜头"
-      ),
+      ("The senior shoves the flowers into my arms and uses her freed hands to straighten her cap. Before the shutter clicks, she pulls me into the frame too.", "学姐把花往我怀里一塞，腾出手把帽子扶正。快门还没按，她又一把把我拉进了镜头。"),
       "life",
       1,
       3,
@@ -171,10 +132,7 @@ const festivalTasks = <String, CampusTask>{
   "countdown": CampusTask(
       "countdown",
       ("Count down to the new year", "和朋友一起跨年"),
-      (
-        "We argue over whose phone has the right time and nearly miss midnight.",
-        "大家举着手机争到底谁的钟最准，隔壁已经在喊“三、二、一”，我们赶紧跟着喊"
-      ),
+      ("We hold up our phones arguing over whose clock is right, until the room next door starts “three, two, one,” and we hurry to join in.", "大家举着手机吵到底谁的钟最准，隔壁已经喊起“三、二、一”，我们赶紧跟着喊。"),
       "life",
       1,
       3,
@@ -182,10 +140,7 @@ const festivalTasks = <String, CampusTask>{
   "pumpkinCarve": CampusTask(
       "pumpkinCarve",
       ("Carve a Halloween pumpkin", "万圣节一起刻南瓜灯"),
-      (
-        "The grin on our pumpkin is crooked. We light it anyway and like it even more.",
-        "我把南瓜的嘴刻歪了，朋友说先别修。灯一亮，这个歪着嘴笑的反倒最招人喜欢"
-      ),
+      ("I carved the pumpkin's mouth crooked, and my friend said leave it. Once the candle was lit, this lopsided grin turned out to be everyone's favorite.", "南瓜的嘴被我刻歪了，朋友说先别动。灯一亮，这个歪着嘴笑的反倒成了最受欢迎的那个。"),
       "life",
       1,
       3,
@@ -193,10 +148,7 @@ const festivalTasks = <String, CampusTask>{
   "couplets": CampusTask(
       "couplets",
       ("Write Spring Festival couplets", "春节给宿舍写春联"),
-      (
-        "My roommate holds the paper steady while I try to fit the last character.",
-        "室友替我压住红纸。写到最后一个字才发现地方不够，我们笑着把它写小了一圈"
-      ),
+      ("My roommate holds the red paper down for me. Halfway through the last character I realize there's no room left, so we laugh and squeeze what remains into a smaller size.", "室友帮我压住红纸。最后一个字写到一半才发现地方不够，我们笑着把剩下的字挤小了一圈。"),
       "life",
       1,
       3,
@@ -204,10 +156,7 @@ const festivalTasks = <String, CampusTask>{
   "moonCake": CampusTask(
       "moonCake",
       ("Share mooncakes after the lantern riddles", "猜完灯谜分月饼"),
-      (
-        "We cut each mooncake into quarters so everyone gets to try a different filling.",
-        "朋友把每个月饼都切成四小块：“先别告诉我哪个是五仁，我想自己猜”"
-      ),
+      ("My friend cuts every mooncake into four small pieces. “Don't tell me which one is five-kernel yet, I want to guess for myself.”", "朋友把每个月饼都切成四小块：“先别说哪个是五仁，我想自己猜。”"),
       "life",
       1,
       3,
@@ -215,10 +164,7 @@ const festivalTasks = <String, CampusTask>{
   "thanksKitchen": CampusTask(
       "thanksKitchen",
       ("Cook for Friendsgiving", "感恩节和朋友备菜"),
-      (
-        "We run out of bowls, so I knock next door to borrow two before dinner.",
-        "凉菜拌好了，盛菜的碗却不够。我去隔壁借了两个，回来时大家已经把桌子拼好了"
-      ),
+      ("The cold dish is ready but we're short on bowls. I went next door and borrowed two, and by the time I got back everyone had already pushed the tables together.", "凉菜拌好了，碗却不够用。我去隔壁借了两个，回来一看，大家已经把桌子拼好了。"),
       "life",
       1,
       3,
@@ -226,100 +172,70 @@ const festivalTasks = <String, CampusTask>{
   'midAutumn': CampusTask(
       'midAutumn',
       ('Mid-Autumn lantern riddles', '去中秋游园会猜灯谜'),
-      (
-        'Inside the hall, a friend points to a slip beneath a red lantern. “Sometimes a sickle, sometimes a plate. What is it?”',
-        '朋友拉我走到厅里的红灯笼下，念起挂着的谜面：“有时像镰刀，有时像圆盘。猜猜是什么？”'
-      ),
+      ("My friend pulls me over to a red lantern in the hall and reads the riddle slip hanging there: “Sometimes a sickle, sometimes a plate. What is it?”", "朋友拉着我走到厅里的红灯笼底下，指着挂着的谜面念：“有时像镰刀，有时像圆盘。猜猜是什么？”"),
       'life',
       1,
       3),
   'nationalDay': CampusTask(
       'nationalDay',
       ('Take a National Day walk at Dayu Bay', '国庆去大渔湾走走'),
-      (
-        'Meet by the lake after lunch and find a spot away from the crowd.',
-        '午饭后在湖边碰头，趁天还亮找个地方坐坐'
-      ),
+      ("After lunch we'll meet by the lake and find a spot to sit before it gets dark.", "午饭后大家在湖边碰头，趁天还亮着找个地方坐坐。"),
       'life',
       1,
       3),
   'halloween': CampusTask(
       'halloween',
       ('Try the Halloween haunted house', '万圣夜一起逛鬼屋'),
-      (
-        'People ahead keep screaming and then coming out laughing.',
-        '前面传来一阵尖叫，刚出去的人却一直在笑。轮到我们了'
-      ),
+      ("A burst of screaming comes from up ahead, and the people who just came out are laughing the whole way. Now it's our turn.", "前面一阵尖叫传过来，刚出来的人却一路笑个不停。这下轮到我们了。"),
       'life',
       1,
       3),
   'friendsgiving': CampusTask(
       'friendsgiving',
       ('Bring a dish to Friendsgiving', '去朋友的感恩节聚餐'),
-      (
-        'Everyone is bringing a dish. I promised to help set the table.',
-        '大家说一人带一道菜，我答应早点过去帮忙摆桌子'
-      ),
+      ("We each said we'd bring a dish. I promised to come early and help set the table.", "说好一人带一道菜，我答应早点过去帮忙摆桌子。"),
       'life',
       1,
       3),
   'winterBreak': CampusTask(
       'winterBreak',
       ('Swap winter holiday cards', '放假前交换贺卡'),
-      (
-        'Before everyone leaves, we write a few lines to the friends staying on campus.',
-        '室友这周就要走了，我们约好走之前互相写张贺卡'
-      ),
+      ("My roommate leaves this week, so we agreed to write each other a card before they go.", "室友这周就要走了，我们说好走之前互相写张贺卡。"),
       'life',
       1,
       3),
   'newYearTable': CampusTask(
       'newYearTable',
       ('Make dumplings for Lunar New Year', '春节一起包饺子'),
-      (
-        'Someone brought wrappers and two bowls of filling. There is still room at the table.',
-        '饺子皮和两盆馅都备好了，桌边还空着一把椅子'
-      ),
+      ("The wrappers and two bowls of filling are all set out, and there's still an empty chair at the table.", "饺子皮和两盆馅都摆好了，桌边还空着一把椅子。"),
       'life',
       1,
       3),
   'womensDay': CampusTask(
       'womensDay',
       ('Join a Women’s Day reading circle', '去听三八节读书分享'),
-      (
-        'A classmate has brought a passage by her favorite writer to read together.',
-        '同学带了一本喜欢的女作家的书，大家轮流念自己标出来的那一段'
-      ),
+      ("A classmate brought a book by a woman writer they love, and we take turns reading the passage each of us marked.", "有个同学带了一本喜欢的女作家的书，大家挨个念自己标出来的那一段。"),
       'life',
       1,
       3),
   'earthDay': CampusTask(
       'earthDay',
       ('Walk the lakeside on Earth Day', '地球日沿湖做观察记录'),
-      (
-        'Bring a notebook and see what has changed on the shore since winter.',
-        '约好带本子去湖边，看看冬天拍过的那个地方现在长什么样'
-      ),
+      ("We agreed to bring a notebook to the lake and see what the spot we photographed in winter looks like now.", "约好带上本子去湖边，看看冬天拍过的那个地方现在变成什么样了。"),
       'life',
       1,
       3),
   'mayDay': CampusTask(
       'mayDay',
       ('Take a May Day bike ride', '五一去湖边骑车'),
-      (
-        'Meet outside the gate with our bikes and see where the path takes us.',
-        '我们在校门口碰头，顺着湖边骑，累了就停下来'
-      ),
+      ("We meet up outside the school gate with our bikes and ride along the lake, stopping for a break whenever we get tired.", "大家在校门口碰头，带上车沿湖边骑，骑累了就停下来歇会儿。"),
       'life',
       1,
       3),
   'dragonBoat': CampusTask(
       'dragonBoat',
       ('Share zongzi for Dragon Boat Festival', '端午一起吃粽子'),
-      (
-        'A friend brought extra zongzi and wants to trade sweet for savory.',
-        '朋友带了几个粽子，说想拿甜的换我的咸蛋黄粽子'
-      ),
+      ("I've got a few extra on me. Mind if I trade my sweet ones for one of your salted-yolk ones?", "我又拿了几样过来，想拿甜的跟你换一个咸蛋黄的，行不行？"),
       'life',
       1,
       3),

@@ -31,14 +31,81 @@ enum CampusSetting {
   clubroom,
   pianoRoom,
   kitchen,
-  workshop
+  workshop,
+  tieredHall,
+  seminarRoom,
+  facultyOffice,
+  cubicles,
+  atrium,
+  readingWindows,
+  teamStudy,
+  digitalHub,
+  printCorner,
+  mediaBooth,
+  coveredWalk,
+  catLane,
+  treeAvenue,
+  roofGarden,
+  posterHall,
+  innovationStudio,
+  backstage,
+  sportsLawn,
+  campusGate,
+  readingSteps,
+  teaRoom,
 }
 
+const _activitySpaces = <String, CampusSetting>{
+  'guestLecture': CampusSetting.tieredHall,
+  'speakerQuestion': CampusSetting.tieredHall,
+  'peer': CampusSetting.seminarRoom,
+  'teachBack': CampusSetting.seminarRoom,
+  'contact': CampusSetting.facultyOffice,
+  'help': CampusSetting.facultyOffice,
+  'pilot': CampusSetting.cubicles,
+  'baseline': CampusSetting.cubicles,
+  'plannedLab': CampusSetting.cubicles,
+  'majorMixer': CampusSetting.atrium,
+  'visitorDay': CampusSetting.lake,
+  'paperDraft': CampusSetting.readingWindows,
+  'lessonOffline': CampusSetting.readingWindows,
+  'group': CampusSetting.dorm,
+  'teammate': CampusSetting.teamStudy,
+  'studyBuddy': CampusSetting.teamStudy,
+  'data': CampusSetting.digitalHub,
+  'compare': CampusSetting.digitalHub,
+  'posterBlank': CampusSetting.printCorner,
+  'projectInterview': CampusSetting.mediaBooth,
+  'swapNotes': CampusSetting.coveredWalk,
+  'cat': CampusSetting.catLane,
+  'campusCatPlay': CampusSetting.catLane,
+  'fridayRun': CampusSetting.treeAvenue,
+  'trackLaps': CampusSetting.track,
+  'gradPhoto': CampusSetting.roofGarden,
+  'poster': CampusSetting.posterHall,
+  'conference': CampusSetting.posterHall,
+  'pitch': CampusSetting.innovationStudio,
+  'demoRehearsal': CampusSetting.innovationStudio,
+  'soundCheck': CampusSetting.backstage,
+  'parkRun': CampusSetting.sportsLawn,
+  'shuttle': CampusSetting.campusGate,
+  'womensDay': CampusSetting.readingSteps,
+  'rain': CampusSetting.teaRoom,
+};
+
 CampusSetting eventSetting(CampusTask task) {
+  if (task.id.startsWith('classroom:')) {
+    final course = task.course ?? '';
+    if (course.startsWith('EAP') || course.startsWith('WOC')) return CampusSetting.seminarRoom;
+    if (course == 'CS101' || course == 'MATH101') return CampusSetting.tieredHall;
+    return CampusSetting.lecture;
+  }
+  final assigned = _activitySpaces[task.id] ?? _activitySpaces[task.sceneSource];
+  if (assigned != null) return assigned;
   if (task.id.startsWith('dining:')) return CampusSetting.dining;
   final specific = switch (task.id) {
     'club' => CampusSetting.pianoRoom,
-    'rest' || 'cat' => CampusSetting.dorm,
+    'rest' => CampusSetting.dorm,
     'rain' => CampusSetting.track,
     'peer' || 'cc3' || 'mock' || 'help' => CampusSetting.lecture,
     'group' || 'teammate' => CampusSetting.library,
@@ -326,6 +393,28 @@ extension _EventSets on _EventPainter {
 
     final beat = math.sin(t * 12);
     switch (location) {
+      case CampusSetting.tieredHall:
+      case CampusSetting.seminarRoom:
+      case CampusSetting.facultyOffice:
+      case CampusSetting.cubicles:
+      case CampusSetting.atrium:
+      case CampusSetting.readingWindows:
+      case CampusSetting.teamStudy:
+      case CampusSetting.digitalHub:
+      case CampusSetting.printCorner:
+      case CampusSetting.mediaBooth:
+      case CampusSetting.coveredWalk:
+      case CampusSetting.catLane:
+      case CampusSetting.treeAvenue:
+      case CampusSetting.roofGarden:
+      case CampusSetting.posterHall:
+      case CampusSetting.innovationStudio:
+      case CampusSetting.backstage:
+      case CampusSetting.sportsLawn:
+      case CampusSetting.campusGate:
+      case CampusSetting.readingSteps:
+      case CampusSetting.teaRoom:
+        _drawCampusSpace(c, location);
       case CampusSetting.wuhanCherryLane:
         _wuhanCherryLane(c, t, postcard: id == 'wuhanExchange');
       case CampusSetting.pianoRoom:

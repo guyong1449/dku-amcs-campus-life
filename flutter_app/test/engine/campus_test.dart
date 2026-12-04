@@ -255,9 +255,29 @@ void main() {
       final rows = CampusEngine.outcome(run, tasks, plan);
       return CampusEngine.metricChanges(run, rows)['sanity']!;
     }
-    expect(change([]), 2);
-    expect(change(['course:MATH105']), 0);
-    expect(change(['course:MATH105', 'course:EAP101A']), -2);
+    expect(change([]), 4);
+    expect(change(['course:MATH105']), 2);
+    expect(change(['course:MATH105', 'course:EAP101A']), 0);
+  });
+
+  test('routine assignments cover each enrolled subject once and survive reload', () {
+    final run = CampusRun.fresh(17)
+      ..courses = ['MATH105', 'CS306', 'WRIT', 'PE']
+      ..session = 1;
+    for (final week in [0, 1]) {
+      run.week = week;
+      final plan = List.filled(run.energy, 'rest');
+      final rows = CampusEngine.outcome(run, CampusEngine.tasks(run), plan);
+      expect(rows.where((r) => r.$1.startsWith('homework:')), [
+        ('homework:MATH105', 'sanity', -1),
+        ('homework:CS306', 'sanity', week == 0 ? -1 : -2),
+        ('homework:WRIT', 'sanity', -1),
+      ]);
+      final loaded = CampusRun.fromJson(run.toJson());
+      expect(CampusEngine.outcome(loaded, CampusEngine.tasks(loaded), plan), rows);
+      expect(rows, isNot(contains(('routine:course:PE', 'academic', 2))));
+      expect(campusAssignment('CS306', run.round), isNot(campusAssignment('CS306', run.round + 1)));
+    }
   });
 
   test('stacked workload costs sanity while a quiet week permits recovery', () {

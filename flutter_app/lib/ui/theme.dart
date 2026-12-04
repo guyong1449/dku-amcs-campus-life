@@ -19,6 +19,14 @@ const campusHeading = TextStyle(
   height: 1.32,
 );
 
+const campusAction = TextStyle(
+  fontFamily: 'sans-serif',
+  fontWeight: FontWeight.w500,
+  fontSize: 17,
+  height: 1.35,
+  color: gameInk,
+);
+
 final appTheme = ThemeData(
   brightness: Brightness.light,
   fontFamily: 'sans-serif',

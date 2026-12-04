@@ -62,7 +62,28 @@ class CampusNpcStyle {
         0xffa2c8a6
       ][(_look ~/ 15360) % 6]);
   bool get tiedHair => hairShape == 1 || hairShape == 4 || hairShape == 7;
-  bool get glasses => faculty ? accessory != 0 : accessory == 1;
+  bool get glasses => accessory == 1;
+
+  // Derive the wardrobe independently without changing existing face identities.
+  int get _wardrobe => (((code + 1) * 48271) % 2147483647 * 48271) % 2147483647;
+  Color get trousers => Color(const [
+        0xff384457,
+        0xff507493,
+        0xff79614f,
+        0xff5c6950,
+        0xff774e63,
+        0xffaaa086
+      ][_wardrobe % 6]);
+  bool get skirt => (_wardrobe ~/ 6) % 4 == 0;
+  int get neckline => (_wardrobe ~/ 24) % 3;
+  int get bag => (_wardrobe ~/ 72) % 3; // No bag, backpack, or hand-carried.
+  bool get earrings => (_wardrobe ~/ 216) % 4 == 0;
+  Color get trim => Color(const [
+        0xff8c5051,
+        0xff355d70,
+        0xff8e6a44,
+        0xff4c695a
+      ][(_wardrobe ~/ 864) % 4]);
   @override
   bool operator ==(Object other) =>
       other is CampusNpcStyle && other.code == code && other.faculty == faculty;
@@ -105,6 +126,14 @@ CampusNpcStyle campusSceneNpc(CampusRun? run, CampusTask task,
   if (parts.length >= 3 &&
       {'peerInvite', 'peerMeal', 'peerStudy'}.contains(parts.first)) {
     return campusPersonStyle(run, 'peer:${parts[2]}');
+  }
+  if (run != null) {
+    if (task.id.startsWith('classroom:') && task.course != null) {
+      return campusPersonStyle(
+          run, 'professor:${run.instructor(task.course!).$2}');
+    }
+    final peer = campusActivityPeer(run, task.id);
+    if (peer != null) return campusPersonStyle(run, 'peer:$peer');
   }
   final bond = task.contactBond;
   final visitor = task.id == 'profLunch' ||

@@ -11,6 +11,7 @@ import '../../domain/models/campus_relationship.dart';
 
 part 'campus_npc_style.dart';
 part 'campus_event_sets.dart';
+part 'campus_learning_spaces.dart';
 part 'campus_event_interaction.dart';
 part 'campus_scene_motion.dart';
 part 'campus_landmarks.dart';
@@ -259,6 +260,22 @@ class _SceneResult extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final location = eventSetting(task);
+    if (location == CampusSetting.catLane) {
+      return Align(
+          alignment: Alignment.topLeft,
+          child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: DecoratedBox(
+                  decoration: BoxDecoration(
+                      color: const Color(0xfffaf3df),
+                      borderRadius: BorderRadius.circular(7)),
+                  child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 7, vertical: 3),
+                      child: Text(reward,
+                          style: const TextStyle(
+                              fontSize: 12, color: Color(0xff385849)))))));
+    }
     final (icon, accent) = switch (location) {
       CampusSetting.pianoRoom => (Icons.piano_rounded, const Color(0xff916245)),
       CampusSetting.kitchen || CampusSetting.workshop => (
@@ -584,24 +601,50 @@ mixin _CampusBrushes {
     c.translate(at.dx, at.dy - stride.abs() * 1.7);
     c.scale(right ? 1.0 : -1.0, 1.0);
     final s = stride * 6;
+    final legs = style?.trousers ?? _ink;
     if (seated) {
       for (final side in [-1.0, 1.0]) {
         final knee = 6 + side * 4;
-        line(c, side * 3, -12, knee, -10, _ink, 4);
-        line(c, knee, -10, knee + 1, -2, _ink, 3.5);
+        line(c, side * 3, -12, knee, -10, legs, 4);
+        line(c, knee, -10, knee + 1, -2, legs, 3.5);
         box(c, knee - 1, -3, 7, 3.5, 1.5, const Color(0xfffaf4db));
       }
     } else {
-      line(c, -4, -10, -6 - s, -3, _ink, 4);
-      line(c, 3, -10, 4 + s, -2, _ink, 4);
+      line(c, -4, -10, -6 - s, -3, legs, 4);
+      line(c, 3, -10, 4 + s, -2, legs, 4);
       box(c, -9 - s, -4, 8, 4, 1.7, const Color(0xfffaf4db));
       box(c, 2 + s, -3, 8, 4, 1.7, const Color(0xfffaf4db));
     }
     // Same sprite rig for every person; the feet stay anchored in every pose.
     final senior = style?.faculty ?? false;
     c.scale(senior ? 1.08 : 1.0, senior ? 1.09 : 1.0);
-    box(c, -12, -23, 9, 14, 3,
-        friend ? const Color(0xff7194a0) : const Color(0xffba744b));
+    if (style == null || style.bag == 1) {
+      box(
+          c,
+          -12,
+          -23,
+          9,
+          14,
+          3,
+          style?.trim ??
+              (friend ? const Color(0xff7194a0) : const Color(0xffba744b)));
+    }
+    if (style?.bag == 2) {
+      // The free hand carries the bag. At a table it rests beside the chair.
+      final top = seated ? -6.0 : -10.5 + stride;
+      final bx = seated ? -15.0 : -11.0;
+      outline(
+          c,
+          Path()
+            ..moveTo(bx - 2.5, top)
+            ..quadraticBezierTo(bx, top - 7, bx + 2.5, top),
+          style!.trim,
+          1.4);
+      box(c, bx - 5, top, 10, 6.5, 1.6, style.trim);
+      if (!seated) {
+        dot(c, bx, top - 3, 1.8, skin);
+      }
+    }
     box(c, -8, -24, 16, 16, 4, _ink);
     box(c, -7, -24, 14, 14, 4, shirt);
     fill(
@@ -612,10 +655,43 @@ mixin _CampusBrushes {
           ..lineTo(1, -18)
           ..close(),
         style?.collar ?? const Color(0xfff7df97));
-    line(c, 3, -18, joyful ? 12 : 8 + s * .45,
-        joyful ? -29 : -14 - s * .55 - gesture, shirt, 4.5);
-    dot(c, joyful ? 12 : 8 + s * .45, joyful ? -29 : -14 - s * .55 - gesture,
-        2.4, skin);
+    if (style != null) {
+      if (style.skirt) {
+        fill(
+            c,
+            Path()
+              ..moveTo(-7, -14)
+              ..lineTo(6, -14)
+              ..lineTo(seated ? 12 : 9, -7)
+              ..lineTo(-9, -7)
+              ..close(),
+            legs);
+        line(c, -7, -8, seated ? 10 : 7, -8,
+            Color.lerp(legs, Colors.white, .32)!, 1);
+      }
+      if (style.neckline == 1) {
+        fill(
+            c,
+            Path()
+              ..moveTo(0, -21)
+              ..lineTo(3, -21)
+              ..lineTo(2, -19)
+              ..lineTo(4, -14)
+              ..lineTo(2, -12)
+              ..lineTo(0, -14)
+              ..lineTo(1, -19)
+              ..close(),
+            style.trim);
+      } else if (style.neckline == 2) {
+        line(c, -6, -22, -2, -17, style.trim, 2);
+        line(c, 6, -22, -2, -17, style.trim, 2);
+        line(c, -2, -17, -4, -13, style.trim, 2.5);
+      }
+    }
+    // Hands follow the torso, including when the sprite turns or takes a seat.
+    final handLift = (-16 - stride * 1.6 - gesture).clamp(-23.0, -13.0);
+    dot(c, joyful ? 9 : 7.8 + stride * .7, joyful ? -24 : handLift, 2.45, skin);
+    if (style?.bag != 2) dot(c, -7.3, -16 + stride * .9, 2.0, skin);
     c.save();
     c.translate(0, -24);
     c.scale(senior ? .90 : (style?.isWoman == true ? .97 : 1.0),
@@ -655,6 +731,10 @@ mixin _CampusBrushes {
           ..quadraticBezierTo(-6, -46, 0, -46),
         const Color(0x66ffffff),
         1.1);
+    if (style?.earrings == true) {
+      dot(c, -9.8, -30, 1.55, _ink);
+      dot(c, -9.8, -29.5, 1.20, const Color(0xffffda84));
+    }
     if (joyful) {
       outline(
           c,
@@ -820,14 +900,18 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
           bond: bond, castFriend: friend && companion != null);
       c.restore();
       final sign = right ? 1.0 : -1.0;
-      outline(
+      dot(
           c,
-          Path()
-            ..moveTo(x - sign * 13, y)
-            ..quadraticBezierTo(
-                x - sign * 5, y - 5 - stroke * 3, x + sign * 5, y),
-          const Color(0xfff0c8a6),
-          2.4);
+          x + sign * (8 + stroke),
+          y - 1.5 - stroke.abs(),
+          2.3,
+          friend
+              ? npcStyle.skin
+              : switch (character.skinTone) {
+                  CampusSkinTone.light => const Color(0xffffd9b6),
+                  CampusSkinTone.tan => const Color(0xffd69e78),
+                  CampusSkinTone.deep => const Color(0xffaa7157),
+                });
       line(c, x - sign * 13, y + 1, x - sign * 23, y + 2,
           const Color(0xffdcf2ec), 1.4);
     }
@@ -851,6 +935,27 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
     drawSetting(c, setting, t);
     if (setting == CampusSetting.pool && act == EventAct.walk) {
       _drawSwimmers(c, t);
+      c.restore();
+      return;
+    }
+    if (id.startsWith('classroom:')) {
+      final phase = (t / _resultStart).clamp(0.0, 1.0);
+      final point = 3 + 3 * math.sin(phase * math.pi * 4);
+      box(c, 76, 135, 23, 5, 2, const Color(0xff9a745e));
+      for (final x in [78.0, 95.0]) {
+        line(c, x, 140, x, 149, _ink, 2);
+      }
+      runner(c, const Offset(87, 145), false, true, 0, false, character,
+          seated: true);
+      runner(c, const Offset(220, 127), true, false, 0, false, character,
+          gesture: point);
+      line(c, 211, 113 - point, 192, 96 - point * 1.6, const Color(0xff765844),
+          1.4);
+      box(c, 98, 124, 38, 4, 1, const Color(0xffb58a66));
+      for (final x in [101.0, 131.0]) {
+        line(c, x, 128, x, 149, const Color(0xff856751), 2);
+      }
+      box(c, 104, 122, 17, 2, 0, const Color(0xfff8eed1));
       c.restore();
       return;
     }

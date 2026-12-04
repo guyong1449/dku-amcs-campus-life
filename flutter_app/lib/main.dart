@@ -58,7 +58,6 @@ class _GameShellState extends State<_GameShell> with WidgetsBindingObserver {
   final _controller = GameController();
   int _index = 0;
   bool _classic = false;
-  bool _demo = false;
   String? _lastError;
 
   @override
@@ -71,33 +70,24 @@ class _GameShellState extends State<_GameShell> with WidgetsBindingObserver {
 
   Future<void> _boot() => _controller.boot();
 
-  Future<void> _campus({
-    required bool demo,
-    CampusStart? setup,
-    bool replay = false,
-  }) async {
+  Future<void> _campus([CampusStart? setup]) async {
     final save = _controller.save!;
-    if (!demo && save.campus == null && setup == null) {
+    if (save.campus == null && setup == null) {
       setup = await chooseCampusStart(context, save.appearance, 'open');
       if (!mounted || setup == null) return;
     }
-    if (setup != null ||
-        replay ||
-        (demo ? save.campusDemo : save.campus) == null) {
+    if (setup != null) {
       final ready = await _controller.dispatch(GameAction.campus, {
         'action': 'start',
-        'demo': demo,
-        if (setup != null) ...{
-          'goal': setup.goal,
-          'appearance': setup.appearance.toJson(),
-          'studentName': setup.studentName,
-          'gender':setup.gender,'pronouns':setup.pronouns,
-        },
+        'goal': setup.goal,
+        'appearance': setup.appearance.toJson(),
+        'studentName': setup.studentName,
+        'gender': setup.gender,
+        'pronouns': setup.pronouns,
       });
       if (!mounted || !ready) return;
     }
     _classic = false;
-    _demo = demo;
     _select(1);
   }
 
@@ -171,7 +161,7 @@ class _GameShellState extends State<_GameShell> with WidgetsBindingObserver {
         )),
       );
     }
-    final campus = _demo ? save.campusDemo : save.campus;
+    final campus = save.campus;
     final focused = !_classic && _index == 1 && campus != null;
     final pages = [
       if (_classic)
@@ -188,8 +178,7 @@ class _GameShellState extends State<_GameShell> with WidgetsBindingObserver {
       else
         CampusHome(
             controller: _controller,
-            onPlay: (setup) => unawaited(_campus(demo: false, setup: setup)),
-            onDemo: () => unawaited(_campus(demo: true)),
+            onPlay: (setup) => unawaited(_campus(setup)),
             onLegacy: () {
               _classic = true;
               _select(1);
@@ -212,20 +201,19 @@ class _GameShellState extends State<_GameShell> with WidgetsBindingObserver {
             )),
             controller: _controller,
             run: campus,
-            onHome: () => _select(0),
-            onReplay: () => unawaited(_campus(demo: true, replay: true)))
+            onHome: () => _select(0))
       else
         Center(
             child: FilledButton(
-                onPressed: _controller.busy ? null : () => _campus(demo: false),
+                onPressed: _controller.busy ? null : () => _campus(),
                 child: Text(context.choose('Start freshman year', '开始大一生活')))),
       if (_classic)
         StatusPage(_controller)
       else
         CampusStatus(
             controller: _controller,
-            run: campus?.demo == true ? null : campus,
-            onOpenWeek: () => _campus(demo: false)),
+            run: campus,
+            onOpenWeek: () => _campus()),
       LibraryPage(
           controller: _controller, open: _open, openKnowledge: _knowledge),
     ];
@@ -295,7 +283,7 @@ class _GameShellState extends State<_GameShell> with WidgetsBindingObserver {
                         value: 'outfit',
                         child: Text(context.choose(
                             'Appearance', '造型'))),
-                  if (focused && !_demo)
+                  if (focused)
                     PopupMenuItem(
                         value: 'records',
                         child: Text(context.choose('Campus records', '校园记录'))),

@@ -395,40 +395,28 @@ const campusRoutePointsMinimum = 24;
 
 enum CampusEnding {
   research(
-    ('Research Focus', '科研专注'),
-    ('Research stood out most in my campus record.', '这些周里，我的科研积累最突出'),
+    ('My Research Got a Second Season?!', '我的课题居然有第二季'),
+    ('Research was my strongest area.', '科研积累最突出。'),
   ),
   academic(
-    ('Academic Focus', '学业专注'),
-    ('My recent academic effort stood out most.', '这些周里，我在课业上的投入最突出'),
+    ('Finals Arc: I Know This One!', '期末篇：这题我会！'),
+    ('Coursework was my strongest area.', '近期的课业表现最突出。'),
   ),
   life(
-    ('Campus Activities', '校园活动'),
-    (
-      'Campus activities like club nights, meals and trips earned my highest route score.',
-      '社团、聚餐、出游攒下的活动分，明显领先其他路线。'
-    ),
+    ('After Class, Assemble!', '放学后，全员集合！'),
+    ('Campus activities earned the most points.', '社团、聚餐和出游等活动的累计得分最突出。'),
   ),
   romance(
-    ('Romance', '恋爱'),
-    (
-      'The time I spent getting closer to someone stood out most.',
-      '回头看这段校园生活，我最在意的是和对方相处的时光。'
-    ),
+    ('We Locked Eyes. Cue the Credits.', '刚对上眼，片尾曲就响了'),
+    ('Romance was my strongest focus.', '感情线的投入最突出。'),
   ),
   balanced(
-    ('Balanced Development', '均衡发展'),
-    (
-      'My time was spread across campus life, without one clear focus.',
-      '回头看这段日子，学业、科研、校园活动和恋爱都没有明显领先。'
-    ),
+    ('Another Slice-of-Life Episode', '今天也是日常回'),
+    ('No single area stood out.', '各条路线的得分没有明显拉开。'),
   ),
   open(
-    ('Open Ending', '开放结局'),
-    (
-      'My record shows what I built and what I can pick up next.',
-      '成绩单和纪念册记录了我的收获，也留下了下次可以继续的事。'
-    ),
+    ('Sudden Art Style Change', '本集画风突变'),
+    ('This record falls outside the usual routes.', '这段经历落在常规路线之外。'),
   );
 
   const CampusEnding(this.title, this.detail);

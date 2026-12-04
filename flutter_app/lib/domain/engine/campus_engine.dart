@@ -69,7 +69,7 @@ class CampusEngine {
                 : campusHasMidterm(id) && campusExamWeek(run)
                     ? ('Midterm preparation', '期中备考')
                     : ('Optional practice', '课后加练'),
-            ('Routine homework is already done.', '日常作业已完成'),
+            campusAssignment(id, run.round + 1),
             'academic',
             run.demo
                 ? (i == 0 ? 3 : 2)
@@ -282,11 +282,15 @@ class CampusEngine {
       romance = updated;
     }
 
+    if (!run.demo) {
+      for (final course in homeworkCourses(run)) {
+        rows.add(('routine:course:$course', 'academic', 2));
+        final cost = homeworkCost(run, course);
+        if (cost > 0) rows.add(('homework:$course', 'sanity', -cost));
+      }
+    }
     for (final task in tasks) {
       final count = schedule.where((id) => id == task.id).length;
-      if (!run.demo && task.course != null) {
-        rows.add(('routine:${task.id}', 'academic', 2));
-      }
       if (task.id.startsWith('outing:')) {
         if (count > 0) {
           rows.add((task.id, 'life', count));
@@ -356,7 +360,10 @@ class CampusEngine {
         percentScale || run.demo ? -missed : -1
       ));
     }
-    if (rest >= 2) rows.add(('sanity:rest', 'sanity', 1));
+    if (rest >= 2) {
+      final recovery = percentScale && !run.demo ? min(3, rest ~/ 2) : 1;
+      rows.add(('sanity:rest', 'sanity', recovery));
+    }
     if (rest == 0) rows.add(('sanity:overload', 'sanity', -1));
     if (social && (!percentScale || rest > 0)) {
       rows.add(('sanity:social', 'sanity', 1));
@@ -390,6 +397,18 @@ class CampusEngine {
         requiredSlots, progress + schedule.where(reviewTasks.contains).length);
   }
 
+  static Iterable<String> homeworkCourses(CampusRun run) =>
+      run.courses.toSet().where((course) => course != 'PE');
+
+  // Older careers use an eight-point sanity meter.
+  static int homeworkCost(CampusRun run, String course) {
+    if (run.demo || run.dailyLife == null || course == 'PE') return 0;
+    return campusExamWeek(run) && campusHasMidterm(course) && campusWorkload(course) == 3 ? 2 : 1;
+  }
+
+  static int ledgerSanityPoints(CampusRun run, String id, int value) =>
+      id.startsWith('homework:') || id.startsWith('activity:') ? value : weeklySanityPoints(run, value);
+
   static int weeklySanityPoints(CampusRun run, int units) =>
       run.dailyLife == null ? units : units * 2;
 
@@ -397,8 +416,9 @@ class CampusEngine {
       CampusRun run, List<(String, String, int)> rows) {
     final current = run.metrics;
     final totals = Map<String, int>.of(current);
-    for (final (_, metric, change) in rows) {
-      totals.update(metric, (value) => value + change);
+    for (final (id, metric, change) in rows) {
+      final points = metric == 'sanity' ? ledgerSanityPoints(run, id, change) : change;
+      totals.update(metric, (value) => value + points);
     }
     if (!run.demo) {
       final scores = _studyWindow(run, rows);
@@ -414,7 +434,7 @@ class CampusEngine {
           social > 0 ? (social / 2).ceil().clamp(1, 4) : (packed ? -2 : 0);
       totals['life'] = (current['life']! + dailyChange).clamp(0, 100);
       final recovery = totals['sanity']! - run.sanity;
-      totals['sanity'] = run.sanity + weeklySanityPoints(run, recovery).clamp(-6, 4);
+      totals['sanity'] = run.sanity + recovery.clamp(-6, 4);
     }
     return {
       for (final entry in totals.entries)
