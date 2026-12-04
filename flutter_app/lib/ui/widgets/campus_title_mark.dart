@@ -33,7 +33,7 @@ class CampusTitleMark extends StatelessWidget {
                             color: _ink,
                             fontFamily: 'CampusTitle',
                             fontSize: 78,
-                            fontWeight: FontWeight.w400,
+                            fontWeight: FontWeight.w900,
                             height: 1,
                             letterSpacing: -5,
                           ),
@@ -44,9 +44,7 @@ class CampusTitleMark extends StatelessWidget {
                             TextSpan(
                               text: 'DKU',
                               style: TextStyle(
-                                fontFamily: 'sans-serif',
                                 fontSize: 66,
-                                fontWeight: FontWeight.w900,
                                 letterSpacing: -3,
                               ),
                             ),

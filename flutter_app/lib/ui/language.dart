@@ -51,7 +51,7 @@ final _formats = <(RegExp, String Function(Match))>[
   (RegExp(r'^(\d+ / 32) 回合$'), (m) => '${m[1]} rounds'),
   (RegExp(r'^睡眠 (\d+)$'), (m) => 'Sleep ${m[1]}'),
   (RegExp(r'^理智 (\d+)$'), (m) => 'Focus ${m[1]}'),
-  (RegExp(r'^本学期 GPA 预测 ([\d.]+)$'), (m) => 'Projected GPA ${m[1]}'),
+  (RegExp(r'^按当前进度折算 GPA ([\d.]+)$'), (m) => 'GPA at current progress ${m[1]}'),
   (RegExp(r'^选择 (CS|MATH)$'), (m) => 'Choose ${m[1]}'),
   (
     RegExp(r'^专业 · AMCS / (.+)$'),

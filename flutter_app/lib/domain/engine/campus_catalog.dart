@@ -12,7 +12,7 @@ typedef CampusOffer = ({
   List<String> choices,
   Map<String, List<String>> plans,
   List<String> locked,
-  String? elective
+  List<String> reserved
 });
 
 const campusCore = <String, (String, CampusCopy, int)>{
@@ -31,9 +31,9 @@ const campusCore = <String, (String, CampusCopy, int)>{
   'EAP102B': ('EAP 102B', ('Writing about Cultural Learning B', '文化学习写作 B'), 2),
   'WRIT': ('Writing', ('First-year writing seminar', '大一写作课'), 2),
   'WOC': ('WOC', ('Academic communication elective', '学术交流选修'), 2),
-  'CCORE101': ('GChina · CCORE 101', ('China in the World', '世界中的中国'), 4),
+  'CCORE101': ('CC1 · CCORE 101', ('China in the World', '世界中的中国'), 4),
   'CCORE201': (
-    'GCC · CCORE 201',
+    'CC2 · CCORE 201',
     ('Global Challenges in Science, Technology, and Health', '科学、技术与健康的全球挑战'),
     4
   ),
@@ -130,7 +130,7 @@ CampusOffer campusOffer(CampusRun run) {
   final language = eap.where((id) => !campusPassed(run, id)).firstOrNull;
   final core = run.session >= 8
       ? 'CCORE202'
-      : run.session >= 5
+      : run.session >= 4
           ? 'CCORE201'
           : run.session >= 1
               ? 'CCORE101'
@@ -142,19 +142,20 @@ CampusOffer campusOffer(CampusRun run) {
           .take(coreOrder.indexOf(core) + 1)
           .where((id) => !campusPassed(run, id) && campusGates(run, id).isEmpty)
           .firstOrNull;
+  final writing = language ??
+      ['WOC211', 'WOC201', 'WOC202']
+          .where((id) => !campusPassed(run, id))
+          .firstOrNull ??
+      'WOC';
   final reserved = [
     if (requiredCore != null) requiredCore,
-    if (language != null) language,
+    writing,
     if (run.session == 0) 'WRIT',
   ];
-  final elective = language == null && run.session > 0
-      ? ['WOC211', 'WOC201', 'WOC202']
-          .where((id) => !campusPassed(run, id))
-          .firstOrNull
-      : null;
   final fallback = {
     ...preferred,
     ...candidates,
+    if (run.year == 2 && campusPassed(run, 'CCORE201')) 'CCORE202',
     'MATH105',
     'CS201',
     'MATH202',
@@ -221,7 +222,7 @@ CampusOffer campusOffer(CampusRun run) {
     locked: pool
         .where((id) => !campusPassed(run, id) && !plans.containsKey(id))
         .toList(),
-    elective: elective,
+    reserved: reserved,
   );
 }
 
@@ -240,15 +241,17 @@ List<String>? campusSeatPlan(CampusRun run, CampusOffer offer, String main,
   if (base == null) return null;
   // Core, writing, language and required co-requisites come with the main
   // section. An optional second four-credit seat has to be won separately.
-  final last = base.last;
-  final hasPairSlot = base.length > 1 &&
-      !last.startsWith('EAP') &&
-      !last.startsWith('CCORE') &&
-      last != 'WRIT';
+  final hasPairSlot = base.length == offer.reserved.length + 2;
   if (!hasPairSlot) return companion == null ? base : null;
-  final reserved = base.take(base.length - 1).toList();
+  final reserved = [main, ...offer.reserved];
   if (companion == null) {
-    return campusGates(run, main, reserved.skip(1)).isEmpty ? reserved : base;
+    // The open seminar guarantees a full timetable. Linked co-requisites
+    // stay together even when only the main section was requested.
+    if (main == 'ELECTIVE' ||
+        campusGates(run, main, offer.reserved).isNotEmpty) {
+      return base;
+    }
+    return [...reserved, 'ELECTIVE'];
   }
   if (!offer.choices.contains(companion)) return null;
   final plan = [...reserved, companion];
@@ -1424,7 +1427,7 @@ CampusRelationshipEpisode? _relationshipEpisode(CampusRun run, String id,
     return CampusRelationshipEpisode(
         id: id,
         bond: custom.bond,
-        contact: run.relationships.contact(custom.bond),
+        contact: custom.bond == CampusBond.mentor ? run.visitingProfessor : run.contact(custom.bond),
         title: (custom.title, custom.title),
         message: (custom.message, custom.message),
         action: (custom.action, custom.action),
@@ -1462,7 +1465,7 @@ CampusRelationshipEpisode? _relationshipEpisode(CampusRun run, String id,
             ),
           _ => (defaultTitle, defaultMessage, defaultAction),
         };
-  final contact = savedContact ?? run.relationships.contact(bond);
+  final contact = savedContact ?? (bond == CampusBond.mentor ? run.visitingProfessor : run.contact(bond));
   return CampusRelationshipEpisode(
       id: id,
       bond: bond,
@@ -1670,7 +1673,10 @@ CampusMessage campusMessage(CampusRun run) {
   final relationshipId = _upcomingRelationship(run);
   final nextDate = _nextDate(run);
   final date = run.goal == 'romance' ||
-          (nextDate == 'dateMeet' && run.round % 4 == 3 && run.round >= 7)
+          (run.goal != 'open' &&
+              nextDate == 'dateMeet' &&
+              run.round % 4 == 3 &&
+              run.round >= 7)
       ? nextDate
       : null;
   final chosen = run.messageId ??
@@ -1680,6 +1686,7 @@ CampusMessage campusMessage(CampusRun run) {
         1 => ['shuttle', 'washerUnion', 'dumplingAlibi'][run.seed % 3],
         2 when run.goal == 'research' => 'gpuAuction',
         2 when run.goal == 'life' => 'expo',
+        2 when run.goal == 'open' => ['expo', 'club', 'group'][run.seed % 3],
         2 => 'group',
         _ when run.round % 4 == 1 && relationshipId != null => relationshipId,
         _ when srsFollowup => 'seminar',
@@ -2040,7 +2047,8 @@ List<CampusTask> campusStoryTasks(CampusRun run) {
       extraClubs[id]!,
     ...campusVisitPlans(run),
     ...campusSeasonPlans(run),
-    if (research != null)
+    if (research != null &&
+        (run.goal != 'open' || run.round >= 3 || m.contains('lab:contact')))
       campusRouteTasks[research]!
     else if (campusPeak(run))
       campusRouteTasks['labUpdate']!,
@@ -2134,9 +2142,9 @@ Iterable<CampusTask> campusOutings(CampusRun run) sync* {
           ),
           (
             place == null
-                ? 'Plan: $slots slots together · ♥ +1 per slot.'
-                : 'Dayu Bay · ${place.$1} · ♥ +1',
-            place == null ? '相处 $slots 格 · 每格 ♥ +1' : '大渔湾 · ${place.$2} · ♥ +1'
+                ? 'Plan: $slots slots together · ♡ +1 per slot.'
+                : 'Dayu Bay · ${place.$1} · ♡ +1',
+            place == null ? '相处 $slots 格 · 每格 ♡ +1' : '大渔湾 · ${place.$2} · ♡ +1'
           ),
           'life',
           slots,
@@ -2170,8 +2178,8 @@ CampusRelationshipEpisode campusOutingMemory(
       action: task.title,
       message: task.detail,
       success: (
-        '${detail.$1} $spent slots together · ♥ +$gained.',
-        '${detail.$2}\n相处 $spent 格 · ♥ +$gained'
+        '${detail.$1} $spent slots together · ♡ +$gained.',
+        '${detail.$2}\n相处 $spent 格 · ♡ +$gained'
       ),
       affinity: gained);
 }
@@ -2195,8 +2203,8 @@ const conTask = CampusTask('social', ('Anime con', '漫展'),
 
 const sortTask = CampusTask(
     'sortRush',
-    ('The club maze booth', '去社团摊位玩迷宫'),
-    ('The club hid three keys in a garden maze.', '社团在花园里藏了三把钥匙，朋友问我要不要一起找'),
+    ('Staff the lost-property booth', '去社团失物招领摊帮忙'),
+    ('Match the lost item to its owner.', '看同学的描述，把捡到的东西还给失主'),
     'life',
     1,
     4,
@@ -2213,7 +2221,7 @@ const cultureTask = CampusTask(
 const musicTask = CampusTask(
     'micEncore',
     ('Music Night', '开放麦音乐夜'),
-    ('Play snake with the band while waiting backstage.', '开演前和乐队在后台比一局贪吃蛇'),
+    ('Help the band check the microphone before the show.', '开演前帮乐队接好话筒，再调一下音量'),
     'life',
     1,
     5,
@@ -2231,8 +2239,8 @@ CampusTask campusWeeklyActivity(CampusRun run) {
         5),
     5 || 10 || 19 => const CampusTask(
         'arcadeSnake',
-        ('One arcade token', '食堂门口的街机挑战'),
-        ('Take a quick snake break.', '饭后来一局迷你贪吃蛇'),
+        ('Help at the tray return', '在食堂帮忙收餐盘'),
+        ('Separate the leftovers and stack the trays after lunch.', '午饭后帮忙倒掉剩菜，把用完的餐盘摞好'),
         'life',
         1,
         5),
@@ -2246,94 +2254,12 @@ CampusTask campusWeeklyActivity(CampusRun run) {
   };
 }
 
-class CampusMiniGame {
-  const CampusMiniGame(this.id, this.title, {this.snake = false});
-  final String id;
-  final CampusCopy title;
-  final bool snake;
-
-  // Directions are up, right, down and left. The UI and settlement replay
-  // the same moves, including wall collisions and snake growth.
-  ArcadeBoard play(List<int> moves, int variant) {
-    if (moves.length > 160 || moves.any((d) => d < 0 || d > 3)) {
-      throw const FormatException('无效的移动记录');
-    }
-    int mirror(int cell) =>
-        variant.isEven ? cell : cell ~/ 5 * 5 + 4 - cell % 5;
-    final walls = snake ? <int>{} : {1, 6, 8, 11, 13, 16}.map(mirror).toSet();
-    final goals = (snake ? [13, 18, 17] : [10, 22, 4]).map(mirror).toList();
-    final body = [mirror(snake ? 12 : 0)];
-    var points = 0;
-    var over = false;
-    for (final move in moves) {
-      if (over || points == goals.length) break;
-      final x = body.first % 5 + const [0, 1, 0, -1][move];
-      final y = body.first ~/ 5 + const [-1, 0, 1, 0][move];
-      final next = y * 5 + x;
-      final eating = next == goals[points];
-      if (x < 0 ||
-          y < 0 ||
-          x >= 5 ||
-          y >= 5 ||
-          walls.contains(next) ||
-          snake &&
-              body
-                  .take(eating ? body.length : body.length - 1)
-                  .contains(next)) {
-        if (snake) over = true;
-        continue;
-      }
-      body.insert(0, next);
-      if (!snake || !eating) body.removeLast();
-      if (eating) points++;
-    }
-    return (
-      body: body,
-      walls: walls,
-      target: points < 3 ? goals[points] : null,
-      points: points,
-      over: over || points == 3 || moves.length == 160
-    );
-  }
-}
-
-typedef ArcadeBoard = ({
-  List<int> body,
-  Set<int> walls,
-  int? target,
-  int points,
-  bool over
-});
-
-const campusMiniGames = {
-  'sortRush': CampusMiniGame('sortRush', ('Find the lost items', '花园迷宫寻物')),
-  'micEncore':
-      CampusMiniGame('micEncore', ('Backstage snake', '后台街机：贪吃蛇'), snake: true),
-  'commonsMaze':
-      CampusMiniGame('commonsMaze', ('Find the garden keys', '在花园里找钥匙')),
-  'arcadeSnake':
-      CampusMiniGame('arcadeSnake', ('Arcade snake', '街机贪吃蛇'), snake: true),
-};
-
-CampusMiniGame? campusMiniGameFor(CampusRun run) {
-  for (final (id, _, points) in run.ledger) {
-    if (points <= 0) continue;
-    final game = switch (id) {
-      'arcadeDate' => 'arcadeSnake',
-      _ => id,
-    };
-    if (campusMiniGames.containsKey(game)) return campusMiniGames[game];
-  }
-  return null;
-}
-
 // List event types once; a different classmate or week uses the same artwork.
 Iterable<(CampusCopy, CampusTask)> campusActivityIndex() sync* {
   const offers = ('Campus invitations', '校园邀约'),
       plans = ('Weekly activities', '每周行动'),
       relationships = ('People and outings', '相识与出游'),
-      seasons = ('Festivals', '节日'),
-      games = ('Minigames', '小游戏');
+      seasons = ('Festivals', '节日');
   CampusTask entry(String id, CampusCopy title,
           {String metric = 'life', String? source}) =>
       CampusTask(id, title, ('', ''), metric, 1, 0, sceneSource: source);
@@ -2416,8 +2342,5 @@ Iterable<(CampusCopy, CampusTask)> campusActivityIndex() sync* {
     ('personal', ('A summer of my own', '自主暑假'))
   ]) {
     yield (plans, entry(id, title));
-  }
-  for (final g in campusMiniGames.values) {
-    yield (games, entry(g.id, g.title));
   }
 }

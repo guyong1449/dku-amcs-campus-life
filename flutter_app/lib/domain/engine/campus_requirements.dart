@@ -192,7 +192,7 @@ const campusRules = <String, CampusRule>{
   ], year: 2),
   'CCORE202': CampusRule(before: [
     ['CCORE201']
-  ], year: 3),
+  ], year: 2),
   // A/B classes are reserved as linked sessions rather than double-booked.
   'EAP101B': CampusRule(before: [
     ['EAP101A']
@@ -436,6 +436,7 @@ CampusRouteSummary campusRouteSummary(GameCatalog catalog, CampusRun run) {
   final lifeStories = campusDistinctLifeStories(run);
   final gpaOk = gpa != null && gpa >= 3.50;
   final milestones = switch (run.goal) {
+    'open' => <CampusMilestone>[],
     'gpa' => <CampusMilestone>[
         (
           id: 'study',
@@ -628,6 +629,6 @@ CampusRouteSummary campusRouteSummary(GameCatalog catalog, CampusRun run) {
     missingPrereqs: missingPrereqs,
     milestones: milestones,
     bonus: bonus,
-    reached: milestones.every((item) => item.done),
+    reached: milestones.isNotEmpty && milestones.every((item) => item.done),
   );
 }

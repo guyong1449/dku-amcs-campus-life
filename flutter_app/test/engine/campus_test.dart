@@ -24,6 +24,39 @@ void main() {
       GameSave.fromJson(jsonDecode(jsonEncode(state.toJson())) as Json);
 
   test(
+      'an open start has no route milestones and seeded ordinary invitations',
+      () {
+    final fresh = send(GameSave(), 'start', {'seed': 41});
+    final open = send(GameSave(), 'start', {'seed': 41, 'goal': 'open'});
+    expect(fresh.campus!.goal, 'open');
+    expect(open.campus!.goal, 'open');
+    expect(campusRouteSummary(catalog, open.campus!).reached, isFalse);
+    final secondWeek = <String>{};
+    for (var seed = 0; seed < 6; seed++) {
+      final run = CampusRun.fresh(seed)..week = 1;
+      secondWeek.add(campusMessage(run).id);
+      expect(campusStoryTasks(run).where((task) => task.metric == 'research'), isEmpty);
+      run..session = 1..week = 0;
+      expect(campusStoryTasks(run).where((task) => task.metric == 'research'), isNotEmpty);
+    }
+    expect(secondWeek, {'expo', 'club', 'group'});
+    expect(campusRouteSummary(catalog, fresh.campus!).milestones, isEmpty);
+
+    final first = fresh.campus!..phase = CampusPhase.message;
+    final restored = replay(fresh).campus!..phase = CampusPhase.message;
+    expect(campusMessage(first).id, campusMessage(restored).id);
+    first.week = 1;
+    expect(campusMessage(first).id, 'group');
+    first.goal = 'research';
+    expect(campusMessage(first).id, 'gpuAuction');
+    final restoredOldSave = CampusRun.fromJson({
+      ...CampusRun(41).toJson(),
+      'goal': null,
+    });
+    expect(restoredOldSave.goal, 'balanced');
+  });
+
+  test(
       'official courses are searchable across tracks, and PE uses no regular credits',
       () {
     expect(amcsCourses.length, 51);
@@ -180,7 +213,7 @@ void main() {
       };
     final offer = campusOffer(run);
     const major = 'MATH201';
-    expect(campusSeatPlan(run, offer, major), [major, 'EAP102A']);
+    expect(campusSeatPlan(run, offer, major), [major, 'EAP102A', 'ELECTIVE']);
     final peer = offer.choices.firstWhere((id) =>
         id != offer.plans[major]!.last &&
         campusSeatPlan(run, offer, major, companion: id) != null);
@@ -197,6 +230,33 @@ void main() {
       }
     });
     expect(run.courses, [major, 'EAP102A', peer]);
+  });
+
+  test('stacked workload costs sanity while a quiet week permits recovery', () {
+    final run = CampusRun.fresh(7)
+      ..courses = ['CS306', 'MATH105']
+      ..session = 1
+      ..week = 1
+      ..memories = ['lab:joined']
+      ..requiredProgress = 0;
+    final tasks = CampusEngine.tasks(run);
+    final packed = [
+      'course:CS306',
+      'course:CS306',
+      'course:MATH105',
+      'contact',
+      'rest',
+      'rest'
+    ];
+    final rows = CampusEngine.outcome(run, tasks, packed);
+    expect(
+        rows.map((r) => r.$1), containsAll(['sanity:workload', 'sanity:peak']));
+    final loss = CampusEngine.metricChanges(run, rows)['sanity']!;
+    expect(loss, inInclusiveRange(-6, -1));
+    run.week = 0;
+    final quiet = CampusEngine.outcome(
+        run, CampusEngine.tasks(run), List.filled(6, 'rest'));
+    expect(CampusEngine.metricChanges(run, quiet)['sanity'], greaterThan(0));
   });
 
   test('action slots and bounded stats agree between forecast and settlement',
@@ -366,7 +426,7 @@ void main() {
     final saved = replay(save).campus!;
     final diary = campusSharedEpisodes(saved, CampusBond.romance).first;
     expect(diary.id, outing.id);
-    expect(diary.success.$2, contains('相处 1 格 · ♥ +1'));
+    expect(diary.success.$2, contains('相处 1 格 · ♡ +1'));
     expect(() => send(save, 'reply', {'reply': 'skip', 'draft': <String>[]}),
         throwsFormatException);
     expect(run.metrics['romance'], before + 1);
@@ -671,6 +731,50 @@ void main() {
     expect(campusFestivals(CampusRun(3, demo: true)), isEmpty);
   });
 
+  test('each term has a quiet week and every new invitation fits at low energy',
+      () {
+    final slots = <int>{};
+    for (var seed = 0; seed < 16; seed++) {
+      for (var term = 0; term < 5; term++) {
+        var arrivals = 0;
+        for (var week = 0; week < 4; week++) {
+          for (final capacity in [4, 5, 8]) {
+            final run = CampusRun.fresh(seed)
+              ..session = term * 2 + week ~/ 2
+              ..week = week % 2
+              ..energy = capacity
+              ..courses = ['CS101']
+              ..progress = {'CS101': 65}
+              ..phase = CampusPhase.plan;
+            if (!CampusEngine.hasInterruption(run)) continue;
+            if (capacity == 8) arrivals++;
+            final expected = CampusEngine.interruptionSlot(run);
+            final save = GameSave()..campus = run;
+            send(save, 'run', {
+              'strategy': 'fcfs',
+              'draft': ['course:CS101']
+            });
+            final resumed = replay(save).campus!;
+            final original = resumed.schedule;
+            expect(CampusEngine.locked(resumed), original.take(expected));
+            expect(CampusEngine.replySchedule(resumed, 'skip',
+                CampusEngine.tasks(resumed, includeMessage: true),
+                CampusEngine.suggested(resumed, 'skip')), original);
+            final task = campusMessage(resumed).task;
+            expect(CampusEngine.fitSelections(resumed, {task.id: task.ap}),
+                isNotNull, reason: 'seed $seed round ${resumed.round} energy $capacity');
+            slots.add(expected);
+          }
+        }
+        expect(arrivals, 3);
+      }
+    }
+    expect(slots, {1, 2, 3});
+    final old = CampusRun(1)..phase = CampusPhase.message;
+    final json = old.toJson()..remove('messageSlot');
+    expect(CampusEngine.interruptionSlot(CampusRun.fromJson(json)), 2);
+  });
+
   test('a saved faculty booking keeps its guest and opens even in a quiet week',
       () {
     final run = CampusRun(43)
@@ -745,7 +849,8 @@ void main() {
     play(alternate, [course, course, course]);
     expect(alternate.campus!.requiredProgress, 3);
     expect(alternate.campus!.pendingDeadlines, isEmpty);
-    expect(alternate.campus!.ledger, contains(('sanity:combo', 'sanity', 1)));
+    expect(alternate.campus!.ledger, contains(('sanity:peak', 'sanity', -2)));
+    expect(alternate.campus!.settledChanges['sanity'], lessThan(0));
 
     send(save, 'next', {'quick': true});
     final nextOffer = campusOffer(run);
@@ -852,45 +957,24 @@ void main() {
     expect(sample.schedule.where((id) => id == 'demoLab'), hasLength(1));
   });
 
-  test(
-      'sorting and music reward completed activities once and expire next week',
-      () {
-    for (final (session, week, task, answers) in [
-      (1, 1, sortTask, [2, 2, 2, 2, 3, 3, 3, 3, 0, 0, 0, 0]),
-      (5, 0, musicTask, [1, 2, 3]),
-    ]) {
-      final save = GameSave();
-      final run = save.campus = CampusRun(43)
-        ..phase = CampusPhase.plan
-        ..session = session
-        ..week = week
-        ..courses = ['CS101']
-        ..progress = {'CS101': 65};
-      final skipped = replay(save);
-      void pick(GameSave state, List<String> draft) {
-        send(state, 'run', {'strategy': 'fcfs', 'draft': draft});
-        if (state.campus!.phase == CampusPhase.message) {
-          send(state, 'reply', {
-            'reply': 'skip',
-            'draft': CampusEngine.suggested(state.campus!, 'skip')
-          });
+  test('completed event interactions settle with the scheduled task only', () {
+    for (final (session, week, task) in [(1, 1, sortTask), (5, 0, musicTask)]) {
+      for (final selected in [false, true]) {
+        final run = CampusRun(43)
+          ..phase = CampusPhase.plan
+          ..session = session
+          ..week = week
+          ..courses = ['CS101']
+          ..progress = {'CS101': 65};
+        final save = GameSave()..campus = run;
+        send(save, 'run', {'strategy':'fcfs', 'draft': [if (selected) task.id]});
+        if (run.phase == CampusPhase.message) {
+          send(save, 'reply', {'reply':'skip','draft': CampusEngine.suggested(run, 'skip')});
         }
+        expect(run.life, selected ? task.points : 0);
+        expect(replay(save).campus!.memories.contains('keepsake:${task.id}'), selected);
+        expect(() => send(save, 'activity', {'id': task.id}), throwsFormatException);
       }
-
-      pick(skipped, []);
-      expect(campusMiniGameFor(skipped.campus!), isNull);
-      expect(() => send(skipped, 'activity', {'id': task.id, 'moves': answers}),
-          throwsFormatException);
-      pick(save, [task.id]);
-      expect(campusMiniGameFor(run)?.id, task.id);
-      final before = run.life;
-      send(save, 'activity', {'id': task.id, 'moves': answers});
-      send(save, 'activity', {'id': task.id, 'moves': answers});
-      expect(run.life, before + 3);
-      expect(replay(save).campus!.memories,
-          contains('activity:${task.id}:${run.round}'));
-      send(save, 'next', {'quick': true});
-      expect(campusMiniGameFor(run), isNull);
     }
   });
 
@@ -994,7 +1078,7 @@ void main() {
         final memory = campusOutingMemory(run, task, task.ap, task.ap);
         expect(memory.affinity, task.ap);
         expect(memory.title, task.title);
-        expect(memory.success.$2, contains('♥ +${task.ap}'));
+        expect(memory.success.$2, contains('♡ +${task.ap}'));
       }
     }
     expect(seen, clubs);
@@ -1168,12 +1252,12 @@ void main() {
     expect(
         () => send(save, 'enroll', {'main': 'CS306'}), throwsFormatException);
     run.transcript['CS201'] = 60;
-    expect(campusOffer(run).plans['CS306'], ['CS306', 'CS205']);
+    expect(campusOffer(run).plans['CS306'], ['CS306', 'WOC211', 'CS205']);
     expect(campusOffer(run).locked, contains('CS311'));
     send(save, 'enroll', {'main': 'CS306', 'backup': 'CS310'});
-    expect(run.courses, ['CS306', 'CS205']);
+    expect(run.courses, ['CS306', 'WOC211', 'CS205']);
     expect(
-        run.courses.fold(0, (sum, id) => sum + campusCredits(catalog, id)), 8);
+        run.courses.fold(0, (sum, id) => sum + campusCredits(catalog, id)), 10);
     final resumed = replay(save).campus!;
     expect(resumed.courses, run.courses);
   });
@@ -1226,7 +1310,11 @@ void main() {
             }
             final credits =
                 run.courses.fold(0, (n, id) => n + campusCredits(catalog, id));
-            expect(credits, run.session == 0 ? 8 : inInclusiveRange(8, 10));
+            expect(credits, run.session == 0 ? 8 : 10);
+            if (run.session == 4) expect(run.courses, contains('CCORE201'));
+            if (run.session == 8 && !campusPassed(run, 'CCORE202')) {
+              expect(run.courses, contains('CCORE202'));
+            }
           case CampusPhase.plan:
             actionSlots = run.energy;
             final draft =
@@ -1379,16 +1467,19 @@ void main() {
     final origins = <String>{};
     for (var seed = 0; seed < 8; seed++) {
       var save = send(GameSave(), 'start', {'seed': seed, 'goal': 'romance'});
+      var session = 1;
       for (final (i, id) in campusDateSteps.keys.indexed) {
         final run = save.campus!
-          ..session = 1 + i
+          ..session = session++
           ..week = 0
           ..phase = CampusPhase.plan
           ..pendingRelationship = null
           ..messageId = null
           ..courses = ['CS101']
           ..progress = {'CS101': 65};
+        if (!CampusEngine.hasInterruption(run)) run.session = session++;
         send(save, 'run', {'strategy': 'fcfs', 'draft': <String>[]});
+        expect(run.phase, CampusPhase.message);
         final event = campusMessage(run);
         expect(event.id, id);
         save = replay(save);

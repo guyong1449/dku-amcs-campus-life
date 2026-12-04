@@ -18,21 +18,6 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "edu.dku.cs306/catalog")
-            .setMethodCallHandler { call, result ->
-                val uri = (call.arguments as? String)?.let(android.net.Uri::parse)
-                if (call.method != "open" || uri?.scheme != "https" ||
-                    uri.host !in setOf("ugstudies.dukekunshan.edu.cn", "dkuhub.dku.edu.cn")) {
-                    result.notImplemented()
-                } else {
-                    try {
-                        startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, uri))
-                        result.success(null)
-                    } catch (_: android.content.ActivityNotFoundException) {
-                        result.error("no_browser", "Browser unavailable", null)
-                    }
-                }
-            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "edu.dku.cs306/storage")
             .setMethodCallHandler { call, result ->
                 if (call.method == "filesDirectory") {

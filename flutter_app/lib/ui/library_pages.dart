@@ -35,7 +35,7 @@ class StatusPage extends StatelessWidget {
                 const SizedBox(height: 8),
                 Wrap(spacing: 18, runSpacing: 9, children: [
                   StatTile(
-                      '本学期 GPA 预测',
+                      '按当前进度折算 GPA',
                       run.courses.isEmpty
                           ? '—'
                           : run.forecast.toStringAsFixed(2)),
@@ -449,26 +449,6 @@ class SourcePanel extends StatelessWidget {
   const SourcePanel({super.key});
 
   @override
-  Widget build(BuildContext context) => Panel(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const TextBlock(
-            '资料与设定', 'DKU 官方 AMCS 页面提供课程方向与课号参考。游戏课表和角色台词为模拟设定，课堂对白均为虚构。'),
-        const SizedBox(height: 9),
-        const GameText(
-            '操作系统概念参考 Operating Systems: Three Easy Pieces 与 Dart Isolates 文档。',
-            style: TextStyle(color: softInk)),
-        TextButton.icon(
-          onPressed: () async {
-            await Clipboard.setData(
-                const ClipboardData(text: curriculumReference));
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: GameText('已复制 DKU 专业资料链接')));
-            }
-          },
-          icon: const Icon(Icons.link),
-          label: const GameText('复制 DKU AMCS 参考链接'),
-        ),
-      ]));
+  Widget build(BuildContext context) => const Panel(
+      child: TextBlock('游戏课表', '在选课页查看本段课程、学分和先修条件，在成绩单查看已经修完的课程。'));
 }

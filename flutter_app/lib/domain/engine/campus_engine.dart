@@ -17,17 +17,27 @@ class CampusEngine {
   final int now;
 
   static const slots = CampusRun.maxEnergy;
-  static const interruptAt = 2;
   static const sessions = 10;
   static const requiredSlots = 3;
   static const switchPrefix = 'switch:';
   static const makeupPrefix = 'makeup:';
 
-  static bool hasInterruption(CampusRun run) =>
-      run.demo ||
-      run.facultyRequest != null ||
-      run.round % 4 != 0 ||
-      (run.round >= 8 && (run.seed + run.round * 31) % 3 == 0);
+  static bool hasInterruption(CampusRun run) {
+    if (run.demo || run.facultyRequest != null) return true;
+    // Keep the introductory course and relationship encounters. Later quiet
+    // weeks move across the four positions, at most one position per term.
+    final phase = (run.seed + run.term) % 8;
+    final quietWeek = run.term == 0 ? 3 : min(phase, 7 - phase);
+    return (run.round - 1) % 4 != quietWeek;
+  }
+
+  static int interruptionSlot(CampusRun run) {
+    if (run.phase == CampusPhase.message) return run.messageSlot ?? 2;
+    if (run.demo) return 2;
+    // Reserve two action slots and one possible context switch, even at
+    // minimum energy. All regular invitations take at most two action slots.
+    return min(1 + (run.seed + run.round) % 3, run.energy - 3);
+  }
 
   static List<CampusTask> tasks(CampusRun run, {bool includeMessage = false}) {
     final selected = [
@@ -82,7 +92,7 @@ class CampusEngine {
   }
 
   static List<String> locked(CampusRun run) => run.phase == CampusPhase.message
-      ? run.schedule.take(interruptAt).toList()
+      ? run.schedule.take(interruptionSlot(run)).toList()
       : const [];
 
   static bool isSwitch(String id) => id.startsWith(switchPrefix);
@@ -222,7 +232,7 @@ class CampusEngine {
 
   static List<String> suggested(CampusRun run, String reply) {
     final left =
-        run.schedule.skip(interruptAt).where((id) => !isSwitch(id)).toList();
+        run.schedule.skip(interruptionSlot(run)).where((id) => !isSwitch(id)).toList();
     final event = campusMessage(run).task;
     if (reply == 'skip') return left;
     if (run.demo) {
@@ -319,16 +329,38 @@ class CampusEngine {
     rows.add((rest == 0 ? 'tired' : 'rest', 'energy', delta));
     final missed = rows.where((row) => row.$1.startsWith('late:')).length;
     final social = rows.any((row) => row.$2 == 'life' && row.$3 > 0);
+    final percentScale = run.dailyLife != null;
+    final workIds = {
+      for (final task in tasks)
+        if (task.metric == 'academic' || task.metric == 'research') task.id
+    };
+    final workSlots = schedule.where(workIds.contains).length;
+    final heavy =
+        percentScale && workSlots >= 3 && workSlots * 2 >= schedule.length;
+    final peak = percentScale && campusPeak(run);
+    if (percentScale && workSlots > 0) {
+      rows.add(('sanity:study', 'sanity', -workSlots));
+    }
+    if (heavy) rows.add(('sanity:workload', 'sanity', -1));
+    if (peak) rows.add(('sanity:peak', 'sanity', -2));
     if (missed > 0) {
-      rows.add(('sanity:deadlines', 'sanity', run.demo ? -missed : -1));
+      rows.add((
+        'sanity:deadlines',
+        'sanity',
+        percentScale || run.demo ? -missed : -1
+      ));
     }
     if (rest >= 2) rows.add(('sanity:rest', 'sanity', 1));
     if (rest == 0) rows.add(('sanity:overload', 'sanity', -1));
-    if (social) rows.add(('sanity:social', 'sanity', 1));
+    if (social && (!percentScale || rest > 0)) {
+      rows.add(('sanity:social', 'sanity', 1));
+    }
     if (!run.demo) {
       final main = 'course:${run.courses.first}';
       final afterMain = schedule.lastIndexOf(main) + 1;
-      if (afterMain < schedule.length &&
+      if (afterMain > 0 &&
+          afterMain < schedule.length &&
+          !percentScale &&
           schedule[afterMain] == restTask.id &&
           rows.any((row) => row.$1 == main)) {
         rows.add(('sanity:combo', 'sanity', 1));
@@ -352,6 +384,9 @@ class CampusEngine {
         requiredSlots, progress + schedule.where(reviewTasks.contains).length);
   }
 
+  static int weeklySanityPoints(CampusRun run, int units) =>
+      run.dailyLife == null ? units : units * 2;
+
   static Map<String, int> metricChanges(
       CampusRun run, List<(String, String, int)> rows) {
     final current = run.metrics;
@@ -373,7 +408,7 @@ class CampusEngine {
           social > 0 ? (social / 2).ceil().clamp(1, 4) : (packed ? -2 : 0);
       totals['life'] = (current['life']! + dailyChange).clamp(0, 100);
       final recovery = totals['sanity']! - run.sanity;
-      totals['sanity'] = run.sanity + (recovery * 2).clamp(-4, 4);
+      totals['sanity'] = run.sanity + weeklySanityPoints(run, recovery).clamp(-6, 4);
     }
     return {
       for (final entry in totals.entries)
@@ -421,7 +456,7 @@ class CampusEngine {
           created.studentName = _studentName(args['studentName']);
         }
         final goal = args['goal'];
-        if (const {'balanced', 'gpa', 'life', 'research', 'romance'}
+        if (const {'open', 'balanced', 'gpa', 'life', 'research', 'romance'}
             .contains(goal)) {
           created.goal = goal as String;
         }
@@ -492,7 +527,7 @@ class CampusEngine {
                   ),
             affinity: 1));
       case 'nameStudent':
-        if (demo) throw const FormatException('请在正式生涯给孩子起名');
+        if (demo) throw const FormatException('请在正式生涯修改姓名');
         run.studentName = _studentName(args['studentName']);
       case 'bookFaculty':
         if (demo ||
@@ -586,13 +621,9 @@ class CampusEngine {
             ? campusSeatPlan(run, offer, choice, companion: companion)
             : offer.plans[full ? second : choice];
         if (roster == null) throw const FormatException('课程组合不符合本段课表要求');
-        final enrolled = [
-          ...roster,
-          if (args['elective'] == true && offer.elective != null)
-            offer.elective!
-        ];
-        if (campusLoad(catalog, enrolled) > campusSessionLimit(run)) {
-          throw const FormatException('超过本段学分上限');
+        final enrolled = roster;
+        if (campusLoad(catalog, enrolled) != campusSessionLimit(run)) {
+          throw const FormatException('课表未达到本段规定学分');
         }
         _saveCheckpoint(run);
         run.waitlist = full
@@ -606,6 +637,9 @@ class CampusEngine {
         run.rushWaitlist = live && run.waitlist != null;
         run.backup = run.waitlist == null ? null : (full ? second : choice);
         run.courses = enrolled;
+        for (final course in run.courses) {
+          run.instructor(course);
+        }
         final grading = args['grading'];
         run.grading = const {'projects', 'exam'}.contains(grading)
             ? grading as String
@@ -637,10 +671,10 @@ class CampusEngine {
               ? campusSeatPlan(run, offer, waiting, companion: retained)
               : offer.plans[waiting];
           if (plan == null) throw const FormatException('候补课的前置条件变了，请保留备选');
-          run.courses = [
-            ...plan,
-            ...run.courses.where((id) => id.startsWith('WOC'))
-          ];
+          run.courses = plan;
+          for (final course in run.courses) {
+            run.instructor(course);
+          }
           run.progress = {
             for (final (i, id) in run.courses.indexed) id: i == 0 ? 65 : 80
           };
@@ -662,6 +696,7 @@ class CampusEngine {
         run.schedule = arrange(work, _intents(args), capacity: run.energy);
         if (hasInterruption(run)) {
           final event = campusMessage(run);
+          run.messageSlot = interruptionSlot(run);
           run.messageId = event.id;
           run.messageAp = event.task.ap;
           run.pendingRelationship = event.relationship;
@@ -726,41 +761,6 @@ class CampusEngine {
               campusRelationshipFollowUp(event.id)) {
             _remember(run, 'lifeFollowUp');
           }
-        }
-      case 'activity':
-        _expect(run, CampusPhase.receipt);
-        final id = args['id'];
-        final activity = campusMiniGameFor(run);
-        if (activity == null || activity.id != id) {
-          throw const FormatException('当前周没有这个活动');
-        }
-        final reward = 'activity:${activity.id}:${run.round}';
-        if (run.memories.contains(reward)) return save;
-        final moves = List<int>.from(args['moves'] as List);
-        final correct = activity.play(moves, run.seed + run.round).points;
-        _remember(run, reward);
-        _remember(run, 'keepsake:${activity.id}');
-        if (correct > 0) {
-          final gained = _extraLife(run, correct);
-          run.lastMetricChange?.update('life', (value) => value + gained);
-          run.ledger.add(('activity:${activity.id}', 'life', correct));
-        }
-        if (correct == 3 && run.sanity < run.sanityMax) {
-          run.sanity++;
-          run.lastMetricChange?.update('sanity', (value) => value + 1);
-          run.ledger.add(('activity:${activity.id}', 'sanity', 1));
-        }
-      case 'board':
-        _expect(run, CampusPhase.receipt);
-        if (!run.demo &&
-            run.ledger.contains(('social', 'life', 8)) &&
-            !run.memories.contains('board:${run.round}') &&
-            args['win'] == true) {
-          _remember(run, 'board:${run.round}');
-          final gained = _extraLife(run, 2);
-          run.ledger.add(('board', 'life', 2));
-          final change = run.lastMetricChange;
-          if (change != null) change.update('life', (value) => value + gained);
         }
       case 'next':
         if (run.phase == CampusPhase.receipt) {
@@ -940,6 +940,10 @@ class CampusEngine {
     }
     for (final (id, metric, value) in run.ledger) {
       if (value > 0) {
+        if (const {'sortRush', 'micEncore', 'commonsMaze', 'arcadeSnake'}.contains(id)) {
+          _remember(run, 'keepsake:$id');
+        }
+        if (id == 'social' && !run.demo) _remember(run, 'board:${run.round}');
         final milestone = switch (id) {
           'contact' || 'referral' || 'pitch' => 'lab:contact',
           'visit' => 'lab:joined',
@@ -1002,6 +1006,7 @@ class CampusEngine {
     run.reply = null;
     run.messageId = null;
     run.messageAp = null;
+    run.messageSlot = null;
     run.pendingRelationship = null;
     run.relationshipChange = 0;
     run.schedule.clear();

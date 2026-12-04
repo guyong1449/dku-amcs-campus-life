@@ -348,7 +348,7 @@ void main() {
       expect(label.maxLines, isNull);
       Navigator.of(tester.element(find.text(zh ? title.$2 : title.$1))).pop();
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.favorite_border_rounded), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
   });
@@ -515,7 +515,7 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(controller.calls.single['action'], 'run');
-      expect(find.byType(CampusMiniGameDialog), findsNothing);
+      expect(find.byKey(const ValueKey('event-option-0')), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
@@ -558,39 +558,47 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('seat-choose')));
     await tester.pumpAndSettle();
     expect(selections.single, {'MATH105': 0, 'CS101': 3});
+    await tester.tap(find.text('Register'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('seat-priority-CS101')));
+    await tester.tap(start);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.byKey(const ValueKey('seat-choose')));
+    await tester.pumpAndSettle();
+    expect(selections.last, {'CS101': 3});
   });
 
-  testWidgets(
-      'the arcade moves the character, counts keys and returns the actual route',
-      (tester) async {
-    tester.view.physicalSize = const Size(360, 640);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    List<int>? saved;
-    await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-            body: Builder(
-                builder: (context) => TextButton(
-                    onPressed: () async {
-                      saved = await showDialog<List<int>>(
-                          context: context,
-                          builder: (_) => CampusMiniGameDialog(
-                              game: campusMiniGames['commonsMaze']!,
-                              variant: 0));
-                    },
-                    child: const Text('Play maze'))))));
-    await tester.tap(find.text('Play maze'));
-    await tester.pumpAndSettle();
-    for (final d in [1, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0]) {
-      await tester.tap(find.byKey(ValueKey('arcade-move-$d')));
-      await tester.pumpAndSettle();
+  testWidgets('an event waits for its own two actions before settlement', (tester) async {
+    for (final reduced in [false, true]) {
+      for (final entry in campusInteractionSteps.entries) {
+        var completed = 0;
+        await tester.pumpWidget(MaterialApp(home: Scaffold(body: CampusEventScene(
+          key: ValueKey((entry.key, reduced)),
+          task: CampusTask(entry.key, ('Task','行动'), ('',''), 'life', 1, 5),
+          title: 'Event', reward: 'Handled', appearance: const CampusAppearance(),
+          index: 0, total: 1, reduced: reduced, interactive: true,
+          onEnd: () => completed++, onSkip: () => fail('Skipped an interaction'),
+        ))));
+        await tester.pumpAndSettle();
+        expect(completed, 0);
+        expect(find.byKey(const ValueKey('event-completion')), findsNothing);
+        final stage = find.byKey(ValueKey((entry.key, 0))).last;
+        expect(tester.getTopLeft(find.byKey(const ValueKey('event-option-0'))).dy,
+            greaterThanOrEqualTo(tester.getBottomLeft(stage).dy));
+        for (final step in entry.value) {
+          expect(find.text(step.$1.$1), findsOneWidget);
+          await tester.tap(find.byKey(ValueKey('event-option-${1-step.$4}')));
+          await tester.pumpAndSettle();
+          expect(completed, 0);
+          expect(find.text(step.$1.$1), findsOneWidget);
+          await tester.tap(find.byKey(ValueKey('event-option-${step.$4}')));
+          await tester.pumpAndSettle();
+        }
+        expect(completed, 1);
+        expect(find.byKey(const ValueKey('event-completion')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
     }
-    expect(find.text('All three collected!'), findsOneWidget);
-    await tester.tap(find.text('Keep result'));
-    await tester.pumpAndSettle();
-    expect(campusMiniGames['commonsMaze']!.play(saved!, 0).points, 3);
-    expect(tester.takeException(), isNull);
   });
 
   testWidgets(
@@ -634,6 +642,10 @@ void main() {
     }
 
     await showPage(0);
+    final browse = find.byKey(const ValueKey('browse-seats'));
+    await tester.ensureVisible(browse);
+    await tester.tap(browse);
+    await tester.pumpAndSettle();
     final search = find.byKey(const ValueKey('course-search'));
     await tester.ensureVisible(search);
     await tester.enterText(search, 'cs413');
@@ -678,6 +690,8 @@ void main() {
     await tester.pumpAndSettle();
     run.transcript['CS201'] = 85;
     await showPage(1);
+    await tester.tap(browse);
+    await tester.pumpAndSettle();
     final available = find.text('CS 306 · with CS 205');
     await tester.scrollUntilVisible(available, 100,
         scrollable: find.byType(Scrollable).first);
@@ -741,6 +755,7 @@ void main() {
     await tester.tap(course);
     await tester.pumpAndSettle();
     expect(shown(preview({'social': 2})), findsOneWidget);
+    expect(find.textContaining('6 / 8 slots left'), findsOneWidget);
     expect(run.study, 65);
     expect(run.phase, CampusPhase.plan);
     expect(tester.takeException(), isNull);
@@ -1082,7 +1097,7 @@ void main() {
     await tester.ensureVisible(find.text('Start campus life'));
     await tester.tap(find.text('Start campus life'));
     await tester.pumpAndSettle();
-    expect(started.single!.goal, 'balanced');
+    expect(started.single!.goal, 'open');
     expect(started.single!.studentName, '林小满');
     expect(started.single!.appearance.character, CampusCharacter.blond);
     expect(started.single!.appearance.hoodie, CampusHoodie.forest);

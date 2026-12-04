@@ -466,7 +466,7 @@ class _PlannerPageState extends State<PlannerPage> {
             ),
           ),
         GameText(
-            '睡眠 ${run.sleep} · 理智 ${run.sanity} · 本学期 GPA 预测 ${run.forecast.toStringAsFixed(2)}',
+            '睡眠 ${run.sleep} · 理智 ${run.sanity} · 按当前进度折算 GPA ${run.forecast.toStringAsFixed(2)}',
             style: const TextStyle(color: softInk)),
       ],
     );
@@ -519,7 +519,7 @@ class _CourseProgress extends StatelessWidget {
                   fontSize: 12)),
           const SizedBox(height: 5),
           LinearProgressIndicator(
-              value: (course.progress / 100).clamp(0, 1),
+              value: forecast / 120,
               color: color,
               backgroundColor: panelLift,
               borderRadius: BorderRadius.circular(4)),

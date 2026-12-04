@@ -1,10 +1,4 @@
 // Public AMCS major tables, checked 2026-12-04. Cross-listings share one seat.
-const amcsCatalogUrl =
-    'https://ugstudies.dukekunshan.edu.cn/majors/applied-mathematics-and-computational-sciences-with-tracks-in-computer-science-and-mathematics/';
-const campusPolicyUrl =
-    'https://ugstudies.dukekunshan.edu.cn/academic-policies-and-procedures/';
-const dkuHubUrl = 'https://dkuhub.dku.edu.cn/';
-
 typedef AmcsCourse = ({
   String codes,
   String title,

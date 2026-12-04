@@ -78,7 +78,7 @@ class _GameShellState extends State<_GameShell> with WidgetsBindingObserver {
   }) async {
     final save = _controller.save!;
     if (!demo && save.campus == null && setup == null) {
-      setup = await chooseCampusStart(context, save.appearance, 'balanced');
+      setup = await chooseCampusStart(context, save.appearance, 'open');
       if (!mounted || setup == null) return;
     }
     if (setup != null ||
@@ -250,12 +250,11 @@ class _GameShellState extends State<_GameShell> with WidgetsBindingObserver {
                             '${campus.studentName}的校园日记'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w700,
+                    style: campusHeading.copyWith(
                         letterSpacing: .1,
                         fontSize: 19))
                 : GameText(const ['DKU AMCS', '学期模拟', '状态面板', '本机档案'][_index],
-                    style: const TextStyle(fontWeight: FontWeight.w800)),
+                    style: campusHeading),
             actions: [
               if (_controller.busy)
                 const Padding(
@@ -294,7 +293,7 @@ class _GameShellState extends State<_GameShell> with WidgetsBindingObserver {
                     PopupMenuItem(
                         value: 'outfit',
                         child: Text(context.choose(
-                            'Change character or outfit', '换人物或服饰'))),
+                            'Appearance', '造型'))),
                   if (focused && !_demo)
                     PopupMenuItem(
                         value: 'records',

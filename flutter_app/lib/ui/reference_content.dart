@@ -1,8 +1,5 @@
 import '../domain/engine/ending_engine.dart';
 
-const curriculumReference = 'https://ugstudies.dukekunshan.edu.cn/majors/'
-    'applied-mathematics-and-computational-sciences-with-tracks-in-computer-science-and-mathematics/';
-
 const courseJokes = {
   'CS101': '教授：能复现的 bug，才是好 bug。',
   'MATH202': '教授：换一组基底试试。这题当场完成了上下文切换。',

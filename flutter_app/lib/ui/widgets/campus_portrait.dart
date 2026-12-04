@@ -84,7 +84,7 @@ class _CampusWardrobeState extends State<_CampusWardrobe> {
       key: const ValueKey('wardrobe-page'),
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text(context.choose('My look', '我的造型')),
+        title: Text(context.choose('Appearance', '造型')),
         actions: [
           TextButton(
             onPressed: () => _showExpressions(context, appearance),

@@ -73,8 +73,8 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
         label: context.choose('Affinity $points', '好感度 $points'),
         child: ExcludeSemantics(
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.favorite_rounded,
-              size: 16, color: Color(0xffa44962)),
+          const Icon(Icons.favorite_border_rounded,
+              size: 16, color: Color(0xff376b68)),
           const SizedBox(width: 3),
           Text('$points'),
         ])));
@@ -104,10 +104,7 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
       ...run.transcript.keys
     };
     for (final course in courseIds) {
-      final name = course == run.mentorCourse ? run.mentorName : null;
-      final contact =
-          name == null ? ('$course instructor', '$course 任课老师') : (name, name);
-      professors[contact] = course;
+      professors[run.instructor(course)] = course;
     }
     if (run.hasResearchMentor && run.mentorCourse == null) {
       professors[run.contact(CampusBond.mentor)] = null;
@@ -120,7 +117,7 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
     final meetings = campusSharedEpisodes(run, CampusBond.mentor).toList();
     return Panel(
         color: Colors.white,
-        padding: const EdgeInsets.fromLTRB(12, 6, 12, 14),
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
@@ -133,6 +130,7 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
                 onPressed:
                     controller.busy ? null : () => _settings(context, faculty))
           ]),
+          const SizedBox(height: 8),
           SegmentedButton<bool>(
               showSelectedIcon: false,
               segments: [
@@ -144,7 +142,7 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
               ],
               selected: {faculty},
               onSelectionChanged: (v) => setState(() => _faculty = v.single)),
-          const SizedBox(height: 8),
+          const SizedBox(height: 14),
           if (faculty) ...[
             if (run.facultyRequest case final booking?) ...[
               Text(context.choose(
@@ -173,11 +171,13 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
                           '预约 · ${visit.title.$2}')))
               ]),
           ],
+          if (!faculty && bonds.isEmpty && run.studentHistory.values.every((e) => e.isEmpty))
+            Text(context.choose('No classmates met yet', '还没认识新同学')),
           LayoutBuilder(builder: (context, space) {
-            final wide = space.maxWidth >= 255 &&
+            final wide = space.maxWidth >= 520 &&
                 MediaQuery.textScalerOf(context).scale(12) < 19;
-            final width = wide ? (space.maxWidth - 8) / 2 : space.maxWidth;
-            return Wrap(spacing: 8, runSpacing: 8, children: [
+            final width = wide ? (space.maxWidth - 12) / 2 : space.maxWidth;
+            return Wrap(spacing: 12, runSpacing: 12, children: [
               if (faculty)
                 for (final prof in professors.entries)
                   SizedBox(
@@ -253,7 +253,7 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
       BuildContext context,
       CampusBond bond,
       RelationshipCopy contact,
-      String role,
+      String? role,
       int points,
       List<CampusRelationshipEpisode> episodes,
       String key) {
@@ -267,25 +267,24 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
             onTap: () =>
                 _details(context, bond, name, role, points, episodes, key),
             child: Padding(
-                padding: const EdgeInsets.fromLTRB(7, 6, 7, 8),
-                child: Column(children: [
-                  CampusContactAvatar(bond,
-                      character: key.startsWith('peer:')
-                          ? campusPeerCharacter(key.substring(5))
-                          : null),
-                  Text(name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w700)),
-                  _hearts(context, points),
-                  Text(role,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 11, color: gameInk)),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                child: Row(children: [
+                  CampusContactAvatar(bond, size: 54,
+                      character: key.startsWith('peer:') ? campusPeerCharacter(key.substring(5)) : null),
+                  const SizedBox(width: 12),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(name, style: campusHeading.copyWith(fontSize: 18)),
+                    if (role != null) ...[
+                      const SizedBox(height: 4),
+                      Text(role, style: const TextStyle(fontSize: 14, color: gameInk)),
+                    ],
+                    const SizedBox(height: 4),
+                    _hearts(context, points),
+                  ])),
                 ]))));
   }
 
-  void _details(BuildContext context, CampusBond bond, String name, String role,
+  void _details(BuildContext context, CampusBond bond, String name, String? role,
       int points, List<CampusRelationshipEpisode> episodes, String personKey) {
     showModalBottomSheet<void>(
         context: context,
@@ -313,7 +312,8 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
                                       : null))),
                       const SizedBox(height: 10),
                       Text(name, style: sectionStyle(sheet)),
-                      Text(role),
+                      const SizedBox(height: 6),
+                      if (role != null) Text(role),
                       _hearts(sheet, points),
                       if (personKey.startsWith('peer:') &&
                           onOpenWeek != null &&
@@ -347,10 +347,10 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
                         const SizedBox(height: 10),
                         Text(sheet.choose('Together', '共同经历'),
                             style:
-                                const TextStyle(fontWeight: FontWeight.w700)),
+                                campusHeading.copyWith(fontSize: 18)),
                         for (final episode in episodes)
                           Padding(
-                              padding: const EdgeInsets.only(top: 6),
+                              padding: const EdgeInsets.only(top: 12),
                               child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [

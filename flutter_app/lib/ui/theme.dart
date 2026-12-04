@@ -12,21 +12,24 @@ const alert = Color(0xffa0483d);
 const gameInk = Color(0xff27372e);
 const cardLine = Color(0xffd3cbb8);
 
+const campusHeading = TextStyle(
+  fontFamily: 'CampusTitle',
+  fontWeight: FontWeight.w900,
+  letterSpacing: 0,
+  height: 1.32,
+);
+
 final appTheme = ThemeData(
   brightness: Brightness.light,
   fontFamily: 'sans-serif',
   textTheme: const TextTheme(
-    titleLarge: TextStyle(
-        fontFamily: 'CampusTitle',
-        fontWeight: FontWeight.w900,
-        letterSpacing: 0),
-    headlineSmall: TextStyle(
-        fontFamily: 'CampusTitle',
-        fontWeight: FontWeight.w900,
-        letterSpacing: 0),
-    bodyLarge: TextStyle(letterSpacing: 0, wordSpacing: 0, height: 1.32),
-    bodyMedium: TextStyle(letterSpacing: 0, wordSpacing: 0, height: 1.32),
-    bodySmall: TextStyle(letterSpacing: 0, wordSpacing: 0, height: 1.30),
+    titleLarge: campusHeading,
+    titleMedium: campusHeading,
+    headlineSmall: campusHeading,
+    headlineMedium: campusHeading,
+    bodyLarge: TextStyle(letterSpacing: 0, wordSpacing: 0, height: 1.45),
+    bodyMedium: TextStyle(letterSpacing: 0, wordSpacing: 0, height: 1.45),
+    bodySmall: TextStyle(letterSpacing: 0, wordSpacing: 0, height: 1.4),
   ),
   colorScheme: const ColorScheme.light(
     primary: seafoam,

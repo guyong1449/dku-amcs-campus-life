@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../domain/engine/amcs_courses.dart';
 
 import '../domain/engine/campus_catalog.dart';
@@ -27,6 +26,8 @@ import 'widgets/campus_activity_icons.dart';
 String _say(BuildContext context, CampusCopy copy) =>
     context.choose(copy.$1, copy.$2);
 String _signed(int n) => n > 0 ? '+$n' : '$n';
+
+final _clearActionDuration = campusEventDuration(330);
 
 const _mint = Color(0xffe2edda);
 const _peach = Color(0xfff6e1d5);
@@ -143,17 +144,6 @@ const _metricColors = {
 typedef _CampusTone = (CampusCopy label, Color accent, Color tint);
 
 _CampusTone _campusTone(CampusTask task) {
-  if (const {
-    'arcadeSnake',
-    'commonsMaze',
-    'sortRush',
-    'micEncore',
-    'social',
-    'diceThesis',
-    'online'
-  }.contains(task.id)) {
-    return (('Game', '小游戏'), const Color(0xff654587), const Color(0xffede3f7));
-  }
   if (task.contactBond == CampusBond.romance) {
     return (('Romance', '恋爱'), const Color(0xff92445b), _peach);
   }
@@ -288,6 +278,7 @@ class _ScoreBadge extends StatelessWidget {
 }
 
 const _goals = {
+  'open': ('No starting goal', '不设目标'),
   'balanced': ('Balanced campus', '平和校园'),
   'gpa': ('Chase GPA', '冲 GPA'),
   'research': ('Chase research', '冲科研'),
@@ -296,6 +287,10 @@ const _goals = {
 };
 
 const _goalSubtitles = {
+  'open': (
+    'Let the campus calendar and the people you meet shape your story.',
+    '跟着校历和遇见的人，慢慢写出自己的校园故事'
+  ),
   'balanced': (
     'Keep up with class, make time for campus life, and get some rest.',
     '跟上课程、过好校园生活，也留出休息时间'
@@ -365,7 +360,7 @@ class _StudentNameDialogState extends State<_StudentNameDialog> {
   @override
   Widget build(BuildContext context) => AlertDialog(
         scrollable: true,
-        title: Text(context.choose('Name the student', '给孩子起个名字')),
+        title: Text(context.choose('Set your name', '修改姓名')),
         content: Form(
           key: _form,
           child: Column(
@@ -373,8 +368,8 @@ class _StudentNameDialogState extends State<_StudentNameDialog> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(context.choose(
-                    'Help this student find their way through DKU. Their name will appear in the campus diary.',
-                    '你会陪这个孩子度过校园生活。校园日记会用孩子的名字。')),
+                    'Your name will appear in the campus diary.',
+                    '校园日记会显示你的姓名。')),
                 const SizedBox(height: 8),
                 TextFormField(
                   key: const ValueKey('campus-student-name'),
@@ -382,7 +377,7 @@ class _StudentNameDialogState extends State<_StudentNameDialog> {
                   initialValue: widget.initial,
                   textInputAction: TextInputAction.done,
                   decoration: InputDecoration(
-                      labelText: context.choose('Student name', '孩子的名字')),
+                      labelText: context.choose('Name', '姓名')),
                   onChanged: (value) => _name = value,
                   onFieldSubmitted: (_) => _submit(),
                   validator: (value) =>
@@ -427,15 +422,14 @@ class CampusHome extends StatelessWidget {
     final run = controller.save!.campus;
     return ListView(padding: semesterPadding, children: [
       _Paper(
-          color: _mint,
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 18),
           child: Column(children: [
             const CampusTitleMark(),
-            const SizedBox(height: 7),
+            const SizedBox(height: 12),
             Text(
                 context.choose(
-                    'Help a student find their way through DKU, one week at a time.',
-                    '陪这个孩子一周一周过好 DKU 的校园生活'),
+                    'Make your way through DKU, one week at a time',
+                    '一周一周过好 DKU 的校园生活'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: softInk, height: 1.3)),
           ])),
@@ -448,7 +442,7 @@ class CampusHome extends StatelessWidget {
           onPressed: controller.busy
               ? null
               : run == null
-                  ? () => _startWithAppearance(context, 'balanced')
+                  ? () => _startWithAppearance(context, 'open')
                   : () => onPlay(null),
           icon: const Icon(Icons.play_arrow_rounded),
           label: Text(run == null
@@ -470,12 +464,25 @@ class CampusHome extends StatelessWidget {
           tilePadding: EdgeInsets.zero,
           title: Text(context.choose('Career options', '生涯选项')),
           children: [
+            TextButton.icon(
+              onPressed: controller.busy
+                  ? null
+                  : () async {
+                      final appearance = await chooseCampusAppearance(
+                          context, controller.save!.appearance,
+                          starting: false);
+                      if (appearance != null) {
+                        await controller.dispatch(GameAction.appearance,
+                            {'appearance': appearance.toJson()});
+                      }
+                    },
+              icon: const Icon(Icons.checkroom_outlined),
+              label: Text(context.choose('Appearance', '造型')),
+            ),
             if (run != null)
               TextButton.icon(
                 icon: const Icon(Icons.edit_outlined),
-                label: Text(run.studentName.isEmpty
-                    ? context.choose('Name this student', '给孩子起名')
-                    : context.choose('Edit student name', '修改孩子的名字')),
+                label: Text(context.choose('Edit name', '修改姓名')),
                 onPressed: controller.busy
                     ? null
                     : () async {
@@ -500,8 +507,8 @@ class CampusHome extends StatelessWidget {
                                             children: [
                                       ListTile(
                                           title: Text(sheet.choose(
-                                              'Which goal should the student pursue?',
-                                              '想陪孩子朝哪个目标走？')),
+                                              'Choose a starting goal',
+                                              '选择开局目标')),
                                           subtitle: run == null
                                               ? null
                                               : Text(sheet.choose(
@@ -525,41 +532,26 @@ class CampusHome extends StatelessWidget {
                       },
                 icon: const Icon(Icons.flag_outlined),
                 label:
-                    Text(context.choose('Choose a goal and start', '选择目标并开局'))),
-            TextButton.icon(
-              onPressed: controller.busy
-                  ? null
-                  : () async {
-                      final appearance = await chooseCampusAppearance(
-                          context, controller.save!.appearance,
-                          starting: false);
-                      if (appearance != null) {
-                        await controller.dispatch(GameAction.appearance,
-                            {'appearance': appearance.toJson()});
-                      }
-                    },
-              icon: const Icon(Icons.checkroom_outlined),
-              label: Text(context.choose('My look', '我的造型')),
-            ),
-            const SizedBox(height: 8),
-            _Paper(
-                color: _butter,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.confirmation_number_outlined,
-                        color: sky),
-                    title: Text(context.choose('Six slots left', '还有六格，去哪儿？')),
-                    subtitle: Text(context.choose(
-                        'An assignment, a lab slot, and anime con.',
-                        '作业、科研和漫展撞车')),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: controller.busy ? null : onDemo)),
-            if (controller.save!.run != null)
-              TextButton(
-                  onPressed: onLegacy,
-                  child: Text(context.choose('Open classic save', '打开旧版模拟存档'))),
+                    Text(context.choose('Choose starting goal', '选择开局目标'))),
           ]),
+      const SizedBox(height: 8),
+      _Paper(
+          color: _butter,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.confirmation_number_outlined,
+                  color: sky),
+              title: Text(context.choose('Six slots left', '还有六格，去哪儿？')),
+              subtitle: Text(context.choose(
+                  'An assignment, a lab slot, and anime con.',
+                  '作业、科研和漫展撞车')),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: controller.busy ? null : onDemo)),
+      if (controller.save!.run != null)
+        TextButton(
+            onPressed: onLegacy,
+            child: Text(context.choose('Open classic save', '打开旧版模拟存档'))),
     ]);
   }
 }
@@ -599,9 +591,9 @@ class _CampusPageState extends State<CampusPage> {
   List<String>? _requests;
   Map<String, int>? _captures;
   String? _companion;
+  bool _browseSeats = false;
   bool _allCourses = false;
   String _query = '';
-  bool _elective = false;
   bool _pe = true;
   String _gradingStyle = 'balanced';
   String _path = 'personal';
@@ -665,6 +657,37 @@ class _CampusPageState extends State<CampusPage> {
         name);
   }
 
+  Widget _timetableCard(List<String> courses, String title) {
+    final total = campusLoad(controller.catalog, courses);
+    const font = TextStyle(
+        fontFamily: 'CampusTitle', fontWeight: FontWeight.w900, height: 1.36);
+    return _Paper(
+        color: _mint,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12, children: [
+            Text(title, style: font.copyWith(fontSize: 22)),
+            Text(context.choose('$total credits', '$total 学分'), style: font.copyWith(fontSize: 18)),
+          ]),
+          const SizedBox(height: 6),
+          for (final id in courses) ...[
+            const Divider(height: 1, color: Color(0xffc7d5c2)),
+            Padding(padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(_courseName(id), style: font.copyWith(fontSize: 18)),
+                    const SizedBox(height: 3),
+                    Text(_shortCode(id), style: const TextStyle(color: softInk, fontSize: 14, height: 1.4)),
+                  ])),
+                  const SizedBox(width: 12),
+                  Text(context.choose('${campusCredits(controller.catalog,id)} credits',
+                      '${campusCredits(controller.catalog,id)} 学分'),
+                      style: const TextStyle(fontSize: 16, height: 1.4)),
+                ])),
+          ],
+        ]));
+  }
+
   String _catalogText(String id) {
     final item = amcsCourses[id];
     final core = campusCore[id];
@@ -682,21 +705,6 @@ class _CampusPageState extends State<CampusPage> {
         .toLowerCase()
         .replaceAll('compsci', 'cs')
         .replaceAll(RegExp(r'\s+'), '');
-  }
-
-  Future<void> _official(String url) async {
-    try {
-      await const MethodChannel('edu.dku.cs306/catalog')
-          .invokeMethod<void>('open', url);
-    } on PlatformException {
-      await Clipboard.setData(ClipboardData(text: url));
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.choose('Link copied', '官网链接已复制'))));
-      }
-    } on MissingPluginException {
-      await Clipboard.setData(ClipboardData(text: url));
-    }
   }
 
   String _lockedReason(String id) {
@@ -769,11 +777,12 @@ class _CampusPageState extends State<CampusPage> {
       return _eventTimeline();
     }
     return Column(children: [
-      _CampusVitals(run,
-          changes: run.phase == CampusPhase.receipt ||
-                  (run.demo && run.phase == CampusPhase.finale)
-              ? run.settledChanges
-              : null),
+      if (run.phase != CampusPhase.enroll)
+        _CampusVitals(run,
+            changes: run.phase == CampusPhase.receipt ||
+                    (run.demo && run.phase == CampusPhase.finale)
+                ? run.settledChanges
+                : null),
       Expanded(
         child: switch (run.phase) {
           CampusPhase.enroll => _enroll(),
@@ -805,11 +814,9 @@ class _CampusPageState extends State<CampusPage> {
     final roster = main == null
         ? null
         : campusSeatPlan(run, offer, main, companion: _companion)!;
-    final displayedCourses = [
-      ...?roster,
-      if (_elective && offer.elective != null) offer.elective!
-    ];
-    final credits = campusLoad(controller.catalog, displayedCourses);
+    final crowded = CampusEngine.fullSection(run, offer);
+    final standard = offer.choices.firstWhere((id) => id != crowded);
+    final standardPlan = offer.plans[standard]!;
     final partners = main == null
         ? const <String>[]
         : captures!.keys
@@ -829,57 +836,105 @@ class _CampusPageState extends State<CampusPage> {
         : {...offer.choices.take(4), ...requests}.toList();
     return PhaseLayout(
         surface: Colors.white,
-        actions: FilledButton.icon(
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-          icon: Icon(captures == null ? Icons.touch_app : Icons.check),
-          onPressed: busy || requests.isEmpty
-              ? null
-              : () async {
-                  if (captures == null) {
-                    final won = await showDialog<Map<String, int>>(
-                        context: context,
-                        builder: (_) => CampusSeatSprint(courses: [
-                              for (final id in requests) (id, _shortCode(id))
-                            ], crowded: CampusEngine.fullSection(run, offer)));
-                    if (mounted && won != null && won.isNotEmpty) {
-                      setState(() {
-                        _requests = List.of(requests);
-                        _captures = won;
-                        _chooseMain(won.keys.first, won, offer);
-                      });
-                    }
-                  } else {
-                    await _send('enroll', {
-                      'main': main,
-                      'requests': requests,
-                      'captures': captures,
-                      'companion': _companion,
-                      'pe': _pe,
-                      'elective': _elective,
-                      'grading': _gradingStyle
-                    });
-                  }
-                },
-          label: Text(captures == null
-              ? context.choose('Rush for ${requests.length} courses',
-                  '去抢这 ${requests.length} 门课')
-              : context.choose('Confirm timetable', '确认这张课表')),
-        ),
+        actions: !_browseSeats
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                    OutlinedButton.icon(
+                        key: const ValueKey('browse-seats'),
+                        onPressed: busy
+                            ? null
+                            : () => setState(() => _browseSeats = true),
+                        icon: const Icon(Icons.event_seat_outlined),
+                        label: Text(context.choose(
+                            'Choose my own courses', '自选抢位'))),
+                    FilledButton.icon(
+                        key: const ValueKey('use-suggested-timetable'),
+                        icon: const Icon(Icons.check),
+                        onPressed: busy
+                            ? null
+                            : () => _send('enroll', {
+                                  'main': standard,
+                                  'pe': _pe,
+                                  'grading': _gradingStyle,
+                                }),
+                        label: Text(
+                            context.choose('Use this timetable', '采用推荐课表')))
+                  ])
+            : FilledButton.icon(
+                style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48)),
+                icon: Icon(captures == null ? Icons.touch_app : Icons.check),
+                onPressed: busy || requests.isEmpty
+                    ? null
+                    : () async {
+                        if (captures == null) {
+                          final won = await showDialog<Map<String, int>>(
+                              context: context,
+                              builder: (_) => CampusSeatSprint(
+                                      courses: [
+                                        for (final id in requests)
+                                          (id, _shortCode(id))
+                                      ],
+                                      crowded: CampusEngine.fullSection(
+                                          run, offer)));
+                          if (mounted && won != null && won.isNotEmpty) {
+                            setState(() {
+                              _requests = List.of(requests);
+                              _captures = won;
+                              _chooseMain(won.keys.first, won, offer);
+                            });
+                          }
+                        } else {
+                          await _send('enroll', {
+                            'main': main,
+                            'requests': requests,
+                            'captures': captures,
+                            'companion': _companion,
+                            'pe': _pe,
+                            'grading': _gradingStyle
+                          });
+                        }
+                      },
+                label: Text(captures == null
+                    ? context.choose('Rush for ${requests.length} courses',
+                        '去抢这 ${requests.length} 门课')
+                    : context.choose('Confirm timetable', '确认这张课表')),
+              ),
         children: [
           _heading(
-              captures == null
-                  ? context.choose('Pick courses to chase', '想抢哪些课？')
-                  : context.choose('Choose your timetable', '用抢到的席位排课'),
-              captures == null
-                  ? context.choose(
-                      'Choose up to four. When registration opens, tap each course as seats appear.',
-                      '最多勾 4 门想上的课。开始后，哪门放出席位就点哪门。')
-                  : context.choose(
-                      'Pick your main course from your secured seats.',
-                      '从已抢到的席位里选一门主课'),
-              Icons.event_seat_outlined,
-              _butter),
-          if (captures == null) ...[
+              captures != null ? context.choose('Confirm timetable', '确认课表')
+                  : _browseSeats ? context.choose('Choose courses', '选择抢位课程')
+                  : context.choose('Registration', '本段选课'),
+              !_browseSeats ? null : captures == null
+                  ? context.choose('Pick up to four courses.', '最多选 4 门')
+                  : context.choose('Select your main course.', '选一门主课'),
+              Icons.event_seat_outlined, _butter),
+          if (!_browseSeats) ...[
+            _timetableCard(standardPlan, context.choose('Suggested timetable', '推荐课表')),
+            ExpansionTile(
+                tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+                childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+                expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+                title: Text(context.choose('Credits and core courses', '学分与必修'),style: sectionStyle(context).copyWith(fontSize: 18)),
+                children: [
+                  Text(context.choose('First session: 8 credits. Later sessions: 10. PE is separate.',
+                      '首段 8 学分 · 后续每段 10 学分 · 体育另计')),
+                  const SizedBox(height: 10),
+                  Text(context.choose('Year 2: Core 2. Core 3 opens after you pass Core 2.',
+                      '大二修 CC2。通过后可选 CC3。')),
+                  const SizedBox(height: 10),
+                  Text(context.choose('Year 3: A place in Core 3 is reserved if you still need it.',
+                      '大三自动预留未修的 CC3。')),
+                ]),
+          ] else if (captures == null) ...[
+            TextButton(
+                onPressed: () => setState(() => _browseSeats = false),
+                child: Text(
+                    context.choose('Back to suggested timetable', '返回推荐课表'))),
+            Text(context.choose('Reserved: ', '自动保留：') +
+                offer.reserved.map(_shortCode).join(' · ')),
             TextField(
                 key: const ValueKey('course-search'),
                 onChanged: (v) => setState(() => _query = v),
@@ -893,11 +948,6 @@ class _CampusPageState extends State<CampusPage> {
                     hintText:
                         context.choose('Course code or title', '搜课号或中英文课名'),
                     border: const OutlineInputBorder())),
-            Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Text(context.choose(
-                    'Session limit: ${campusSessionLimit(run)} credits · PE separate',
-                    '本段上限 ${campusSessionLimit(run)} 学分 · 体育另算'))),
             if (visible.isEmpty)
               Text(context.choose('No matching courses', '没有找到这门课')),
             for (final id in visible)
@@ -953,14 +1003,6 @@ class _CampusPageState extends State<CampusPage> {
                   child: Text(_allCourses
                       ? context.choose('Show fewer', '收起课程')
                       : context.choose('Browse course catalog', '浏览全部课程'))),
-            Wrap(spacing: 8, children: [
-              TextButton(
-                  onPressed: () => _official(amcsCatalogUrl),
-                  child: Text(context.choose('AMCS catalog ↗', '官网专业课表 ↗'))),
-              TextButton(
-                  onPressed: () => _official(dkuHubUrl),
-                  child: Text(context.choose('DKU Hub ↗', 'DKU Hub 查开课 ↗'))),
-            ]),
           ] else ...[
             Align(
                 alignment: Alignment.centerLeft,
@@ -985,8 +1027,8 @@ class _CampusPageState extends State<CampusPage> {
                   style: sectionStyle(context)),
               Wrap(spacing: 6, children: [
                 ChoiceChip(
-                    label: Text(
-                        context.choose('Main + required courses', '只排主课和必修')),
+                    label:
+                        Text(context.choose('Keep assigned course', '保留自动搭配课')),
                     selected: _companion == null,
                     onSelected: (_) => setState(() => _companion = null)),
                 for (final id in partners)
@@ -997,18 +1039,7 @@ class _CampusPageState extends State<CampusPage> {
               ]),
             ],
             if (roster != null)
-              _Paper(
-                  color: _mint,
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                            context.choose(
-                                'Timetable · $credits / ${campusSessionLimit(run)} credits',
-                                '本段课表 · $credits / ${campusSessionLimit(run)} 学分'),
-                            style: sectionStyle(context)),
-                        Text(displayedCourses.map(_shortCode).join(' · ')),
-                      ])),
+              _timetableCard(roster, context.choose('My timetable', '我的课表')),
             if (requests.any((id) => !captures.containsKey(id)))
               Text(context.choose('Missed: ', '本轮未抢到：') +
                   requests
@@ -1024,10 +1055,10 @@ class _CampusPageState extends State<CampusPage> {
                           _companion = null;
                         }),
                 child: Text(context.choose(
-                    'Release seats and try again', '释放席位，重新抢课'))),
+                    'Release seats and try again', '重新抢课'))),
           ],
           ExpansionTile(
-              title: Text(context.choose('Section preferences', '班型与选修')),
+              title: Text(context.choose('Grading and PE', '评分方式与体育'),style: sectionStyle(context).copyWith(fontSize: 18)),
               subtitle: Text(_say(context, _grading[_gradingStyle]!)),
               children: [
                 for (final entry in _grading.entries)
@@ -1039,16 +1070,6 @@ class _CampusPageState extends State<CampusPage> {
                           : (value) => setState(() => _gradingStyle = value!),
                       title: Text(_say(context, entry.value)),
                       subtitle: Text(_gradingNote(entry.key))),
-                if (offer.elective != null)
-                  CheckboxListTile(
-                      value: _elective,
-                      onChanged: busy
-                          ? null
-                          : (value) =>
-                              setState(() => _elective = value == true),
-                      title: Text(context.choose(
-                          'Add ${_shortCode(offer.elective!)} · 2 credits',
-                          '加 ${_courseName(offer.elective!)} · 2 学分'))),
                 if (run.pe < 8)
                   CheckboxListTile(
                       value: _pe,
@@ -1249,11 +1270,8 @@ class _CampusPageState extends State<CampusPage> {
     }
     final locked = CampusEngine.locked(run);
     final plan = CampusEngine.fitSelections(run, _selected)!;
-    final lastCommitment =
-        plan.schedule.lastIndexWhere((id) => id != restTask.id) + 1;
-    final spent =
-        lastCommitment < locked.length ? locked.length : lastCommitment;
-    final remaining = run.energy - spent;
+    final remaining =
+        plan.schedule.skip(locked.length).where((id) => id == restTask.id).length;
     final activity = campusWeeklyActivity(run);
     final taskOrder = [
       if (event != null) event.task,
@@ -1290,7 +1308,8 @@ class _CampusPageState extends State<CampusPage> {
                     appearance: appearance,
                     index: _performanceIndex,
                     total: _performanceCount,
-                    reduced: MediaQuery.disableAnimationsOf(context),
+                    interactive: true,
+                    reduced: _skipScenes || MediaQuery.disableAnimationsOf(context),
                     onEnd: _finishScene,
                     onSkip: () {
                       _skipScenes = true;
@@ -1397,7 +1416,7 @@ class _CampusPageState extends State<CampusPage> {
     if (busy) return;
     final prefix = CampusEngine.locked(run);
     final applied = event == null && CampusEngine.hasInterruption(run)
-        ? schedule.take(CampusEngine.interruptAt).toList()
+        ? schedule.take(CampusEngine.interruptionSlot(run)).toList()
         : schedule;
     final byId = {for (final task in tasks) task.id: task};
     final counts = <String, int>{};
@@ -1428,7 +1447,7 @@ class _CampusPageState extends State<CampusPage> {
     });
     try {
       for (final (index, task) in reached.indexed) {
-        if (_skipScenes) break;
+        if (_skipScenes && !campusInteractionSteps.containsKey(task.id)) continue;
         final metric = task.course == null
             ? _say(
                 context,
@@ -1454,7 +1473,7 @@ class _CampusPageState extends State<CampusPage> {
         setState(() => _clearing!.add(task.id));
       }
       if (!_skipScenes && !reduced && reached.isNotEmpty) {
-        await Future<void>.delayed(campusEventDuration(270));
+        await Future<void>.delayed(_clearActionDuration);
       }
       if (mounted) await _send(event == null ? 'run' : 'reply', args);
     } finally {
@@ -1503,7 +1522,7 @@ class _CampusPageState extends State<CampusPage> {
             : _metrics[task.metric]!.$1)
         : ('course points', '课程分');
     final takeLabel = task.id.startsWith('outing:')
-        ? ('1 slot · ♥ +1', '相处 1 格 · ♥ +1')
+        ? ('$englishCost · ♡ +$cost', '相处 $cost 格 · ♡ +$cost')
         : event?.relationship?.action ??
             campusPunchlines[event?.id]?.take ??
             (event == null ? null : _eventAction(event.id));
@@ -1526,7 +1545,7 @@ class _CampusPageState extends State<CampusPage> {
     ];
     final card = Padding(
         key: ValueKey('timeline:${task.id}'),
-        padding: const EdgeInsets.only(bottom: 5),
+        padding: const EdgeInsets.only(bottom: 10),
         child: Material(
             color: checked ? tone.$3 : Colors.white,
             shape: RoundedRectangleBorder(
@@ -1561,14 +1580,14 @@ class _CampusPageState extends State<CampusPage> {
                                                     .titleLarge),
                                             const SizedBox(height: 8),
                                             for (final line in details)
-                                              Text(line),
+                                              Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(line)),
                                             Text(context.choose(
                                                 '$englishCost · +${task.points} $metricEn',
                                                 '$cost 格 · $metricZh +${task.points}')),
                                           ])))),
                           child: Padding(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 8),
+                                  horizontal: 12, vertical: 11),
                               child: Row(children: [
                                 Container(
                                     width: 32,
@@ -1591,9 +1610,9 @@ class _CampusPageState extends State<CampusPage> {
                                               .copyWith(
                                                   color: gameInk,
                                                   fontWeight: FontWeight.w900,
-                                                  fontSize: 15,
-                                                  height: 1.28)),
-                                      const SizedBox(height: 2),
+                                                  fontSize: 17,
+                                                  height: 1.35)),
+                                      const SizedBox(height: 5),
                                       Text(
                                           [
                                             if (isNew)
@@ -1608,9 +1627,9 @@ class _CampusPageState extends State<CampusPage> {
                                           ].join(' · '),
                                           style: TextStyle(
                                               color: tone.$2,
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w600)),
-                                      if (takeLabel != null)
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w500)),
+                                      if (takeLabel != null && _say(context, takeLabel) != name)
                                         Text(_say(context, takeLabel),
                                             style: const TextStyle(
                                                 color: softInk, fontSize: 12)),
@@ -1618,7 +1637,7 @@ class _CampusPageState extends State<CampusPage> {
                                         Padding(
                                             padding:
                                                 const EdgeInsets.only(top: 4),
-                                            child: Text(details.join(' · '),
+                                            child: Text(details.join('\n'),
                                                 style: const TextStyle(
                                                     color: softInk,
                                                     fontSize: 12))),
@@ -1650,7 +1669,7 @@ class _CampusPageState extends State<CampusPage> {
     return TweenAnimationBuilder<double>(
         key: ValueKey('timeline-motion:${task.id}'),
         tween: Tween(begin: 0, end: clearing ? 1 : 0),
-        duration: const Duration(milliseconds: 330),
+        duration: _clearActionDuration,
         curve: Curves.easeInOut,
         child: entry,
         builder: (_, t, child) => Stack(alignment: Alignment.center, children: [
@@ -1664,8 +1683,9 @@ class _CampusPageState extends State<CampusPage> {
                         opacity: 4 * t * (1 - t),
                         child: Transform.translate(
                             offset: Offset(0, -18 * t),
-                            child:
-                                Row(mainAxisSize: MainAxisSize.min, children: [
+                            child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(mainAxisSize: MainAxisSize.min, children: [
                               Icon(Icons.auto_awesome, color: tone.$2),
                               const SizedBox(width: 6),
                               Text(
@@ -1675,7 +1695,7 @@ class _CampusPageState extends State<CampusPage> {
                                       fontWeight: FontWeight.w900,
                                       fontSize: 20,
                                       color: tone.$2)),
-                            ])))),
+                            ]))))),
             ]));
   }
 
@@ -1836,7 +1856,6 @@ class _CampusPageState extends State<CampusPage> {
         !run.demo && run.week == 1 ? CampusEngine.sessionGrades(run) : null;
     final unlocked = grades == null ? const <String>[] : _newRoutes(grades);
     final event = run.messageId == null ? null : campusMessage(run);
-    final mini = campusMiniGameFor(run);
     final story = run.ledger
         .where((r) =>
             const {
@@ -1882,8 +1901,6 @@ class _CampusPageState extends State<CampusPage> {
           '同学们拿你画的例子解出了习题'),
       _ => null,
     };
-    final showMini = mini != null &&
-        !run.memories.contains('activity:${mini.id}:${run.round}');
     final complete =
         event != null && run.ledger.any((row) => row.$1 == event.id);
     final scene = campusPunchlines[event?.id];
@@ -1917,7 +1934,7 @@ class _CampusPageState extends State<CampusPage> {
       children: [
         CampusSceneCard(
           icon: Icons.celebration_outlined,
-          eventId: event?.id ?? mini?.id,
+          eventId: event?.id,
           eyebrow: _weekWhen(context, run),
           title: context.choose('Sunday recap', '周日小结'),
           message: diary,
@@ -1935,7 +1952,7 @@ class _CampusPageState extends State<CampusPage> {
             label: Text(next),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 14),
         for (final encounter in campusStudentEncounters(run))
           _studentConversation(encounter),
         for (final who in run.studentHistory.keys)
@@ -1950,28 +1967,13 @@ class _CampusPageState extends State<CampusPage> {
                         {'person': who, 'choice': choice}))),
         _requiredPanel(),
         if (storyNote != null) _Paper(color: _mint, child: Text(storyNote)),
-        if (showMini)
-          _Paper(
-            color: mini.snake ? _lilac : _mint,
-            child: ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(mini.snake ? Icons.sports_esports : Icons.vpn_key,
-                  color: seafoam),
-              title: Text(_say(context, mini.title),
-                  style: const TextStyle(fontWeight: FontWeight.w800)),
-              subtitle: Text(context.choose(
-                  'Tap to play · up to +3 Life', '点开玩一局 · 最多生活 +3')),
-              trailing: const Icon(Icons.play_arrow_rounded),
-              onTap: busy ? null : () => _playMiniGame(mini),
-            ),
-          ),
         if (event?.relationship case final relationship?)
           if (run.relationshipChange != 0)
             Padding(
                 padding: const EdgeInsets.only(top: 7),
                 child: Text(context.choose(
-                    '${relationship.contact.$1} · ♥ ${_signed(run.relationshipChange)}',
-                    '${relationship.contact.$2} · ♥ ${_signed(run.relationshipChange)}'))),
+                    '${relationship.contact.$1} · ♡ ${_signed(run.relationshipChange)}',
+                    '${relationship.contact.$2} · ♡ ${_signed(run.relationshipChange)}'))),
         if (scene != null && complete)
           Align(
             alignment: Alignment.centerLeft,
@@ -2023,21 +2025,12 @@ class _CampusPageState extends State<CampusPage> {
                       title: Text(_courseName(entry.key)),
                       trailing: Text('${entry.value}/100')),
               ]),
+        const SizedBox(height: 12),
+        Text(context.choose('Weekly breakdown', '本周明细'), style: sectionStyle(context)),
         for (final row in run.ledger) _ledgerRow(row, tasks),
         if (run.checkpoint != null) _rewindButton(),
       ],
     );
-  }
-
-  Future<void> _playMiniGame(CampusMiniGame game) async {
-    final answers = await showDialog<List<int>>(
-      context: context,
-      builder: (_) =>
-          CampusMiniGameDialog(game: game, variant: run.seed + run.round),
-    );
-    if (mounted && answers != null) {
-      await _send('activity', {'id': game.id, 'moves': answers});
-    }
   }
 
   Widget _rewindButton() => TextButton.icon(
@@ -2109,22 +2102,25 @@ class _CampusPageState extends State<CampusPage> {
 
   Widget _ledgerRow((String, String, int) row, List<CampusTask> tasks) {
     final (id, metric, value) = row;
+    final shown = metric == 'sanity' && !id.startsWith('activity:')
+        ? CampusEngine.weeklySanityPoints(run, value)
+        : value;
     return ListTile(
-        dense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 5),
-        leading:
-            Icon(_metrics[metric]!.$2, color: _metrics[metric]!.$3, size: 21),
-        title: Text(_reason(id, tasks)),
-        subtitle: value > 0 &&
-                (tasks.any((t) => t.id == id) || id.startsWith('routine:'))
-            ? Text(context.choose('✓ Handled', '✓ 已处理'),
-                style: const TextStyle(
-                    color: seafoam, fontWeight: FontWeight.w800))
-            : null,
-        trailing: value == 0 ? null : _ScoreBadge(value));
+        minVerticalPadding: 10,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 6),
+        leading: Icon(_metrics[metric]!.$2, color: _metrics[metric]!.$3, size: 21),
+        title: Text(_reason(id, tasks), style: campusHeading.copyWith(fontSize: 16)),
+        trailing: shown == 0 ? null : _ScoreBadge(shown));
   }
 
   String _reason(String id, List<CampusTask> tasks) {
+    if (id == 'sanity:study') return context.choose('Study and research', '学习与科研消耗');
+    if (id == 'sanity:workload') {
+      return context.choose('Sustained coursework and research', '课业与科研占用大半周');
+    }
+    if (id == 'sanity:peak') {
+      return context.choose('Midterms overlap with lab work', '期中与实验室任务撞期');
+    }
     if (id == 'deadline:checkpoint') {
       return context.choose('Required submission overdue', '必做提交逾期');
     }
@@ -2132,8 +2128,7 @@ class _CampusPageState extends State<CampusPage> {
       return context.choose('Coursework → rest combo', '作业后休息 · 连携加成');
     }
     if (id.startsWith('activity:')) {
-      final game = campusMiniGames[id.substring(9)];
-      if (game != null) return _say(context, game.title);
+      return context.choose('Past activity bonus', '旧存档活动奖励');
     }
     if (id == 'rest') return context.choose('Time set aside for rest', '留时间补觉');
     if (id == 'tired') return context.choose('No rest this week', '这周没留休息时间');
@@ -2164,7 +2159,7 @@ class _CampusPageState extends State<CampusPage> {
           '${_taskLabel(id.substring(5), tasks)} · deadline missed',
           '${_taskLabel(id.substring(5), tasks)} · 逾期');
     }
-    if (id.startsWith('affinity:')) return '♥';
+    if (id.startsWith('affinity:')) return '♡';
     if (id.startsWith('sample:')) {
       return context.choose('Previous experiment notes', '旧实验记录');
     }
@@ -2491,8 +2486,10 @@ class CampusStatus extends StatelessWidget {
                           reached: ending != CampusEnding.open)),
             ],
           )),
-      const SizedBox(height: 10),
-      Panel(
+      if (ending != null || summary.milestones.isNotEmpty)
+        const SizedBox(height: 10),
+      if (ending != null || summary.milestones.isNotEmpty)
+        Panel(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -2506,7 +2503,7 @@ class CampusStatus extends StatelessWidget {
               const SizedBox(height: 4),
               Text(_say(context, ending.detail)),
               const SizedBox(height: 9),
-              Text(
+              if (summary.milestones.isNotEmpty) Text(
                   summary.reached
                       ? context.choose('Starting goal reached', '开局目标已达成')
                       : context.choose('Starting goal progress', '开局目标完成进度'),
@@ -2515,7 +2512,7 @@ class CampusStatus extends StatelessWidget {
             const SizedBox(height: 6),
             for (final item in summary.milestones)
               Padding(
-                padding: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.only(bottom: 12),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -2535,8 +2532,8 @@ class CampusStatus extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(_say(context, item.label),
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w800)),
+                              style: campusHeading.copyWith(fontSize: 16)),
+                          const SizedBox(height: 4),
                           Text(_say(context, item.detail),
                               style: const TextStyle(color: softInk)),
                         ],
@@ -2569,8 +2566,8 @@ class CampusStatus extends StatelessWidget {
         children: [
           ListTile(
               title: Text(context.choose(
-                  'Energy is this week’s action slots (4–8). Rest restores slots for next week. Deadlines and working without rest cost Sanity.',
-                  'Energy 是本周行动格（4–8）。休息补回下周行动格；逾期和连续不休息会消耗理智。'))),
+                  'Energy is this week’s action slots (4–8). Rest restores slots for next week. Study and research use Sanity. Rest restores it.',
+                  '每周有 4–8 格行动时间。学习和科研消耗理智。休息能恢复理智和下周行动格。'))),
           ListTile(
               title: Text(context.choose(
                   'Every route counts. Research and Life are scaled by 32, Romance by 8, and Study above 75 by 20. A lead of at least 0.20 and at least 20% over second place gives a focused ending. Otherwise the ending is peaceful.',
@@ -2629,8 +2626,8 @@ const _keepsakes = {
   'poster': ('Research poster', '研究海报'),
   'sample': ('Previous experiment notes', '旧实验记录'),
   'replicatedSample': ('Replicated lab result', '复跑验证成果'),
-  'keepsake:sortRush': ('Garden maze', '花园迷宫'),
-  'keepsake:micEncore': ('Backstage arcade', '后台街机'),
+  'keepsake:sortRush': ('Club booth shift', '社团服务台'),
+  'keepsake:micEncore': ('Open mic soundcheck', '开放麦试音'),
   'keepsake:cultureBooth': ('Culture expo stall', '文化展摊位'),
   'mentor': ('Internship mentor', '实习导师'),
   'portfolio': ('Portfolio case', '作品集案例'),

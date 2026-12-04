@@ -16,6 +16,7 @@ class CampusRun {
   CampusRun(this.seed, {this.demo = false});
 
   CampusRun.fresh(this.seed) : demo = false {
+    goal = 'open';
     study = 60;
     dailyLife = 60;
     sanity = 60;
@@ -37,6 +38,68 @@ class CampusRun {
   Map<String, List<CampusRelationshipEpisode>> studentHistory = {};
   final Map<String, RelationshipCopy> professorEncounters = {};
 
+  final Map<String, String> _facultyNames = {};
+
+  RelationshipCopy instructor(String course) {
+    final custom = course == mentorCourse ? mentorName : null;
+    if (custom != null) return (custom, custom);
+    return _assignedFaculty(course);
+  }
+
+  RelationshipCopy get visitingProfessor {
+    final custom = relationships.contacts[CampusBond.mentor];
+    return custom == null ? _assignedFaculty('@visitor') : (custom, custom);
+  }
+
+  RelationshipCopy _assignedFaculty(String id) {
+    final name = _facultyNames.putIfAbsent(id, () {
+      const chineseFamily = ['沈', '梁', '许', '周', '林', '顾', '韩', '陆', '姚', '何'];
+      const chineseGiven = ['明远', '知夏', '予安', '清和', '思源', '书宁', '景行', '嘉言', '以南', '言秋'];
+      const given = ['Eleanor', 'Daniel', 'Amelia', 'Oliver', 'Priya', 'Leila', 'Sofia', 'Samuel', 'Aisha', 'Mateo'];
+      const family = ['Bennett', 'Morgan', 'Clarke', 'Patel', 'Haddad', 'Ortiz', 'Brooks', 'Reed', 'Costa', 'Rahman'];
+      final used = {..._facultyNames.values, if (mentorName != null) mentorName!,
+        ...relationships.contacts.values};
+      var first = seed;
+      for (final unit in id.codeUnits) {
+        first = (first * 31 + unit) & 0x7fffffff;
+      }
+      for (var attempt = 0; ; attempt++) {
+        final index = (first + 37 * attempt) % 200;
+        final row = index ~/ 2;
+        final name = index.isEven
+            ? '${chineseFamily[row ~/ 10]}${chineseGiven[row % 10]}'
+            : '${given[row ~/ 10]} ${family[row % 10]}';
+        if (!used.contains(name)) return name;
+        // Imported catalogs may have more instructors than the built-in roster.
+        if (attempt == 199) return '$name ($id)';
+      }
+    });
+    return (name, name);
+  }
+
+  RelationshipCopy _restoredContact(RelationshipCopy old) {
+    if (old == CampusBond.mentor.defaultContact) return _assignedFaculty('@visitor');
+    if (old == ('Research mentor', '科研导师')) return _assignedFaculty('@mentor');
+    const suffix = ' instructor';
+    if (old.$1.endsWith(suffix)) {
+      final course = old.$1.substring(0, old.$1.length - suffix.length);
+      if (old.$2 == '$course 任课老师') return instructor(course);
+    }
+    return old;
+  }
+
+  CampusRelationshipEpisode? _restoreEpisode(CampusRelationshipEpisode? event) {
+    if (event == null || event.bond != CampusBond.mentor) return event;
+    final old = event.contact;
+    final name = _restoredContact(old);
+    if (old == name) return event;
+    return CampusRelationshipEpisode(
+      id: event.id, bond: event.bond, contact: name, title: event.title,
+      message: (event.message.$1.replaceAll(old.$1, name.$1),
+                event.message.$2.replaceAll(old.$2, name.$2)),
+      action: event.action, success: event.success, affinity: event.affinity);
+  }
+
   void recordProfessor(CampusRelationshipEpisode? event) {
     if (event != null && event.bond == CampusBond.mentor) {
       professorEncounters['$round/${event.id}'] = event.contact;
@@ -44,11 +107,23 @@ class CampusRun {
   }
 
   void _restoreProfessors(Map<String, dynamic> json) {
+    final names = json['facultyNames'];
+    if (names is Map) {
+      _facultyNames.addAll({for (final entry in names.entries)
+        if (entry.key is String && entry.value is String)
+          entry.key as String: entry.value as String});
+    }
+    for (final course in {...transcript.keys, ...courses}) {
+      instructor(course);
+    }
+    pendingRelationship = _restoreEpisode(pendingRelationship);
+    facultyRequest = _restoreEpisode(facultyRequest);
+    completedCustomInvites.updateAll((_, e) => _restoreEpisode(e)!);
     final saved = json['professorEncounters'];
     if (saved is Map) {
       for (final row in saved.entries) {
         if (row.value case [final String en, final String zh]) {
-          professorEncounters[row.key as String] = (en, zh);
+          professorEncounters[row.key as String] = _restoredContact((en, zh));
         }
       }
     } else {
@@ -73,14 +148,15 @@ class CampusRun {
           memories.contains('lab:shared'));
 
   RelationshipCopy contact(CampusBond bond) {
-    if (bond != CampusBond.mentor || !memories.contains('lab:joined')) {
+    if (bond != CampusBond.mentor) {
       return relationships.contact(bond);
     }
+    if (!memories.contains('lab:joined')) return visitingProfessor;
     if (mentorName case final String name) return (name, name);
     if (mentorCourse case final String course) {
-      return ('$course instructor', '$course 任课老师');
+      return instructor(course);
     }
-    return ('Research mentor', '科研导师');
+    return _assignedFaculty('@mentor');
   }
 
   CampusRelationshipEpisode? facultyRequest;
@@ -119,6 +195,7 @@ class CampusRun {
   List<String> schedule = [];
   String? messageId;
   int? messageAp;
+  int? messageSlot;
   String? reply;
   List<(String, String, int)> ledger = [];
   Map<String, int>? lastMetricChange;
@@ -262,6 +339,7 @@ class CampusRun {
         ]
         ..schedule = List<String>.from(json['schedule'] as List)
         ..messageId = json['messageId'] as String?
+        ..messageSlot = (json['messageSlot'] as int?)?.clamp(1, 3)
         ..messageAp = json['messageAp'] as int?
         ..reply = json['reply'] as String?
         ..lastMetricChange =
@@ -296,6 +374,7 @@ class CampusRun {
         'researchTopic': researchTopic,
         'mentorCourse': mentorCourse,
         'mentorName': mentorName,
+        'facultyNames': Map<String, String>.of(_facultyNames),
         if (studentHistory.isNotEmpty)
           'studentHistory': {
             for (final e in studentHistory.entries)
@@ -345,6 +424,7 @@ class CampusRun {
         'schedule': schedule,
         'messageId': messageId,
         'messageAp': messageAp,
+        'messageSlot': messageSlot,
         'reply': reply,
         'lastMetricChange': lastMetricChange,
         'ledger': [

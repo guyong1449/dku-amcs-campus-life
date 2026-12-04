@@ -641,7 +641,7 @@ Iterable<CampusTask> campusPeerPlans(CampusRun run) sync* {
             'Dinner with ${name.$1} at ${place.$1}',
             '约${name.$2}去${place.$2}吃饭'
           ),
-          ('Meet at Dayu Bay after class · ♥ +1', '下课在大渔湾碰头 · ♥ +1'),
+          ('Meet at Dayu Bay after class · ♡ +1', '下课在大渔湾碰头 · ♡ +1'),
           'life',
           1,
           1);

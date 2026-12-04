@@ -161,7 +161,7 @@ class CampusSceneCard extends StatelessWidget {
                               color: _ink, height: 1.32, fontSize: 14));
                       if (trailing == null) return note;
                       if (MediaQuery.textScalerOf(context).scale(14) > 21 ||
-                          bounds.maxWidth < 270) {
+                          bounds.maxWidth < 340) {
                         return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [

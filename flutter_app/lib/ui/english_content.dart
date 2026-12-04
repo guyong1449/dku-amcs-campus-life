@@ -108,7 +108,7 @@ const englishContent = <String, String>{
   '睡眠': 'Sleep',
   '理智': 'Focus',
   '必修完成度': 'Required courses passed',
-  '本学期 GPA 预测': 'Projected term GPA',
+  '按当前进度折算 GPA': 'GPA at current progress',
   '总回合': 'Total rounds',
   '学业警告': 'Academic warnings',
   '实时线程监视器': 'Live Isolate Monitor',
@@ -162,13 +162,9 @@ const englishContent = <String, String>{
   '僵尸进程': 'Zombie processes',
   '子进程退出后，仍可能等待父进程收取退出状态。课程退掉后界面仍残留条目，是理解退出与回收是两步的类比。':
       'A child can finish while the parent still needs to collect its exit status. Think of a dropped course that still appears in the roster.',
-  '资料与设定': 'Sources and setting',
-  'DKU 官方 AMCS 页面提供课程方向与课号参考。游戏课表和角色台词为模拟设定，课堂对白均为虚构。':
-      'The official DKU AMCS page informs the tracks and course numbers. The game schedule and classroom dialogue are fictional.',
-  '操作系统概念参考 Operating Systems: Three Easy Pieces 与 Dart Isolates 文档。':
-      'OS concepts draw on Operating Systems: Three Easy Pieces and the Dart isolates guide.',
-  '已复制 DKU 专业资料链接': 'DKU program link copied',
-  '复制 DKU AMCS 参考链接': 'Copy DKU AMCS link',
+  '游戏课表': 'In-game timetable',
+  '在选课页查看本段课程、学分和先修条件，在成绩单查看已经修完的课程。':
+      'Registration shows courses, credits and prerequisites. Your transcript lists completed courses.',
   '先到先服务。按选课顺序优先完成队头，队尾可能饥饿。':
       'First come, first served. Earlier courses get priority, so the tail can starve.',
   '短作业优先。先给剩余工作量低的课程分配时间片。':
@@ -342,8 +338,8 @@ const englishContent = <String, String>{
       'Recheck the midterm against a threshold 10 percentage points higher.',
   '可以留在 AMCS 选 Track，或提前结束本局。':
       'Stay in AMCS to choose a track, or switch majors to end this run.',
-  '期中 GPA 预估达到 3.5，睡眠 +15；否则睡眠 −10。':
-      'Gain 15 sleep if your projected GPA is 3.5 or higher. Otherwise lose 10.',
+  '按当前进度折算 GPA 达到 3.5，睡眠 +15；否则睡眠 −10。':
+      'Gain 15 sleep if your GPA at current progress is 3.5 or higher. Otherwise lose 10.',
   '本回合最后 3 格 AP 被中断，休息恢复 2 睡眠。':
       'The final 3 AP slots are interrupted. Rest restores 2 sleep.',
   '加入开黑会消耗本回合最后 1 格 AP 和 5 睡眠。':
@@ -352,8 +348,8 @@ const englishContent = <String, String>{
       'Drop the first elective in the queue and cancel its AP this round.',
   '本回合所有课程的学习效率提高 20%。':
       'Study efficiency goes up 20% for all courses this round.',
-  '结算后可看 GPA 预测。有课程未达 40% 期中门槛时，睡眠 −10。':
-      'Check your GPA forecast after the round. Lose 10 sleep if any course is below 40%.',
+  '结算后可看按当前进度折算的 GPA。有课程未达 40% 期中门槛时，睡眠 −10。':
+      'Check your GPA at current progress after the round. Lose 10 sleep if any course is below 40%.',
   '在记忆库永久记录一条期中复习攻略。':
       'Record a permanent midterm study tip in the Memory Bank.',
   '优先级反转发生于高优先级任务依赖低优先级任务时。游戏用突然插入的 DDL 表现代办顺序被打乱的压力。':
