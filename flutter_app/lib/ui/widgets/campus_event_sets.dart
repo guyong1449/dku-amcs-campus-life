@@ -59,6 +59,20 @@ enum CampusSetting {
   screeningRoom,
   teachingLab,
   badmintonHall,
+  dormGaming,
+  groupGaming,
+  dormLounge,
+  stadiumStand,
+  deliveryLocker,
+  parcelDesk,
+  tieredCinema,
+  quietCarrels,
+  avLounge,
+  facultyMapOffice,
+  bayBalcony,
+  bayRoundRoom,
+  bayBikePath,
+  projectionStudio,
 }
 
 const _activitySpaces = <String, CampusSetting>{
@@ -104,6 +118,22 @@ const _activitySpaces = <String, CampusSetting>{
   'dataWalk': CampusSetting.computerClass,
   'boardgameTeach': CampusSetting.clubroom,
   'desk': CampusSetting.cubicles,
+  'dormCoop': CampusSetting.dormGaming,
+  'studyRoomCoop': CampusSetting.groupGaming,
+  'dormReplay': CampusSetting.dormLounge,
+  'homeMatch': CampusSetting.stadiumStand,
+  'noodlePickup': CampusSetting.deliveryLocker,
+  'tieredShorts': CampusSetting.tieredCinema,
+  'libraryCheckNotes': CampusSetting.quietCarrels,
+  'filmScoreRoom': CampusSetting.avLounge,
+  'officeMap': CampusSetting.facultyMapOffice,
+  'baySunset': CampusSetting.bayBalcony,
+  'bayBoardGame': CampusSetting.bayRoundRoom,
+  'bayRide': CampusSetting.bayBikePath,
+  'demoProjection': CampusSetting.projectionStudio,
+  'takeout': CampusSetting.deliveryLocker,
+  'parcelKit': CampusSetting.parcelDesk,
+  'online': CampusSetting.dormGaming,
   'rain': CampusSetting.teaRoom,
 };
 
@@ -163,7 +193,7 @@ CampusSetting eventSetting(CampusTask task) {
     return switch (id.split(':').last) {
       '0' => CampusSetting.cafe,
       '1' => CampusSetting.dining,
-      '2' => CampusSetting.lake,
+      '2' => CampusSetting.bayBikePath,
       '3' => CampusSetting.foodCart,
       '4' => CampusSetting.theatre,
       _ => CampusSetting.gallery
@@ -431,6 +461,20 @@ extension _EventSets on _EventPainter {
       case CampusSetting.mediaBooth:
       case CampusSetting.coveredWalk:
       case CampusSetting.catLane:
+      case CampusSetting.dormGaming:
+      case CampusSetting.groupGaming:
+      case CampusSetting.dormLounge:
+      case CampusSetting.stadiumStand:
+      case CampusSetting.parcelDesk:
+      case CampusSetting.deliveryLocker:
+      case CampusSetting.tieredCinema:
+      case CampusSetting.quietCarrels:
+      case CampusSetting.avLounge:
+      case CampusSetting.facultyMapOffice:
+      case CampusSetting.bayBalcony:
+      case CampusSetting.bayRoundRoom:
+      case CampusSetting.bayBikePath:
+      case CampusSetting.projectionStudio:
       case CampusSetting.treeAvenue:
       case CampusSetting.roofGarden:
       case CampusSetting.posterHall:

@@ -77,6 +77,8 @@ _Activity? _sceneActivity(
     String id, CampusSetting setting, EventAct act, String? source) {
   final edition = campusWorkshopEditions[id] ?? campusWorkshopEditions[source];
   if (edition != null) return _sceneActivity(edition.sceneSource!, setting, act, null);
+  final local = campusLocalOutings[id] ?? campusLocalOutings[source];
+  if (local != null) return _sceneActivity(local.sceneSource!, setting, act, null);
   final programme = campusProgrammes[id];
   if (programme != null) {
     if (id == 'studentFilm' || id == 'musicListening') return _Activity.audience;
@@ -253,9 +255,10 @@ extension _EventChoreography on _EventPainter {
     if (action == null) return false;
     final t = (timeline / _resultStart).clamp(0.0, 1.0);
     final beat = math.sin(t * math.pi * 4);
-    final workstation = {_Activity.compute, _Activity.compare, _Activity.debug, _Activity.model,
+    final homeGame = action == _Activity.arcadePlay && (setting == CampusSetting.dormGaming || setting == CampusSetting.groupGaming);
+    final workstation = homeGame || {_Activity.compute, _Activity.compare, _Activity.debug, _Activity.model,
       _Activity.contest, _Activity.submit, _Activity.revision, _Activity.accept, _Activity.mentor}.contains(action);
-    final seated = switch (action) {
+    final seated = homeGame || switch (action) {
       _Activity.write ||
       _Activity.peerReview ||
       _Activity.compute ||
@@ -307,7 +310,7 @@ extension _EventChoreography on _EventPainter {
       _Activity.write,
       _Activity.catMeet
     }.contains(action);
-    final atTable = action.family == _ActivityFamily.academic ||
+    final atTable = homeGame || action.family == _ActivityFamily.academic ||
         {
           _Activity.booth,
           _Activity.packBooth,
@@ -327,6 +330,7 @@ extension _EventChoreography on _EventPainter {
       x = 108;
       fx = 192;
     }
+    if (action == _Activity.pickup) x = 118;
     if (action == _Activity.cart) {
       x = 145;
       fx = 191;
@@ -402,7 +406,7 @@ extension _EventChoreography on _EventPainter {
       final other = swapRoles ? !atRight : atRight;
       final anchor = atRight ? fx : x;
       final waiting = atRight ? rightWaiting : leftWaiting;
-      final fixed = outdoor ||
+      final fixed = outdoor || action == _Activity.pickup ||
           workstation ||
           action == _Activity.catMeet ||
           action == _Activity.piano ||
@@ -453,7 +457,7 @@ extension _EventChoreography on _EventPainter {
     // Items in use appear only once their owners can reach them.
     // Meals are already set on the table while a diner approaches.
     if (!outdoor &&
-        action != _Activity.piano &&
+        action != _Activity.piano && !homeGame && action != _Activity.pickup &&
         action != _Activity.catMeet &&
         t < arrival) {
       if ({

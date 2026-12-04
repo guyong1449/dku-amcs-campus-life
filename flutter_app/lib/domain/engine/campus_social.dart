@@ -35,6 +35,10 @@ const campusPeers = <String, CampusPeer>{
 
 typedef PeerMeeting = ({List<String> people, CampusCopy greeting});
 const _meetings = <String, PeerMeeting>{
+  'homeMatch': (people: ['che','zhou'], greeting: ('Coming to the next match?', '下周那场你也来吗？到时候给你留个位子')),
+  'tieredShorts': (people: ['maya','yan'], greeting: ('Did you catch the last shot?', '最后那个镜头你看清了吗？我还想再看一遍')),
+  'bayBoardGame': (people: ['zhou','he'], greeting: ('Same table next time?', '下次还来这桌吗？我把开局的时间发你')),
+  'studyRoomCoop': (people: ['che','maya'], greeting: ('Shall I send you the room code next time?', '下次我们联机，我也把房间号发你？')),
   'photoCrit': (people: ['yan','he'], greeting: ('Can I see the other crop?', '刚才另一版照片能发我看看吗？')),
   'openRehearsal': (people: ['maya','zhou'], greeting: ('Which line got lost in the chorus?', '合唱进来的时候，你也没听清那句吗？')),
   'posterWalk': (people: ['che','he'], greeting: ('Did you get a picture of that chart?', '你拍到刚才那张图了吗？我还想再看看')),

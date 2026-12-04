@@ -10,6 +10,7 @@ part 'campus_seasons.dart';
 part 'campus_coursework.dart';
 part 'campus_programmes.dart';
 part 'campus_workshops.dart';
+part 'campus_local_outings.dart';
 
 typedef CampusCopy = (String, String);
 typedef CampusOffer = ({
@@ -497,7 +498,7 @@ const campusEventResults = <String, CampusCopy>{
   'ac': ("The resident assistant helped me readjust it, and after I sat in my room a bit, the air coming out was finally warm.", "宿管帮我重新调了一下，我回屋坐了会儿，出来的风总算热了。"),
   'innovation': ("My teammate and I read the abstract through from the top, fixed one awkward sentence, and got it in before the deadline.", "我和队友把摘要从头念了一遍，顺手改掉一句拗口的，赶在截止前交了上去。"),
   'boardLost': ("My sticker was still on the bottom of the board at Lost and Found, so it really is mine.", "失物招领板子底下贴着我那张贴纸，这板子确实是我的。"),
-  'takeout': ("I sent the restaurant a photo of the pickup rack first, and once they said they were on it, I went to the cafeteria for a hot bowl.", "我先拍了张取餐架的照片发给店家，他们回了个“马上处理”，我就去食堂吃了碗热乎的。"),
+  'takeout': ("I sent the restaurant a photo of the empty locker first, and once they said they were on it, I went to the cafeteria for a hot bowl.", "我先拍了张空柜格的照片发给店家，他们回了个“马上处理”，我就去食堂吃了碗热乎的。"),
   'washer': ("I asked in the floor chat who had left their clothes in the washer, and the person upstairs came down and took them out.", "我在楼层群里喊了一句“谁的衣服还在洗衣机里”，楼上同学很快下来把衣服收走了。"),
   'dryer': ("I hung the wet hoodie on the back of a chair, pulled on a dry one and headed to the cafeteria just in time for dinner.", "我拎起卫衣挂到椅背上，换了件干的就往食堂走，正好赶上饭点。"),
   'dinner': ("I shut my laptop and went over, and they had my usual dish already on the table.", "我把电脑一合就过去了，他们连我爱点的菜都已经摆好。"),
@@ -742,8 +743,8 @@ const _messageSeeds = <(String, CampusCopy, CampusCopy, String)>[
   ),
   (
     'takeout',
-    ('My noodles vanished', '我的面不在外卖架上'),
-    ("The pickup photo clearly shows my noodles, but I checked the shelf twice and they're not there.", "取餐照片里那碗面明明摆着，我在架子上翻了两遍，就是没有"),
+    ('My locker was empty', '外卖柜开了，面呢'),
+    ("I entered the pickup code. The locker door opened, but the compartment was empty.", "我输完取餐码，柜门开了。里面空空的，我又低头对了一遍柜号"),
     'life'
   ),
   (
@@ -1310,6 +1311,7 @@ bool campusPeak(CampusRun run) =>
 
 final campusRouteTasks = Map<String, CampusTask>.unmodifiable({
   ...campusWorkshopEditions,
+  ...campusLocalOutings,
   ..._fixedRouteTasks,
 });
 
@@ -1548,6 +1550,7 @@ List<CampusTask> campusStoryTasks(CampusRun run) {
     ...campusSeasonPlans(run),
     ...campusProgrammePlans(run),
     ...campusWorkshopPlans(run),
+    ...campusLocalPlans(run),
     if (research != null &&
         (run.goal != 'open' || run.round >= 3 || m.contains('lab:contact')))
       campusRouteTasks[research]!
@@ -2008,4 +2011,5 @@ Iterable<(CampusCopy, CampusTask)> campusActivityIndex() sync* {
   for (final t in campusWorkshopEditions.values) {
     yield (('Campus workshops', '随机工作坊'), t);
   }
+  for (final t in campusLocalOutings.values) { yield (('Around campus', '校园内外'),t); }
 }

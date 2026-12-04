@@ -11,6 +11,10 @@ extension _SocialActions on _EventPainter {
     final mid = (left + right) / 2;
     switch (action) {
       case 'audience':
+        if ({CampusSetting.tieredCinema, CampusSetting.screeningRoom, CampusSetting.avLounge, CampusSetting.mediaClass, CampusSetting.hybridForum}.contains(setting)) {
+          // The film or sound display is already part of this room.
+          break;
+        }
         // Small stage and a compact audience row leave the scene open.
         box(c, 130, 102, 40, 12, 2, const Color(0xff825c70));
         dot(c, 150, 94, 4, const Color(0xffffd6ad));
@@ -76,6 +80,15 @@ extension _SocialActions on _EventPainter {
           dot(c, left + 19, 109, 7, const Color(0xffffefb1));
         }
       case 'booth':
+        if (setting == CampusSetting.parcelDesk) {
+          // The club carton stays on the packing table as the tape is drawn across its seam.
+          box(c,mid-14,106,28,16,1.4,wood);
+          line(c,mid-14,109,mid+13,109,_ink,.8);
+          box(c,mid-14,107,3+24*t,3,.5,paper);
+          box(c,mid-9,113,7,5,.5,paper);
+          outline(c,Path()..addOval(Rect.fromCircle(center:Offset(mid+18,118),radius:3)),accent,1.6);
+          break;
+        }
         box(c, mid - 15, 108, 24, 13, 1, paper);
         line(c, mid - 10, 112, mid + 5, 112, const Color(0xff89a494), 1);
         line(c, mid - 10, 116, mid + 2, 116, const Color(0xff89a494), 1);
@@ -100,6 +113,16 @@ extension _SocialActions on _EventPainter {
             const Color(0xfffaf3de));
         dot(c, mid + 19 + pulse.abs() * 3, 110, 1, _ink);
       case 'arcadePlay':
+        if (setting == CampusSetting.dormGaming || setting == CampusSetting.groupGaming) {
+          // Two seats share a screen mounted on the table; both controllers stay in reach.
+          box(c,mid-17,96,34,19,1.5,_ink);box(c,mid-15,98,30,15,.7,const Color(0xffa8cbbd));
+          line(c,mid,115,mid,120,wood,2);box(c,mid-6,119,12,2,1,_ink);
+          for(var i=0;i<4;i++){box(c,mid-13+i*7,108-(i%2)*3,6,1.6,.4,wood);}
+          dot(c,mid-9+12*t,105-pulse*1.8,1.5,_campusBlue);dot(c,mid+10-8*t,104-pulse,1.5,accent);
+          for(final pos in [left+9,right-9]){box(c,pos-4,118,8,4,1.8,_ink);dot(c,pos-1.5,119.6,.6,paper);dot(c,pos+1.7,119.6,.6,accent);}
+          break;
+        }
+
         box(c, mid - 22, 78, 44, 34, 4, const Color(0xff544968));
         box(c, mid - 18, 81, 36, 24, 2, const Color(0xffb8dfc4));
         line(c, mid - 13, 99, mid - 6, 91, const Color(0xff6976a0), 2);

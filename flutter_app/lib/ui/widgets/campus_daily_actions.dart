@@ -55,18 +55,23 @@ extension _DailyActions on _EventPainter {
           line(c, 217, 72 + i * 5.0, 224, 68 + i * 5.0, blue, 1);
         }
       case 'pickup':
-        box(c, 218, 90, 55, 54, 2, const Color(0xffc5aa78));
-        for (var i = 0; i < 3; i++) {
-          box(c, 222, 98 + i * 14.0, 47, 3, 1, wood);
-          box(c, 228, 91 + i * 14.0, 26, 11, 2, cream);
+        // The retrieval panel and opening compartment are one physical unit.
+        const ax = 134.0, ay = 103.0;
+        box(c, ax-5, 94, 58, 48, 2, blue);
+        box(c, ax-2,ay-2,33,26,1,_ink);
+        final open=Curves.easeOut.transform(((t-.33)/.27).clamp(0.0,1.0));
+        final carried=Curves.easeInOut.transform(((t-.63)/.30).clamp(0.0,1.0));
+        if (id=='noodlePickup' && open>.1) {
+          final bx=ax+8-17*carried, by=ay+9+5*carried;
+          box(c,bx,by,13,13,1.2,wood);
+          outline(c,Path()..moveTo(bx+3,by)..quadraticBezierTo(bx+6,by-9,bx+10,by),cream,1.3);
+          box(c,bx+4,by+3,4,5,.5,cream);
         }
-        box(c, 129, 111, 28, 30, 2, const Color(0xffbd8050));
-        line(c, 134, 112, 136, 106, cream, 2);
-        line(c, 152, 112, 150, 106, cream, 2);
-        box(c, 161, 105, 27, 19, 2, const Color(0xfffff7de));
-        line(c, 166, 111, 183, 111, green, 1);
-        line(c, 166, 116, 179, 116, green, 1);
-        dot(c, 173, 122, 2.3, orange);
+        final door=Path()..moveTo(ax,ay)..lineTo(ax+29*(1-open),ay-5*open)..lineTo(ax+29*(1-open),ay+22-5*open)..lineTo(ax,ay+22)..close();
+        fill(c,door,cream);outline(c,door,_ink,1);
+        box(c,ax+33,100,12,15,1,_ink);box(c,ax+35,102,8,9,1,open>.5?green:cream);
+        for(var i=0;i<6;i++){dot(c,ax+35+(i%3)*3,119+(i~/3)*3,1,cream);}
+        box(c,ax-4,132,56,9,1,blue);
       case 'phone':
         box(c, x + (x < 150 ? 9 : -20), 102, 12, 21, 3,
             const Color(0xff3c4954));

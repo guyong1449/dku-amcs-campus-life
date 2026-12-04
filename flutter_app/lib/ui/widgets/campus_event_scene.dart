@@ -238,7 +238,7 @@ class CampusEventScene extends StatelessWidget {
                             progress: value,
                             reduced: reduced)
                     ])),
-                if (task.id.startsWith('classroom:') || campusWorkshopEditions.containsKey(task.id))
+                if (task.id.startsWith('classroom:') || campusWorkshopEditions.containsKey(task.id) || campusLocalOutings.containsKey(task.id))
                   Padding(padding: const EdgeInsets.fromLTRB(12, 7, 12, 9),
                       child: Text(context.choose(task.detail.$1, task.detail.$2),
                           style: const TextStyle(fontSize: 13, height: 1.35,

@@ -136,7 +136,7 @@ CampusNpcStyle campusSceneNpc(CampusRun? run, CampusTask task,
     if (peer != null) return campusPersonStyle(run, 'peer:$peer');
   }
   final bond = task.contactBond;
-  final visitor = task.id == 'profLunch' ||
+  final visitor = task.id == 'officeMap' || task.id == 'profLunch' ||
       task.id == 'profCoffee' ||
       task.id.startsWith('facultyCustom:');
   final professor = visitor ||

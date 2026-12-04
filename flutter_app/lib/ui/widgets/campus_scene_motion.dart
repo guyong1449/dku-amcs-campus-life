@@ -29,7 +29,7 @@ enum CampusFloor {
 }
 
 CampusFloor campusFloorFor(CampusSetting setting) => switch (setting) {
-      CampusSetting.shanghai || CampusSetting.hangzhou => CampusFloor.promenade,
+      CampusSetting.bayBikePath || CampusSetting.bayBalcony || CampusSetting.shanghai || CampusSetting.hangzhou => CampusFloor.promenade,
       CampusSetting.lake => CampusFloor.lakeside,
       CampusSetting.pool => CampusFloor.poolDeck,
       CampusSetting.coveredWalk ||
@@ -49,6 +49,18 @@ CampusFloor campusFloorFor(CampusSetting setting) => switch (setting) {
       CampusSetting.gallery ||
       CampusSetting.lecture =>
         CampusFloor.stage,
+      CampusSetting.dormGaming ||
+      CampusSetting.groupGaming ||
+      CampusSetting.dormLounge ||
+      CampusSetting.stadiumStand ||
+      CampusSetting.deliveryLocker ||
+      CampusSetting.parcelDesk ||
+      CampusSetting.tieredCinema ||
+      CampusSetting.quietCarrels ||
+      CampusSetting.avLounge ||
+      CampusSetting.facultyMapOffice ||
+      CampusSetting.bayRoundRoom ||
+      CampusSetting.projectionStudio ||
       CampusSetting.teachingLab ||
       CampusSetting.badmintonHall ||
       CampusSetting.computerClass ||
