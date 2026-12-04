@@ -64,19 +64,14 @@ extension _SocialActions on _EventPainter {
         line(c, mid - 9, 103, mid - 1, 94, const Color(0xff79a08b), 2);
         line(c, mid - 1, 94, mid + 8, 103, const Color(0xff79a08b), 2);
         dot(c, mid + 5, 92, 2, accent);
-        line(c, mid - 20, 91, mid - 13, 91, const Color(0xffdca27d), 3);
-        line(c, mid + 20, 91, mid + 13, 91, const Color(0xffdca27d), 3);
       case 'viewPhoto':
         box(c, mid - 22, 83, 44, 31, 2, wood);
         box(c, mid - 18, 87, 36, 23, 1, paper);
         line(c, mid - 14, 105, mid - 5, 94, const Color(0xff79a08b), 2);
         dot(c, mid + 8, 94, 3, accent);
-        line(c, left + 6, 112, mid - 5, 101, const Color(0xffdca27d), 2);
-        dot(c, mid - 5, 101, 2, const Color(0xffdca27d));
       case 'portrait':
         box(c, left + 10, 104, 17, 11, 2, const Color(0xff4c5963));
         dot(c, left + 19, 109, 4, const Color(0xffa9d2d0));
-        line(c, left + 27, 110, right - 10, 112, const Color(0xffdca27d), 2);
         if (t > .46 && t < .55) {
           dot(c, left + 19, 109, 7, const Color(0xffffefb1));
         }
@@ -84,8 +79,6 @@ extension _SocialActions on _EventPainter {
         box(c, mid - 15, 108, 24, 13, 1, paper);
         line(c, mid - 10, 112, mid + 5, 112, const Color(0xff89a494), 1);
         line(c, mid - 10, 116, mid + 2, 116, const Color(0xff89a494), 1);
-        line(c, left + 8, 116, mid - 12, 113, const Color(0xffdca27d), 2);
-        line(c, right - 8, 116, mid + 10, 113, const Color(0xffdca27d), 2);
       case 'packBooth':
         box(c, mid - 34, 111, 24, 5, 2, const Color(0xff79958b));
         line(c, mid - 10, 112, mid - 2, 120 + pulse.abs(), accent, 2);
@@ -98,8 +91,6 @@ extension _SocialActions on _EventPainter {
           line(c, mid - 12, 106 + i * 4.0, mid + 9, 106 + i * 4.0,
               const Color(0xff87978a), 1);
         }
-        line(c, left + 9, 119, mid - 15, 112, const Color(0xffdca27d), 2);
-        line(c, right - 9, 118, mid + 12, 112, const Color(0xffdca27d), 2);
       case 'gameTable':
         box(c, mid - 25, 115, 50, 4, 2, const Color(0xff6f967e));
         for (var i = 0; i < 3; i++) {
@@ -133,8 +124,6 @@ extension _SocialActions on _EventPainter {
           for (var i = 0; i < 4; i++) {
             dot(c, mid - 7 + i * 6.0, 117, 1.4, accent);
           }
-          line(c, left + 5, 117, mid - 9, 117, const Color(0xffdca27d), 2);
-          line(c, right - 5, 117, mid + 6, 118, const Color(0xffdca27d), 2);
         } else {
           oval(c, mid, 117, 23, 5, const Color(0xffcf9660));
           line(c, left + 8, 124, mid - 3, 117, const Color(0xfff4e8cf), 1.5);
@@ -143,8 +132,6 @@ extension _SocialActions on _EventPainter {
       case 'drink':
         box(c, mid - 5, 107, 11, 16, 2, const Color(0xff8dc1ae));
         line(c, mid + 1, 107, mid + 4, 100, paper, 1.4);
-        line(c, left + 8, 117, mid - 3, 113, const Color(0xffdca27d), 2);
-        line(c, right - 8, 117, mid + 3, 113, const Color(0xffdca27d), 2);
       case 'cart':
         final pass =
             Curves.easeInOut.transform(((t - .35) / .45).clamp(0.0, 1.0));
@@ -265,8 +252,6 @@ extension _SocialActions on _EventPainter {
         box(c, mid + 1, 101, 13, 18, 2, const Color(0xffdca27d));
         dot(c, mid - 5, 109, 2, const Color(0xffffe6ad));
         dot(c, mid + 8, 107, 2, const Color(0xffffe6ad));
-        line(c, left + 8, 117, mid - 9, 114, const Color(0xffdca27d), 2);
-        line(c, right - 8, 117, mid + 10, 112, const Color(0xffdca27d), 2);
     }
   }
 }

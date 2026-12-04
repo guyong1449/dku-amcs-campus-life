@@ -1764,6 +1764,12 @@ const campusRouteTasks = <String, CampusTask>{
   ...extraClubs,
   ...campusVisits,
   ...festivalTasks,
+  'trackLaps': CampusTask('trackLaps', ('A few laps before dinner', '晚饭前去操场跑两圈'),
+      ('Take the outside lane at an easy pace.', '沿着外圈慢慢跑，跑完正好去吃饭'), 'life', 1, 1),
+  'campusCatPlay': CampusTask(
+      'campusCatPlay', ('Sit with the campus cat', '去树荫下逗猫'),
+      ('A tabby is watching a fallen leaf on the path.', '小路边的猫正盯着一片落叶，我蹲下来陪它玩一会儿'),
+      'life', 1, 1),
   'clubMusical': CampusTask(
       'clubMusical',
       ('See the student musical', '去看音乐剧'),
@@ -2037,6 +2043,8 @@ List<CampusTask> campusStoryTasks(CampusRun run) {
     if (run.round % 3 == 2)
       campusRouteTasks[
           clubActivities[(run.seed + run.round ~/ 3) % clubActivities.length]]!,
+    if ((run.seed + run.round) % 3 == 0) campusRouteTasks['campusCatPlay']!,
+    if ((run.seed + run.round) % 3 == 1) campusRouteTasks['trackLaps']!,
     for (final id in {
       if (run.round >= 3)
         extraClubs.keys

@@ -476,6 +476,12 @@ typedef StudentEncounter = ({
   CampusCopy title,
   CampusCopy greeting
 });
+String? campusActivityPeer(CampusRun run, String source) {
+  final meeting = _meetings[source];
+  if (meeting == null) return null;
+  return meeting.people[(run.seed + run.round ~/ 8) % meeting.people.length];
+}
+
 Iterable<StudentEncounter> campusStudentEncounters(CampusRun run) sync* {
   if (run.demo ||
       run.phase != CampusPhase.receipt ||
@@ -486,8 +492,7 @@ Iterable<StudentEncounter> campusStudentEncounters(CampusRun run) sync* {
     if (gain <= 0) continue;
     final meeting = _meetings[source];
     if (meeting != null) {
-      final who =
-          meeting.people[(run.seed + run.round ~/ 8) % meeting.people.length];
+      final who = campusActivityPeer(run, source)!;
       yield (
         id: 'meet:${run.round}:$source',
         person: who,

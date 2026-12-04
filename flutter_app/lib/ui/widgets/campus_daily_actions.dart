@@ -140,7 +140,6 @@ extension _DailyActions on _EventPainter {
         }
         box(c, x + 7, 108, 17, 23, 4, const Color(0xffe6f2dd));
         box(c, x + 6, 106, 19, 5, 2, orange);
-        line(c, x + 19, 110, 190, 112, skin, 2.3);
         glyph(c, Icons.water_drop_rounded, x + 19, 103, 9, blue);
       case 'picnic':
         c.save();
@@ -169,7 +168,6 @@ extension _DailyActions on _EventPainter {
         dot(c, 175, 109, 5, const Color(0xffd97f70));
         c.restore();
       case 'tour':
-        final fold = math.sin(t * math.pi) * 2;
         fill(
             c,
             Path()
@@ -185,8 +183,6 @@ extension _DailyActions on _EventPainter {
         line(c, x + 10, 125, x + 19, 122, blue, 1.5);
         line(c, x + 19, 122, x + 28, 126, blue, 1.5);
         dot(c, x + 28, 125, 1.8, orange);
-        line(c, x + 4, 127, x + 10, 128, skin, 2.5);
-        line(c, x + 13, 125, x + 24 + fold, 123, skin, 2);
       case 'sportsWatch':
         box(c, 102, 77, 96, 27, 3, const Color(0xff4d625f));
         box(c, 107, 81, 86, 19, 2, const Color(0xffdce8cf));
@@ -220,18 +216,50 @@ extension _DailyActions on _EventPainter {
         line(c, 143, 121, 174, 99, green, 2);
         glyph(c, Icons.place_rounded, 174, 98, 12, orange);
       case 'catMeet':
-        // Keep the chair to the side; the approaching student remains unobstructed.
-        box(c, 219, 113, 44, 7, 1, wood);
-        line(c, 225, 119, 222, 144, wood, 3);
-        line(c, 257, 119, 260, 144, wood, 3);
-        line(c, 223, 102, 223, 116, wood, 3);
-        line(c, 259, 102, 259, 116, wood, 3);
-        oval(c, 241, 103, 28, 18, const Color(0xffc08a5a));
-        oval(c, 238, 99, 7, 8, const Color(0xffc08a5a));
-        oval(c, 248, 99, 7, 8, const Color(0xffc08a5a));
-        line(c, 234, 109, 249, 109, const Color(0xff926344), 1.2);
-        glyph(c, Icons.favorite_rounded, 210, 93 - pulse.abs(), 9,
-            const Color(0xffd47b81));
+        final asleep = id == 'cat';
+        final cx = asleep ? 210.0 : 197.0;
+        final cy = asleep ? 124.0 : 141.0;
+        const fur = Color(0xffbd8559), stripes = Color(0xff715044);
+        if (asleep) {
+          box(c, 189, 132, 41, 4, 2, wood);
+          for (final leg in [192.0, 225.0]) {
+            line(c, leg, 136, leg, 147, wood, 2.4);
+          }
+        }
+        final breath = math.sin(t * math.pi * 4) * .55;
+        oval(c, cx, cy + 1, 22, 13 + breath, fur);
+        final hx = cx - 8, hy = cy - 5 + breath;
+        oval(c, hx, hy, 13, 11, fur);
+        for (final s in [-1.0, 1.0]) {
+          fill(
+              c,
+              Path()
+                ..moveTo(hx + s * 5.8, hy - 2)
+                ..lineTo(hx + s * 5.8, hy - 8)
+                ..lineTo(hx + s * 1.8, hy - 4)
+                ..close(),
+              fur);
+          if (asleep) {
+            line(c, hx + s * 2.7 - 1.1, hy, hx + s * 2.7 + 1.1, hy + .25,
+                stripes, .85);
+          } else {
+            dot(c, hx + s * 2.6, hy, 1.05, stripes);
+          }
+        }
+        dot(c, hx, hy + 2, 1, const Color(0xff965f55));
+        outline(
+            c,
+            Path()
+              ..moveTo(cx + 8, cy + 3)
+              ..quadraticBezierTo(
+                  cx + 19, cy + 4, cx + 14, cy - 6 + breath * 2),
+            stripes,
+            2.8);
+        if (!asleep) {
+          final leafX = cx - 17 + 3 * math.sin(t * math.pi * 4);
+          oval(c, leafX, cy + 5, 5, 2, green);
+          line(c, cx - 4, cy + 4, cx - 10 - pulse.abs() * 2, cy + 5, fur, 2.8);
+        }
       case 'find':
         box(c, 214, 88, 57, 51, 3, const Color(0xff778a78));
         box(c, 220, 94, 45, 39, 1, cream);
@@ -247,17 +275,7 @@ extension _DailyActions on _EventPainter {
                     ? Icons.key_rounded
                     : Icons.vpn_key_rounded;
         glyph(c, icon, 161, 135 - phase * 13, 19, const Color(0xffdda544));
-        line(c, x + 7, 108, 149, 129, skin, 2);
         glyph(c, Icons.search_rounded, x + 12, 105, 11, blue);
-      case 'restRain':
-        glyph(c, Icons.cloud_rounded, 235, 68, 42, const Color(0xff849ba0));
-        for (var i = 0; i < 5; i++) {
-          line(c, 221 + i * 10.0, 83, 217 + i * 10.0, 93, blue, 1.4);
-        }
-        line(c, x + 7, 108, x + 24, 99, green, 2);
-        oval(c, x + 26, 97, 23, 6, orange);
-        line(c, x + 27, 97, x + 29, 101, wood, 1.2);
-        glyph(c, Icons.umbrella_rounded, 173, 100, 16, const Color(0xff637c89));
       case 'countdown':
         box(c, 112, 68, 76, 37, 3, const Color(0xff4b5d5d));
         box(c, 117, 73, 66, 27, 2, const Color(0xffe5efcf));
@@ -265,7 +283,6 @@ extension _DailyActions on _EventPainter {
         glyph(c, seconds == 0 ? Icons.celebration_rounded : Icons.timer_rounded,
             150, 86, 20, seconds == 0 ? orange : green);
         dot(c, 150, 90, 2.2, const Color(0xff53675a));
-        line(c, x + 7, 108, 143, 96, skin, 2);
       case 'ride':
         for (final rider in [x, fx]) {
           final cx = rider - 13;

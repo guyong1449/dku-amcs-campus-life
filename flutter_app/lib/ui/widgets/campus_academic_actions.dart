@@ -6,11 +6,8 @@ extension _AcademicActions on _EventPainter {
     const paper = Color(0xfffff5d8);
     const ink = Color(0xff354840);
     const teal = Color(0xff4b8d7d);
-    const skin = Color(0xffd8957f);
     final pulse = math.sin(t * math.pi * 8);
     final step = (t * 7).floor();
-    void hand(double hx, double hy, {Color color = skin}) =>
-        oval(c, hx, hy, 5, 3.2, color);
     void sheet(double sx, double sy, double w, double h) {
       box(c, sx, sy, w, h, 1, const Color(0xffd7c9a9));
       box(c, sx + 1, sy - 1, w - 2, h - 2, 0, paper);
@@ -31,7 +28,6 @@ extension _AcademicActions on _EventPainter {
         }
         line(c, x + 7, 122 + pulse * .3, 141 + (step % 3) * 2.0, 120,
             const Color(0xffb4774e), 1.3);
-        hand(141 + (step % 3) * 2.0, 120);
       case 'peerReview':
         sheet(132, 118, 32, 9);
         final shift = math.sin(t * math.pi * 2) * 12;
@@ -39,8 +35,6 @@ extension _AcademicActions on _EventPainter {
         for (var i = 0; i < 3; i++) {
           line(c, 136, 120 + i * 2.0, 157, 120 + i * 2.0, teal, .7);
         }
-        hand(106 + shift, 119);
-        hand(163 - shift * .25, 119);
       case 'compute':
         screen(127, 106, 45, 22);
         box(c, 122, 128, 54, 2, 1, ink);
@@ -48,8 +42,6 @@ extension _AcademicActions on _EventPainter {
           line(c, 131 + i * 4.0, 114 + (step % 2), 133 + i * 4.0,
               114 + (step % 2), teal, 1);
         }
-        hand(136 + (step % 3) * 2.0, 125);
-        hand(171, 120, color: const Color(0xffcf987f));
       case 'compare':
         screen(116, 104, 69, 28);
         line(c, 150, 107, 150, 128, const Color(0xff8fa69a), .8);
@@ -74,7 +66,6 @@ extension _AcademicActions on _EventPainter {
             bad ? const Color(0xffc16d59) : teal);
         box(c, 132, 118, 26, 2, 1, teal);
         if (!bad) glyph(c, Icons.check_rounded, 163, 116, 10, teal);
-        hand(143 + (step % 2) * 3.0, 126);
       case 'present':
         box(c, 121, 91, 58, 34, 2, ink);
         box(c, 124, 94, 52, 28, 1, const Color(0xfff7f0d9));
@@ -82,23 +73,17 @@ extension _AcademicActions on _EventPainter {
         for (var i = 0; i < reveal; i++) {
           box(c, 130, 99 + i * 4.0, 14 + i * 5.0, 1.5, .5, teal);
         }
-        line(c, x + 8, 120, 136, 108, skin, 1.4);
-        hand(136, 108);
       case 'listen':
         sheet(130, 119, 32, 8);
         for (var i = 0; i < 3; i++) {
           line(c, 133, 121 + i * 2.0, 153, 121 + i * 2.0, teal, .7);
         }
-        hand(141 + (step % 2) * 3.0, 120);
         glyph(c, Icons.volume_up_rounded, 191, 92, 12, const Color(0xff748c7c));
       case 'ask':
         sheet(145, 119, 28, 8);
         for (var i = 0; i < 2; i++) {
           line(c, 149, 121 + i * 2.0, 165, 121 + i * 2.0, teal, .7);
         }
-        line(c, x + 4, 120, x + 5, 99 - pulse.abs() * 2, skin, 2);
-        hand(x + 5, 98 - pulse.abs() * 2);
-        hand(fx - 9, 120, color: const Color(0xffcf987f));
       case 'poster':
         box(c, 109, 83, 83, 43, 1, ink);
         box(c, 112, 86, 77, 37, 0, paper);
@@ -108,9 +93,6 @@ extension _AcademicActions on _EventPainter {
           line(c, 118 + i * 21.0, 111, 132 + i * 21.0, 111,
               const Color(0xff8a9785), 1);
         }
-        line(c, x + 8, 121, 130, 98 + (step % 2) * 3.0, skin, 1.4);
-        hand(130, 98 + (step % 2) * 3.0);
-        hand(190, 120, color: const Color(0xffcf987f));
       case 'submit':
         screen(126, 106, 43, 22);
         box(c, 132, 112, 16, 2, 1, teal);
@@ -122,7 +104,6 @@ extension _AcademicActions on _EventPainter {
           glyph(c, Icons.check_circle_rounded, 160, 101, 11, teal);
           line(c, 151, 107, 169, 107, teal, 1);
         }
-        hand(154, 123);
       case 'revision':
         sheet(128, 110, 43, 17);
         for (var i = 0; i < 3; i++) {
@@ -145,16 +126,11 @@ extension _AcademicActions on _EventPainter {
                 const Color(0xffe1b95d));
           }
         }
-        hand(162, 116);
       case 'mentor':
         screen(129, 106, 43, 22);
         for (var i = 0; i < 3; i++) {
           line(c, 134, 112 + i * 4.0, 150 + i * 3.0, 112 + i * 4.0, teal, 1);
         }
-        line(c, fx - 8, 119, 153, 115 + pulse * .2, const Color(0xffcf987f),
-            1.4);
-        hand(153, 115);
-        hand(139 + step % 3 * 2.0, 126);
       case 'contest':
         sheet(105, 113, 24, 12);
         for (var i = 0; i < 3; i++) {
@@ -166,7 +142,6 @@ extension _AcademicActions on _EventPainter {
         }
         box(c, 179, 98, 18, 10, 2, const Color(0xfffff1c9));
         glyph(c, Icons.timer_rounded, 188, 103, 8, const Color(0xffbd7958));
-        hand(160 + step % 3 * 2.0, 127);
       case 'model':
         sheet(111, 115, 29, 10);
         for (var i = 0; i < 3; i++) {
@@ -176,7 +151,6 @@ extension _AcademicActions on _EventPainter {
         for (var i = 0; i < 3; i++) {
           box(c, 155, 112 + i * 4.0, 7 + ((step + i) % 3) * 3.0, 1.5, .5, teal);
         }
-        hand(163 + step % 2 * 2.0, 127);
       case 'interview':
         box(c, 132, 115, 19, 12, 1, const Color(0xffb6a27f));
         sheet(134, 116, 15, 9);
@@ -185,14 +159,9 @@ extension _AcademicActions on _EventPainter {
         }
         line(c, x + 7, 122, 141 + step % 2 * 2.0, 119, const Color(0xffad7651),
             1.2);
-        hand(141 + step % 2 * 2.0, 119);
         glyph(c, Icons.mic_rounded, 177, 115, 11, const Color(0xff77928a));
       case 'meet':
         sheet(137, 118, 27, 8);
-        line(c, x + 7, 120, 146, 119, skin, 1.5);
-        line(c, fx - 7, 120, 154, 119, const Color(0xffcf987f), 1.5);
-        hand(147 + pulse * .3, 119);
-        hand(153 - pulse * .3, 119, color: const Color(0xffcf987f));
         if (t > .55) {
           glyph(c, Icons.person_add_alt_1_rounded, 201, 105, 10, teal);
         }
@@ -216,7 +185,6 @@ extension _AcademicActions on _EventPainter {
               ][i]);
           if (assembled) dot(c, px + 4, 111 + (i % 2) * 4.0, 1, paper);
         }
-        hand(132 + (step % 4) * 10.0, 119);
     }
   }
 }

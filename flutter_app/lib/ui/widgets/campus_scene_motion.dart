@@ -32,6 +32,12 @@ CampusFloor campusFloorFor(CampusSetting setting) => switch (setting) {
       CampusSetting.shanghai || CampusSetting.hangzhou => CampusFloor.promenade,
       CampusSetting.lake => CampusFloor.lakeside,
       CampusSetting.pool => CampusFloor.poolDeck,
+      CampusSetting.coveredWalk ||
+      CampusSetting.catLane ||
+      CampusSetting.treeAvenue ||
+      CampusSetting.sportsLawn ||
+      CampusSetting.campusGate ||
+      CampusSetting.roofGarden ||
       CampusSetting.courtyard => CampusFloor.courtyard,
       CampusSetting.track => CampusFloor.track,
       CampusSetting.nyuQiantan ||
@@ -43,6 +49,21 @@ CampusFloor campusFloorFor(CampusSetting setting) => switch (setting) {
       CampusSetting.gallery ||
       CampusSetting.lecture =>
         CampusFloor.stage,
+      CampusSetting.tieredHall ||
+      CampusSetting.seminarRoom ||
+      CampusSetting.facultyOffice ||
+      CampusSetting.cubicles ||
+      CampusSetting.atrium ||
+      CampusSetting.readingWindows ||
+      CampusSetting.teamStudy ||
+      CampusSetting.digitalHub ||
+      CampusSetting.printCorner ||
+      CampusSetting.mediaBooth ||
+      CampusSetting.posterHall ||
+      CampusSetting.innovationStudio ||
+      CampusSetting.backstage ||
+      CampusSetting.readingSteps ||
+      CampusSetting.teaRoom ||
       CampusSetting.library ||
       CampusSetting.pizzeria ||
       CampusSetting.chicken ||

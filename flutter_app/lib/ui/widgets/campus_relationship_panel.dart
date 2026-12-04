@@ -346,6 +346,22 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
                 ]))));
   }
 
+  void _visitClass(BuildContext context, String course) {
+    final instructor = run.instructor(course);
+    final title = context.choose('$course with ${instructor.$1}', '$course · ${instructor.$2}上课');
+    final task = CampusTask('classroom:$course', (title, title), ('', ''), 'academic', 0, 0, course: course);
+    showDialog<void>(context: context, builder: (dialog) {
+      void close() {
+        if (ModalRoute.of(dialog)?.isCurrent == true) Navigator.of(dialog).pop();
+      }
+      return Dialog(child: CampusEventScene(
+          task: task, title: title, reward: context.choose('Class dismissed', '下课啦'),
+          appearance: controller.save!.appearance, npc: campusSceneNpc(run, task),
+          index: 0,total: 1, reduced: MediaQuery.disableAnimationsOf(dialog),
+          onEnd: close,onSkip: close));
+    });
+  }
+
   void _details(BuildContext context, CampusBond bond, String name, String? role,
       int points, List<CampusRelationshipEpisode> episodes, String personKey, RelationshipCopy? teachingNote) {
     showModalBottomSheet<void>(
@@ -376,6 +392,14 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
                       Text(name, style: sectionStyle(sheet)),
                       const SizedBox(height: 6),
                       if (role != null) Text(role),
+                      if (personKey.startsWith('professor:'))
+                        for (final course in run.courses)
+                          if ('professor:${run.instructor(course).$2}' == personKey)
+                            TextButton.icon(
+                              icon: const Icon(Icons.co_present_outlined),
+                              label: Text(sheet.choose('Visit $course class', '去听 $course 的课')),
+                              onPressed: () => _visitClass(sheet, course),
+                            ),
                       _hearts(sheet, points),
                       if (teachingNote != null) ...[
                         const SizedBox(height: 16),

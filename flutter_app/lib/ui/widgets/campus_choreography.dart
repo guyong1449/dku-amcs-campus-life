@@ -62,7 +62,6 @@ enum _Activity {
   exchange(_ActivityFamily.daily),
   catMeet(_ActivityFamily.daily),
   find(_ActivityFamily.daily),
-  restRain(_ActivityFamily.daily),
   countdown(_ActivityFamily.daily),
   ride(_ActivityFamily.daily),
   piano(_ActivityFamily.special),
@@ -213,17 +212,17 @@ _Activity? _sceneActivity(
     'xjtluCup' => _Activity.sportsWatch,
     'shanghaiDay' || 'hangzhouDay' || 'wuhanVisit' => _Activity.travelPhoto,
     'wuhanExchange' => _Activity.exchange,
-    'cat' => _Activity.catMeet,
+    'cat' || 'campusCatPlay' => _Activity.catMeet,
     'commonsMaze' ||
     'sortRush' ||
     'boardLost' ||
     'greenTrail' =>
       _Activity.find,
-    'rain' => _Activity.restRain,
+    'rain' => _Activity.drink,
     'countdown' => _Activity.countdown,
     'mayDay' => _Activity.ride,
     'club' => _Activity.piano,
-    'fridayRun' => _Activity.jog,
+    'fridayRun' || 'trackLaps' => _Activity.jog,
     'midAutumn' => _Activity.riddle,
     'halloween' => _Activity.watchScare,
     _ => switch (act) {
@@ -380,13 +379,22 @@ extension _EventChoreography on _EventPainter {
         }
       }
     }
+    // Screens, poster stands and the volunteer counter sit behind the actors.
+    if (action.family == _ActivityFamily.academic) {
+      _drawAcademicAction(c, action.name, t, x, fx);
+    }
+    if (action == _Activity.volunteerRun) {
+      _drawDailyAction(c, action.name, t, x, fx);
+    }
     for (final atRight in [true, false]) {
       if (solo && atRight) continue;
       final other = swapRoles ? !atRight : atRight;
       final anchor = atRight ? fx : x;
       final waiting = atRight ? rightWaiting : leftWaiting;
-      final fixed =
-          outdoor || action == _Activity.piano || action == _Activity.riddle;
+      final fixed = outdoor ||
+          action == _Activity.catMeet ||
+          action == _Activity.piano ||
+          action == _Activity.riddle;
       // Use only the clear near-side floor, keeping every shoe outside table legs.
       final start = waiting || fixed
           ? 0.0
@@ -407,6 +415,13 @@ extension _EventChoreography on _EventPainter {
       final forward =
           action == _Activity.ride || jog && entrance.walkDirection > 0;
       final face = outdoor ? forward : !atRight;
+      final crouch = id == 'campusCatPlay';
+      c.save();
+      if (crouch) {
+        c.translate(footX, y);
+        c.scale(1, .83 + .015 * beat);
+        c.translate(-footX, -y);
+      }
       runner(
           c,
           Offset(footX, y),
@@ -417,13 +432,18 @@ extension _EventChoreography on _EventPainter {
           other ? companion ?? character : character,
           bond: other ? bond : null,
           castFriend: other && companion != null,
-          seated: (seated && (waiting || fixed || a >= 1)) ||
+          seated: crouch ||
+              (seated && (waiting || fixed || a >= 1)) ||
               action == _Activity.piano && !atRight,
           gesture: moving ? 0 : 1.5 + beat * 1.5);
+      c.restore();
     }
     // Items in use appear only once their owners can reach them.
     // Meals are already set on the table while a diner approaches.
-    if (!outdoor && action != _Activity.piano && t < arrival) {
+    if (!outdoor &&
+        action != _Activity.piano &&
+        action != _Activity.catMeet &&
+        t < arrival) {
       if ({
         _Activity.pizza,
         _Activity.eat,
@@ -441,7 +461,7 @@ extension _EventChoreography on _EventPainter {
     }
     switch (action.family) {
       case _ActivityFamily.academic:
-        _drawAcademicAction(c, action.name, t, x, fx);
+        break;
       case _ActivityFamily.social:
         if (action == _Activity.chicken || id.startsWith('dining:')) {
           _drawCampusDish(
@@ -454,13 +474,13 @@ extension _EventChoreography on _EventPainter {
           _drawSocialAction(c, action.name, t, x, fx);
         }
       case _ActivityFamily.daily:
-        _drawDailyAction(c, action.name, t, x, fx);
+        if (action != _Activity.volunteerRun) {
+          _drawDailyAction(c, action.name, t, x, fx);
+        }
       case _ActivityFamily.special:
         if (action == _Activity.piano) {
           for (final shift in [0.0, 5.0]) {
             final key = x + 12 + shift + beat * 1.4;
-            line(c, x + 5, 119, key, 113 + beat * .8, const Color(0xff528b78),
-                3.5);
             oval(c, key + 1, 113 + beat * .8, 4, 2.8, const Color(0xffebbf9b));
           }
           if (t > .44 && t < .80) {
