@@ -347,36 +347,30 @@ const campusRoutePointsMinimum = 24;
 
 enum CampusEnding {
   research(
-    ('The result I can explain', '这组结果，我讲得清楚'),
-    (
-      'Research ≥ 24, a baseline, a controlled comparison and a result I shared.',
-      '科研 ≥ 24，完成基线、对照实验和成果分享。'
-    ),
+    ('One more experiment', '我还想再跑一组实验'),
+    ('Research stood out most in my campus record.', '这些周里，我的科研积累最突出。'),
   ),
   academic(
-    ('A course worth the climb', '我拿下了目标课'),
-    (
-      'Study ≥ 75, GPA ≥ 3.50, and my target course passed.',
-      '学业 ≥ 75、GPA ≥ 3.50，并且通过了目标课。'
-    ),
+    ('The questions I kept working on', '我最放不下的是那些题'),
+    ('My recent academic effort stood out most.', '这些周里，我在课业上的投入最突出。'),
   ),
   life(
     ('People I’ll keep in touch with', '以后也会联系的人'),
-    (
-      'Life ≥ 24, two kinds of campus stories and a follow-up invitation.',
-      '生活 ≥ 24、两类校园经历，并赴过一次后续邀约。'
-    ),
+    ('Campus life stood out most in my record.', '这些周里，校园生活最突出。'),
   ),
   romance(
-    ('Our first weekend together', '这个周末，和你一起'),
+    ('The time we made for each other', '我把时间留给了你'),
     (
-      'We met, spent time together and both chose to be a couple.',
-      '从第一次认识到单独约会，我们都愿意正式交往。'
+      'The time I spent getting closer to someone stood out most.',
+      '回头看这段校园生活，我最在意的是和对方相处的时光。'
     ),
   ),
   balanced(
     ('A week that felt like mine', '这种校园生活刚刚好'),
-    ('All six final stats are at least zero.', '六项最终数值都达到 0 或以上。'),
+    (
+      'My time was spread across campus life, without one clear focus.',
+      '六项数值均非负，几条路线之间没有明显偏向。'
+    ),
   ),
   open(
     ('The next page is mine', '下一页由我来写'),
@@ -392,42 +386,16 @@ enum CampusEnding {
 }
 
 CampusEnding campusEnding(GameCatalog catalog, CampusRun run) {
-  final research =
-      run.research >= campusRoutePointsMinimum && campusHasResearchStory(run);
-  final academic = run.study >= campusStudyEndingMinimum &&
-      (campusGpa(catalog, run) ?? 0) >= 3.50 &&
-      campusPassed(run, campusTargetCourse(run));
-  final life = run.life >= campusRoutePointsMinimum &&
-      campusDistinctLifeStories(run).length >= campusLifeStoryMinimum &&
-      campusHasLifeFollowUp(run);
-  final romance =
-      campusDateSteps.keys.every((id) => run.memories.contains('met:$id'));
-  // Compare each eligible route in units of its own target, not raw points.
-  final candidates = [
-    if (research)
-      (
-        CampusEnding.research,
-        run.research / campusRoutePointsMinimum,
-        'research'
-      ),
-    if (academic)
-      (CampusEnding.academic, run.study / campusStudyEndingMinimum, 'gpa'),
-    if (life) (CampusEnding.life, run.life / campusRoutePointsMinimum, 'life'),
-    if (romance)
-      (
-        CampusEnding.romance,
-        run.metrics['romance']! / (2 * campusDateSteps.length),
-        'romance'
-      ),
-  ];
-  if (candidates.isNotEmpty) {
-    return candidates
-        .reduce((best, next) =>
-            next.$2 > best.$2 || (next.$2 == best.$2 && next.$3 == run.goal)
-                ? next
-                : best)
-        .$1;
-  }
+  // Use integer units (1/160 of the reference scale) for exact boundary ties.
+  // Routine coursework is already included in Study; only study above 75 counts.
+  final scores = [
+    (CampusEnding.research, run.research * 5),
+    (CampusEnding.life, run.life * 5),
+    (CampusEnding.academic, (run.study - 75).clamp(0, 25) * 8),
+    (CampusEnding.romance, run.metrics['romance']! * 20),
+  ]..sort((a, b) => b.$2.compareTo(a.$2));
+  final lead = scores[0].$2 - scores[1].$2;
+  if (lead >= 32 && lead * 5 >= scores[1].$2) return scores.first.$1;
   return campusIsBalanced(run) ? CampusEnding.balanced : CampusEnding.open;
 }
 
@@ -524,8 +492,8 @@ CampusRouteSummary campusRouteSummary(GameCatalog catalog, CampusRun run) {
             'lab:baseline',
             ('Record the baseline', '跑完并记录基线'),
             (
-              'Use the same dataset and hardware for both runs.',
-              '固定数据、硬件和批大小，记下吞吐和延迟。'
+              'Hold the evaluation conditions constant and record the reference result.',
+              '固定评测条件，记下参照结果和你要观察的指标。'
             )
           ),
           (
@@ -563,6 +531,24 @@ CampusRouteSummary campusRouteSummary(GameCatalog catalog, CampusRun run) {
           ),
           done: hasResearchStory,
         ),
+        (
+          id: 'topic',
+          label: ('Investigate my own question', '验证自己填写的研究问题'),
+          detail: run.researchTopic == null
+              ? (
+                  'Enter your research direction in the weekly plan.',
+                  '在周计划中填写自己的研究方向。'
+                )
+              : (run.researchTopic!, run.researchTopic!),
+          done: run.memories.contains('work:topicExperiment'),
+        ),
+        for (final id in campusPaperStages)
+          (
+            id: id,
+            label: campusRouteTasks[id]!.title,
+            detail: campusRouteTasks[id]!.detail,
+            done: run.memories.contains('work:$id')
+          ),
       ],
     'romance' => <CampusMilestone>[
         for (final step in campusDateSteps.entries)

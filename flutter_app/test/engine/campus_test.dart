@@ -95,9 +95,12 @@ void main() {
             {'reply': 'skip', 'draft': CampusEngine.suggested(run, 'skip')});
       }
       expect(replay(save).campus!.memories, contains(flag));
+      if (id == 'visit') expect(run.hasResearchMentor, isFalse);
+      if (id == 'pilot') expect(replay(save).campus!.hasResearchMentor, isTrue);
     }
     expect(run.memories, containsAll(['labEvidence', 'researchShared']));
-    expect(campusStoryTasks(run).any((t) => t.metric == 'research'), isFalse);
+    expect(
+        campusStoryTasks(run).map((t) => t.id), isNot(contains('paperDraft')));
   });
 
   test('a full primary course requires another pick or a backup', () {
@@ -210,34 +213,138 @@ void main() {
     expect(restored.sanity, 5);
   });
 
-  test('stats and saved results route to distinct endings', () {
-    final run = CampusRun(43)..track = 'cs';
+  test(
+      'endings follow a clear lead without milestones, tie breaks or a starting goal bias',
+      () {
+    final run = CampusRun(43)..goal = 'gpa';
     expect(campusEnding(catalog, run), CampusEnding.balanced);
-    run
-      ..research = 24
-      ..memories = ['lab:baseline', 'lab:compared', 'researchShared']
-      ..goal = 'research';
+    run.research = 9;
     expect(campusEnding(catalog, run), CampusEnding.research);
-    run
-      ..goal = 'life'
-      ..life = 24
-      ..memories.addAll(['holiday', 'roommate', 'lifeFollowUp']);
+    run.life = 10;
+    expect(campusEnding(catalog, run), CampusEnding.balanced);
+    run.life = 18;
     expect(campusEnding(catalog, run), CampusEnding.life);
-    run
-      ..goal = 'gpa'
-      ..study = 88
-      ..transcript = {'CS306': 95};
+    run.relationships.affinity[CampusBond.romance] = 7;
+    expect(campusEnding(catalog, run), CampusEnding.romance);
+    run.study = 100;
     expect(campusEnding(catalog, run), CampusEnding.academic);
-    run.goal = 'balanced';
-    expect(campusEnding(catalog, run), CampusEnding.academic);
-    run.research = 48;
+    run.life = 100;
+    run.research = 101;
+    expect(campusEnding(catalog, run), CampusEnding.balanced);
+    run.research = 120;
     expect(campusEnding(catalog, run), CampusEnding.research);
-    run.goal = 'research';
-    run.life = 72;
-    expect(campusEnding(catalog, run), CampusEnding.life);
-    run.memories.addAll(['deadline:1', 'deadline:2']);
-    run.sanity = 0;
-    expect(campusEnding(catalog, run), CampusEnding.life);
+    run.life = 120;
+    expect(campusEnding(catalog, run), CampusEnding.balanced);
+  });
+
+  for (final topic in ['我的研究问题：Can we do better?', '组合优化']) {
+    test('a full career can publish, present and mentor after $topic', () {
+      var save = send(GameSave(), 'start', {'seed': 43, 'goal': 'research'});
+      var weeks = 0;
+      while (save.campus!.phase != CampusPhase.finale && weeks < 21) {
+        final run = save.campus!;
+        switch (run.phase) {
+          case CampusPhase.enroll:
+            final offer = campusOffer(run);
+            send(save, 'enroll', {
+              'main': offer.choices.first,
+              'backup': offer.choices.skip(1).firstOrNull
+            });
+          case CampusPhase.plan:
+            if (run.memories.contains('lab:contact') &&
+                run.researchTopic == null) {
+              send(save, 'researchSetup', {
+                'topic': topic,
+                'course': run.mentorCourse,
+                'mentor': '许老师'
+              });
+            }
+            final work = campusStoryTasks(run)
+                .where((t) => t.metric == 'research' && t.id != 'labUpdate')
+                .toList();
+            if (work.isNotEmpty && campusPaperStages.contains(work.first.id)) {
+              expect(work.first.title.$2, contains(topic));
+            }
+            final draft = work.isEmpty
+                ? <String>[]
+                : List.filled(work.first.ap, work.first.id);
+            send(save, 'run', {'strategy': 'fcfs', 'draft': draft});
+          case CampusPhase.message:
+            send(save, 'reply', {
+              'reply': 'skip',
+              'draft': CampusEngine.suggested(run, 'skip')
+            });
+          case CampusPhase.receipt:
+            weeks++;
+            send(save, 'next', {'quick': true});
+          case CampusPhase.sessionEnd:
+            send(save, 'next');
+          case CampusPhase.track:
+            send(save, 'track', {'track': 'cs'});
+          case CampusPhase.summer:
+            send(save, 'summer', {'path': 'personal'});
+          case CampusPhase.finale:
+            break;
+        }
+        save = replay(save);
+      }
+      expect(weeks, 20);
+      expect(save.campus!.researchTopic, topic);
+      expect(save.campus!.contact(CampusBond.mentor).$2, '许老师');
+      expect(
+          save.campus!.memories,
+          containsAll([
+            'work:topicExperiment',
+            'paper:accepted',
+            for (final id in campusPaperStages) 'work:$id'
+          ]));
+      expect(campusEnding(catalog, save.campus!), CampusEnding.research);
+    });
+  }
+
+  test(
+      'balanced students can initiate outings, spend real time and keep the same diary after reload',
+      () {
+    final save = send(GameSave(), 'start', {'seed': 2, 'goal': 'balanced'});
+    final run = save.campus!
+      ..session = 3
+      ..phase = CampusPhase.plan
+      ..courses = ['CS101']
+      ..progress = {'CS101': 65};
+    // Meet the future partner through a normal interruption on the peaceful path.
+    send(save, 'run', {'strategy': 'fcfs', 'draft': <String>[]});
+    expect(run.messageId, 'dateMeet');
+    send(save, 'reply', {
+      'reply': 'take',
+      'draft': ['dateMeet', 'dateMeet']
+    });
+    expect(run.metrics['romance'], 2);
+    send(save, 'next', {'quick': true});
+    final outing = campusOutings(run)
+        .lastWhere((t) => t.contactBond == CampusBond.romance);
+    expect(outing.ap, greaterThan(1));
+    final before = run.metrics['romance']!;
+    final work = CampusEngine.tasks(run);
+    final preview = CampusEngine.metricChanges(
+        run, CampusEngine.outcome(run, work, [outing.id]));
+    expect(preview['romance'], 1);
+    send(save, 'run', {
+      'strategy': 'fcfs',
+      'draft': [outing.id]
+    });
+    if (run.phase == CampusPhase.message) {
+      send(save, 'reply',
+          {'reply': 'skip', 'draft': CampusEngine.suggested(run, 'skip')});
+    }
+    expect(run.schedule.where((s) => s == outing.id), hasLength(1));
+    expect(run.metrics['romance'], before + 1);
+    final saved = replay(save).campus!;
+    final diary = campusSharedEpisodes(saved, CampusBond.romance).first;
+    expect(diary.id, outing.id);
+    expect(diary.success.$2, contains('实际相处 1 格 · ♥ +1'));
+    expect(() => send(save, 'reply', {'reply': 'skip', 'draft': <String>[]}),
+        throwsFormatException);
+    expect(run.metrics['romance'], before + 1);
   });
 
   test('student name survives reload and remains separate from the player', () {
@@ -929,6 +1036,11 @@ void main() {
       ..goal = 'research'
       ..research = 28
       ..memories = ['lab:baseline', 'lab:compared', 'summerSrs', 'poster'];
+    expect(campusRouteSummary(catalog, researchRun).reached, isFalse);
+    researchRun.memories.addAll([
+      'work:topicExperiment',
+      for (final id in campusPaperStages) 'work:$id'
+    ]);
     expect(campusRouteSummary(catalog, researchRun).reached, isTrue);
     researchRun
       ..research = 35
@@ -955,7 +1067,7 @@ void main() {
       ..goal = 'balanced'
       ..track = 'math'
       ..research = 0
-      ..life = 12
+      ..life = 2
       ..transcript = {'MATH308': 91}
       ..memories = ['project', 'roommate', 'sample'];
     final balanced = campusRouteSummary(catalog, balancedRun);

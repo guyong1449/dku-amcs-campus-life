@@ -14,7 +14,14 @@ const cardLine = Color(0xffd3cbb8);
 
 final appTheme = ThemeData(
   brightness: Brightness.light,
-  fontFamily: 'CampusRounded',
+  fontFamily: 'sans-serif',
+  textTheme: const TextTheme(
+    titleLarge: TextStyle(fontFamily: 'CampusRounded', letterSpacing: 0),
+    headlineSmall: TextStyle(fontFamily: 'CampusRounded', letterSpacing: 0),
+    bodyLarge: TextStyle(letterSpacing: 0, wordSpacing: 0, height: 1.32),
+    bodyMedium: TextStyle(letterSpacing: 0, wordSpacing: 0, height: 1.32),
+    bodySmall: TextStyle(letterSpacing: 0, wordSpacing: 0, height: 1.30),
+  ),
   colorScheme: const ColorScheme.light(
     primary: seafoam,
     onPrimary: panelInk,
@@ -97,7 +104,7 @@ class TextBlock extends StatelessWidget {
           GameText(title, style: sectionStyle(context)),
           const SizedBox(height: 7),
           GameText(description,
-              style: const TextStyle(color: softInk, height: 1.45)),
+              style: const TextStyle(color: softInk, height: 1.32)),
         ],
       );
 }

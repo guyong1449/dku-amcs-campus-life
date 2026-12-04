@@ -306,12 +306,12 @@ const _goalSubtitles = {
     '选定目标专业课，提前解决先修，把 GPA 守在 3.50 以上。'
   ),
   'research': (
-    'Benchmark a baseline, test one change and explain the results at a lab meeting.',
-    '先跑基线，固定评测条件做对照，再把差异带去组会。'
+    'Benchmark a baseline, explore a question, publish the work, present it and mentor a newcomer.',
+    '写下自己想研究的问题，做实验、写论文、参会，再带新人复现。'
   ),
   'romance': (
     'Meet someone on campus, make time for dates and decide how you feel.',
-    '在校园里认识对方，留出时间见面，决定要不要正式交往。'
+    '在校园里认识对方，约出去散步、逛夜市或做陶艺，再决定要不要正式交往。'
   ),
   'life': (
     'Join events I genuinely like and collect distinct campus stories.',
@@ -1133,7 +1133,84 @@ class _CampusPageState extends State<CampusPage> {
   int _total(List<(String, String, int)> rows, String key) =>
       rows.where((row) => row.$2 == key).fold(0, (sum, row) => sum + row.$3);
 
-  void _toggleTask(CampusTask task, int cost) {
+  Future<bool> _researchSetup() async {
+    final courses = campusMentorCourses(run);
+    String topic = run.researchTopic ?? '';
+    String? course = run.mentorCourse ?? courses.firstOrNull;
+    String mentor =
+        run.mentorName ?? run.relationships.contacts[CampusBond.mentor] ?? '';
+    final pinned = campusLabMember(run) && run.mentorCourse != null;
+    if (pinned) mentor = run.mentorName ?? '';
+    final result = await showDialog<Map<String, dynamic>>(
+        context: context,
+        builder: (sheet) => StatefulBuilder(
+            builder: (sheet, refresh) => AlertDialog(
+                  title: Text(sheet.choose('My research direction', '我的研究方向')),
+                  content: SingleChildScrollView(
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    TextFormField(
+                        key: const ValueKey('research-topic'),
+                        initialValue: topic,
+                        autofocus: topic.isEmpty,
+                        maxLength: 80,
+                        maxLines: 2,
+                        decoration: InputDecoration(
+                            labelText: sheet.choose(
+                                'What would you like to study?', '你想研究什么？')),
+                        onChanged: (v) => refresh(() => topic = v)),
+                    if (!pinned && courses.isNotEmpty) ...[
+                      DropdownButtonFormField<String>(
+                          value: course,
+                          isExpanded: true,
+                          decoration: InputDecoration(
+                              labelText: sheet.choose(
+                                  'Instructor’s course', '导师所授课程')),
+                          items: [
+                            for (final id in courses)
+                              DropdownMenuItem(
+                                  value: id,
+                                  child: Text(_shortCode(id),
+                                      overflow: TextOverflow.ellipsis))
+                          ],
+                          onChanged: (v) => refresh(() => course = v)),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                          initialValue: mentor,
+                          maxLength: 24,
+                          decoration: InputDecoration(
+                              labelText: sheet.choose(
+                                  'Instructor name (optional)', '老师姓名（可选）')),
+                          onChanged: (v) => mentor = v),
+                    ] else if (pinned)
+                      Text(
+                          '${_shortCode(course!)} · ${_say(sheet, run.contact(CampusBond.mentor))}'),
+                  ])),
+                  actions: [
+                    TextButton(
+                        onPressed: () => Navigator.pop(sheet),
+                        child: Text(sheet.choose('Cancel', '取消'))),
+                    FilledButton(
+                        onPressed: relationshipText(topic, 80) == null
+                            ? null
+                            : () => Navigator.pop(sheet, {
+                                  'topic': topic.trim(),
+                                  'course': course,
+                                  'mentor': mentor.trim()
+                                }),
+                        child: Text(sheet.choose('Save', '保存'))),
+                  ],
+                )));
+    if (result == null || !mounted) return false;
+    return _send('researchSetup', result);
+  }
+
+  Future<void> _toggleTask(CampusTask task, int cost) async {
+    if (task.id == 'visit' &&
+        _selected[task.id] == null &&
+        run.researchTopic == null) {
+      if (!await _researchSetup() || !mounted) return;
+    }
+
     final next = {..._selected};
     if (next[task.id] == cost) {
       next.remove(task.id);
@@ -1267,6 +1344,15 @@ class _CampusPageState extends State<CampusPage> {
             ]),
           ]),
       children: [
+        if (!run.demo &&
+            (run.memories.contains('lab:contact') || campusLabMember(run)))
+          ListTile(
+              leading: const Icon(Icons.edit_note),
+              title: Text(run.researchTopic ??
+                  context.choose('Enter my research direction', '填写我的研究方向')),
+              onTap: busy || run.memories.contains('work:topicExperiment')
+                  ? null
+                  : _researchSetup),
         for (final task in taskOrder)
           if (locked.where((id) => id == task.id).length < task.ap)
             _eventRow(
@@ -1385,15 +1471,18 @@ class _CampusPageState extends State<CampusPage> {
     final (metricEn, metricZh) = task.course == null
         ? _metrics[task.metric]!.$1
         : ('course points', '课程分');
-    final takeLabel = event?.relationship?.action ??
-        campusPunchlines[event?.id]?.take ??
-        (event == null ? null : _eventAction(event.id));
+    final takeLabel = task.id.startsWith('outing:')
+        ? ('1 slot · ♥ +1', '相处 1 格 · ♥ +1')
+        : event?.relationship?.action ??
+            campusPunchlines[event?.id]?.take ??
+            (event == null ? null : _eventAction(event.id));
     final focused = _focusedTask == task.id && selected != null;
     final checked = selected != null || done;
     final details = [
       if (event != null)
         _say(context, event.message)
-      else if (campusRouteTasks.containsKey(task.id))
+      else if (campusRouteTasks.containsKey(task.id) ||
+          task.id.startsWith('outing:'))
         _say(context, task.detail),
       status,
       if (started > 0 && !done)
@@ -1648,6 +1737,10 @@ class _CampusPageState extends State<CampusPage> {
     if (id == restTask.id) return _say(context, restTask.title);
     final task = tasks.where((task) => task.id == id).firstOrNull ??
         campusRouteTasks[id];
+    if (run.completedCustomInvites[id] case final outing?
+        when id.startsWith('outing:')) {
+      return _say(context, outing.title);
+    }
     if (task?.course case final String course) return _shortCode(course);
     if (id == plannedLabTask.id) return _say(context, plannedLabTask.title);
     if (id.startsWith(CampusEngine.makeupPrefix)) {
@@ -1671,20 +1764,27 @@ class _CampusPageState extends State<CampusPage> {
         .where((r) => campusRouteTasks.containsKey(r.$1) && r.$3 > 0)
         .firstOrNull;
     final storyNote = switch (story?.$1) {
-      'contact' || 'referral' || 'pitch' => context.choose(
-          'An invitation arrived: come sit in on the next lab meeting.',
-          '收到回信了：下次组会，来旁听吧。'),
-      'visit' => context.choose(
-          'The lab saved you a desk. Set the benchmark conditions for your baseline.',
-          '组里给你留了一个工位。下次定好评测配置，跑基线。'),
-      'pilot' => context.choose(
-          'Baseline recorded. Next, run one change under the same conditions.',
-          '基线数据已记录。下次保持配置不变，只改一个因素。'),
-      'compare' => context.choose(
-          'Both timings are in the table. Take them to the meeting.',
-          '两组数据已经填在同一张表里，可以带去组会了。'),
-      'share' => context.choose(
-          'Your first lab result is in the group notes.', '你的第一份成果写进了组会记录。'),
+      'topicExperiment' => context.choose(
+          'My results for “${run.researchTopic}” are ready for the first draft.',
+          '「${run.researchTopic}」的对照结果已经可以写进初稿。'),
+      'paperDraft' => context.choose(
+          'The draft has a question, a comparison and limitations.',
+          '初稿里有了问题、对照图，也写下了实验的局限。'),
+      'paperSubmit' => context.choose(
+          'Submission receipt saved. Reviewer comments are next.',
+          '收到投稿编号了。接下来看审稿人会追问什么。'),
+      'paperReply' => context.choose(
+          'Response sent with the new measurements. Watch for the decision.',
+          '复跑数据和逐条回复已发回。接下来留意决定信。'),
+      'paperDecision' => context.choose(
+          'Accepted! Camera-ready copy sent. Your talk is next.',
+          '论文录用了！终稿已交，接下来可以去会议讲这项工作。'),
+      'conference' => context.choose(
+          'Someone asked for the figure after the talk. Back on campus, a new member wants to reproduce it.',
+          '散场后有人来要报告里的图。回到学校，社团新人也想试着复现。'),
+      'mentorJunior' => context.choose(
+          'The new member reproduced the curve and can run the next comparison independently.',
+          '新人自己复现了曲线，还提出了下一组要做的对照。'),
       'studyBuddy' => context.choose(
           'Your new study partner wants to host a whiteboard session together.',
           '学习搭子加了你好友，约好下次一起讲题。'),
@@ -1769,8 +1869,8 @@ class _CampusPageState extends State<CampusPage> {
             Padding(
                 padding: const EdgeInsets.only(top: 7),
                 child: Text(context.choose(
-                    'Affinity with ${relationship.contact.$1} ${_signed(run.relationshipChange)}',
-                    '与${relationship.contact.$2}的好感度 ${_signed(run.relationshipChange)}'))),
+                    '${relationship.contact.$1} · ♥ ${_signed(run.relationshipChange)}',
+                    '${relationship.contact.$2} · ♥ ${_signed(run.relationshipChange)}'))),
         if (scene != null && complete)
           Align(
             alignment: Alignment.centerLeft,
@@ -1962,7 +2062,7 @@ class _CampusPageState extends State<CampusPage> {
           '${_taskLabel(id.substring(5), tasks)} · deadline missed',
           '${_taskLabel(id.substring(5), tasks)} · 逾期');
     }
-    if (id.startsWith('affinity:')) return context.choose('Romance', '恋爱');
+    if (id.startsWith('affinity:')) return '♥';
     if (id.startsWith('sample:')) {
       return context.choose('Previous experiment notes', '旧实验记录');
     }
@@ -2310,8 +2410,8 @@ class CampusStatus extends StatelessWidget {
                   'Energy 是本周行动格（4–8）。休息补回下周行动格；逾期和连续不休息会消耗理智。'))),
           ListTile(
               title: Text(context.choose(
-                  'Among completed routes, the highest score relative to its target wins. If none qualify, six nonnegative stats give a peaceful ending.',
-                  '有多条专线达标时，按各自数值相对目标的倍数结算。没有专线达标且六项数值都 ≥ 0，即为平和校园。'))),
+                  'Every route counts. Research and Life are scaled by 32, Romance by 8, and Study above 75 by 20. A lead of at least 0.20 and at least 20% over second place gives a focused ending. Otherwise the ending is peaceful.',
+                  '所有路线都参与比较。科研、生活除以 32，恋爱除以 8，学业超出 75 的部分除以 20。第一名至少领先 0.20，且领先幅度至少为第二名的 20%，才算明显偏向；否则是平和校园。'))),
           for (final result
               in CampusEnding.values.where((item) => item != CampusEnding.open))
             ListTile(

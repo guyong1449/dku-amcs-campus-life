@@ -72,6 +72,7 @@ class CampusEngine {
       if (run.deferredLab && activity.id != plannedLabTask.id) plannedLabTask,
       activity,
       ...campusStoryTasks(run),
+      ...campusOutings(run),
       if (includeMessage) campusMessage(run).task,
     ];
   }
@@ -255,20 +256,32 @@ class CampusEngine {
   static List<(String, String, int)> outcome(
       CampusRun run, List<CampusTask> tasks, List<String> schedule) {
     final rows = <(String, String, int)>[];
+    var romance = run.relationships.points(CampusBond.romance);
+    void addRomance(String id, int amount) {
+      final updated = (romance + amount).clamp(0, 99);
+      rows.add(('affinity:$id', 'romance', updated - romance));
+      romance = updated;
+    }
+
     for (final task in tasks) {
       final count = schedule.where((id) => id == task.id).length;
       if (!run.demo && task.course != null) {
         rows.add(('routine:${task.id}', 'academic', 2));
       }
+      if (task.id.startsWith('outing:')) {
+        if (count > 0) {
+          rows.add((task.id, 'life', count));
+          if (task.contactBond == CampusBond.romance) {
+            addRomance(task.id, count);
+          }
+        }
+        continue;
+      }
       if (count >= task.ap) {
         rows.add((task.id, task.metric, task.points));
         if (task.contactBond == CampusBond.romance) {
           final date = campusMessage(run).relationship!;
-          rows.add((
-            'affinity:${task.id}',
-            'romance',
-            run.relationships.changeFor(date)
-          ));
+          addRomance(task.id, date.affinity);
         }
       } else if (task.course != null) {
         if (count > 0) rows.add(('partial:${task.id}', task.metric, count * 2));
@@ -400,6 +413,29 @@ class CampusEngine {
           throw const FormatException('还没有可回到的检查点。');
         }
         save.campus = CampusRun.fromJson(checkpoint);
+      case 'researchSetup':
+        if (demo ||
+            (run.phase != CampusPhase.plan &&
+                run.phase != CampusPhase.message)) {
+          throw const FormatException('请在正式生涯周计划填写研究方向。');
+        }
+        final topic = relationshipText(args['topic'], 80);
+        final course = args['course'];
+        final name = relationshipText(args['mentor'], 24);
+        final pinned = campusLabMember(run) && run.mentorCourse != null;
+        if (topic == null ||
+            (run.memories.contains('work:topicExperiment') &&
+                topic != run.researchTopic) ||
+            (course != null && !campusMentorCourses(run).contains(course)) ||
+            (pinned &&
+                (course != run.mentorCourse || name != run.mentorName))) {
+          throw const FormatException('请填写研究方向并选择已修或在修的课程。');
+        }
+        run.researchTopic = topic;
+        if (!pinned) {
+          run.mentorCourse = course as String?;
+          run.mentorName = name;
+        }
       case 'nameStudent':
         if (demo) throw const FormatException('请在正式生涯给孩子起名。');
         run.studentName = _studentName(args['studentName']);
@@ -770,6 +806,18 @@ class CampusEngine {
         _remember(run, 'deadline:${run.session}');
       }
     }
+    for (final task in work.where((task) => task.id.startsWith('outing:'))) {
+      final spent = run.schedule.where((slot) => slot == task.id).length;
+      if (spent == 0) continue;
+      final bond = task.contactBond!;
+      final before = run.relationships.points(bond);
+      final after = (before + spent).clamp(0, 99);
+      run.relationships.affinity[bond] = after;
+      run.completedCustomInvites[task.id] =
+          campusOutingMemory(run, task, spent, after - before);
+      _remember(run, 'bond:${bond.name}');
+      _remember(run, 'met:${task.id}');
+    }
     for (final (id, metric, value) in run.ledger) {
       if (value > 0) {
         final milestone = switch (id) {
@@ -782,7 +830,26 @@ class CampusEngine {
           'teachBack' => 'study:hosted',
           _ => null,
         };
+        if (milestone == 'lab:contact' || milestone == 'lab:joined') {
+          run.mentorCourse ??= run.courses.firstOrNull;
+        }
+        if (milestone == 'lab:joined') {
+          run.mentorName ??= run.relationships.contacts[CampusBond.mentor];
+        }
         if (milestone != null) _remember(run, milestone);
+        if (id == 'topicExperiment' || campusPaperStages.contains(id)) {
+          _remember(run, 'work:$id');
+        }
+        if (id == 'paperDecision') _remember(run, 'paper:accepted');
+        if (campusLabMember(run) &&
+            const {'pilot', 'compare', 'share', 'topicExperiment'}
+                .contains(id)) {
+          _remember(run, 'lab:mentorActive');
+        }
+        if (id == 'studyBuddy') {
+          _remember(run, 'bond:friendship');
+          _remember(run, 'met:studyBuddy');
+        }
         if (id == 'share') _remember(run, 'researchShared');
       }
       switch (metric) {

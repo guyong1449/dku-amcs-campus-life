@@ -1277,7 +1277,7 @@ CampusRelationshipEpisode? _relationshipEpisode(CampusRun run, String id) {
     return CampusRelationshipEpisode(
         id: id,
         bond: custom.bond,
-        contact: run.relationships.contact(custom.bond),
+        contact: run.contact(custom.bond),
         title: (custom.title, custom.title),
         message: (custom.message, custom.message),
         action: (custom.action, custom.action),
@@ -1318,7 +1318,7 @@ CampusRelationshipEpisode? _relationshipEpisode(CampusRun run, String id) {
             ),
           _ => (defaultTitle, defaultMessage, defaultAction),
         };
-  final contact = run.relationships.contact(bond);
+  final contact = run.contact(bond);
   return CampusRelationshipEpisode(
       id: id,
       bond: bond,
@@ -1338,6 +1338,19 @@ Iterable<CampusRelationshipEpisode> campusSharedEpisodes(
   for (final memory in run.memories.reversed) {
     if (!memory.startsWith('met:')) continue;
     final id = memory.substring(4);
+    if (id == 'studyBuddy' && bond == CampusBond.friendship) {
+      final task = campusRouteTasks[id]!;
+      yield CampusRelationshipEpisode(
+          id: id,
+          bond: bond,
+          contact: run.contact(bond),
+          title: task.title,
+          action: task.title,
+          message: task.detail,
+          success: task.detail,
+          affinity: 0);
+      continue;
+    }
     final episode =
         run.completedCustomInvites[id] ?? _relationshipEpisode(run, id);
     if (episode != null && episode.bond == bond) yield episode;
@@ -1487,7 +1500,11 @@ CampusMessage campusMessage(CampusRun run) {
       order.where((seed) => !run.memories.contains('event:${seed.$1}'));
   final rotated = unseen.where((seed) => seed.$4 == preferMetric);
   final relationshipId = _upcomingRelationship(run);
-  final date = run.goal == 'romance' ? _nextDate(run) : null;
+  final nextDate = _nextDate(run);
+  final date = run.goal == 'romance' ||
+          (nextDate == 'dateMeet' && run.round % 4 == 3 && run.round >= 7)
+      ? nextDate
+      : null;
   final chosen = run.messageId ??
       date ??
       switch (run.round) {
@@ -1612,8 +1629,8 @@ const campusRouteTasks = <String, CampusTask>{
       'pilot',
       ('Benchmark the baseline', '跑一轮基线'),
       (
-        'Fix the dataset, hardware and batch size. Record throughput and latency.',
-        '固定数据、硬件和批大小，记下原方法的吞吐和延迟。'
+        'Fix the evaluation conditions and record your reference measurements.',
+        '固定评测条件，记录参照方法的实际表现。'
       ),
       'research',
       2,
@@ -1622,8 +1639,8 @@ const campusRouteTasks = <String, CampusTask>{
       'compare',
       ('Test one change', '只改一个因素，跑对照'),
       (
-        'Run the modified method on the same setup. Compare both timings.',
-        '沿用基线的数据和配置，只改一个因素，把两次的吞吐和延迟放进同一张表。'
+        'Test one change under the same conditions and compare the results.',
+        '沿用基线的数据和配置，只改一个因素，把改动前后的指标放进同一张表。'
       ),
       'research',
       2,
@@ -1638,6 +1655,76 @@ const campusRouteTasks = <String, CampusTask>{
       'research',
       2,
       7),
+  'topicExperiment': CampusTask(
+      'topicExperiment',
+      ('Investigate my question', '验证我自己的研究问题'),
+      (
+        'Choose a comparison and record what would support or contradict the idea.',
+        '选定比较方法，记下哪些结果支持猜想，哪些结果会让自己改主意。'
+      ),
+      'research',
+      2,
+      5),
+  'paperDraft': CampusTask(
+      'paperDraft',
+      ('Write the paper', '把实验写成论文'),
+      (
+        'Write the question, add the comparison plot, and explain one result that surprised you.',
+        '写清研究问题，把对照图放进正文，再解释一个和预期不同的结果。'
+      ),
+      'research',
+      3,
+      6),
+  'paperSubmit': CampusTask(
+      'paperSubmit',
+      ('Submit before the deadline', '赶在截稿前投稿'),
+      (
+        'Check the anonymous PDF with your coauthors and submit it.',
+        '和合作者核对匿名稿，修掉最后一张跑版的图，提交后收到稿件编号。'
+      ),
+      'research',
+      1,
+      3),
+  'paperReply': CampusTask(
+      'paperReply',
+      ('Answer the reviewers', '审稿意见回来了'),
+      (
+        'A reviewer questions the comparison. Rerun the disputed condition and write a response.',
+        '审稿人圈出了最反常的一组数据。按原配置复跑，把结果和解释一起写进回复。'
+      ),
+      'research',
+      2,
+      5),
+  'paperDecision': CampusTask(
+      'paperDecision',
+      ('The acceptance email', '录用邮件来了'),
+      (
+        'Your paper was accepted. Confirm the author list and send the camera-ready version.',
+        '邮件开头写着 Congratulations！给合作者发完消息，再核对作者顺序、交上终稿。'
+      ),
+      'research',
+      1,
+      3),
+  'conference': CampusTask(
+      'conference',
+      ('Present the paper at the conference', '去会议讲这项工作'),
+      (
+        'Pack your slides. Someone in the audience asks about an unexpected result.',
+        '带上报告去会场。台下有人追问那组出乎意料的数据，你翻到备用页，把当时的对照讲清楚。'
+      ),
+      'research',
+      3,
+      6),
+  'mentorJunior': CampusTask(
+      'mentorJunior',
+      ('Coach a first-time researcher', '回来做前辈，带新人跑第一轮'),
+      (
+        'A new club member cannot reproduce the figure. Compare configurations together and let them rerun it.',
+        '社团新人复现不出论文里的图。你们一起找出不一致的配置，让对方自己跑出第一条曲线。'
+      ),
+      'research',
+      2,
+      4),
   'studyBuddy': CampusTask(
       'studyBuddy',
       ('Meet a study partner', '约同学一起刷两题'),
@@ -1659,6 +1746,38 @@ const campusRouteTasks = <String, CampusTask>{
       1,
       5),
 };
+
+List<String> campusMentorCourses(CampusRun run) => {
+      if (run.mentorCourse != null) run.mentorCourse!,
+      ...run.courses,
+      ...run.transcript.keys,
+    }.toList();
+
+const campusPaperStages = [
+  'paperDraft',
+  'paperSubmit',
+  'paperReply',
+  'paperDecision',
+  'conference',
+  'mentorJunior'
+];
+
+Iterable<CampusTask> _paperTasks(CampusRun run) sync* {
+  final topic = run.researchTopic;
+  if (topic == null) return;
+  for (final id in ['topicExperiment', ...campusPaperStages]) {
+    if (run.memories.contains('work:$id')) continue;
+    final stage = campusRouteTasks[id]!;
+    yield CampusTask(
+        id,
+        ('${stage.title.$1} · $topic', '${stage.title.$2} · $topic'),
+        stage.detail,
+        stage.metric,
+        stage.ap,
+        stage.points);
+    return;
+  }
+}
 
 List<CampusTask> campusStoryTasks(CampusRun run) {
   if (run.demo) return const [];
@@ -1684,11 +1803,116 @@ List<CampusTask> campusStoryTasks(CampusRun run) {
       campusRouteTasks[research]!
     else if (campusPeak(run))
       campusRouteTasks['labUpdate']!,
+    if (m.contains('lab:shared')) ..._paperTasks(run),
     if (!m.contains('study:hosted') &&
         (run.round % 3 == 0 || m.contains('study:partner')))
       campusRouteTasks[
           m.contains('study:partner') ? 'teachBack' : 'studyBuddy']!
   ];
+}
+
+// Short and long invitations alternate across weeks, while each save keeps its plans.
+const _outingScenes = <(CampusCopy, CampusCopy, int)>[
+  (
+    ('grab bubble tea', '去买奶茶'),
+    (
+      'We traded the last tapioca pearl for a story about our week.',
+      '我们一边排队一边交换这周的糗事，最后争起了杯底那颗珍珠。'
+    ),
+    1
+  ),
+  (
+    ('browse the book swap', '逛换书摊'),
+    ('We each picked a book for the other person.', '我们各挑了一本书给对方，扉页上留了选它的理由。'),
+    1
+  ),
+  (
+    ('walk by the lake', '沿湖散步'),
+    (
+      'We guessed what the birds were yelling about until the lights came on.',
+      '我们沿湖猜水鸟到底在吵什么，路灯亮了才往回走。'
+    ),
+    2
+  ),
+  (
+    ('visit the night market', '去夜市找吃的'),
+    (
+      'We split a skewer neither of us could name and caught the last bus back.',
+      '我们分了一串谁也叫不出名字的小吃，掐着点搭上了末班车。'
+    ),
+    3
+  ),
+  (
+    ('try the pottery studio', '去陶艺教室捏杯子'),
+    (
+      'Our cups came out crooked. We swapped them anyway.',
+      '两个杯子都捏歪了。我们把歪的方向一比，笑着交换了作品。'
+    ),
+    2
+  ),
+  (
+    ('take a photo walk downtown', '坐车去老街拍照'),
+    (
+      'We took a picture on the same bridge and brought back two completely different views.',
+      '我们站在同一座桥上拍照，回来看才发现，一个人在拍河，另一个人在拍岸边的猫。'
+    ),
+    3
+  ),
+];
+
+Iterable<CampusTask> campusOutings(CampusRun run) sync* {
+  if (run.demo || run.round < 2) return;
+  for (final bond in [CampusBond.friendship, CampusBond.romance]) {
+    final enabled = run.relationships.enabled.contains(bond);
+    final met = run.memories.contains('bond:${bond.name}') ||
+        run.relationships.points(bond) > 0;
+    if (bond == CampusBond.romance && !met) continue;
+    final index = run.seed + run.round + bond.index;
+    final contact = run.contact(bond);
+    for (final scene in [index % 2, if (met) 2 + index % 4]) {
+      final (activity, _, slots) = _outingScenes[scene];
+      final id = 'outing:${run.round}:${bond.name}:$scene';
+      if (!enabled &&
+          !(run.phase == CampusPhase.message && run.schedule.contains(id))) {
+        continue;
+      }
+      yield CampusTask(
+          id,
+          (
+            'Ask ${contact.$1} to ${activity.$1}',
+            '约${contact.$2}${activity.$2}'
+          ),
+          (
+            'Plan: $slots slots together · ♥ +1 per slot.',
+            '计划一起玩 $slots 格，每格 ♥ +1。'
+          ),
+          'life',
+          slots,
+          slots,
+          contactBond: bond);
+    }
+  }
+}
+
+CampusRelationshipEpisode campusOutingMemory(
+    CampusRun run, CampusTask task, int spent, int gained) {
+  final bond = task.contactBond!;
+  final scene = _outingScenes[int.parse(task.id.split(':').last)];
+  final detail = spent == task.ap
+      ? scene.$2
+      : ('We only had time for part of our plan.', '时间有些紧，我们只玩了一会儿。');
+  return CampusRelationshipEpisode(
+      id: task.id,
+      bond: bond,
+      contact: run.contact(bond),
+      title: task.title,
+      action: task.title,
+      message: task.detail,
+      success: (
+        '${detail.$1} $spent slots together · ♥ +$gained.',
+        '${detail.$2} 实际相处 $spent 格 · ♥ +$gained。'
+      ),
+      affinity: gained);
 }
 
 const restTask = CampusTask(

@@ -156,7 +156,7 @@ class CampusSceneCard extends StatelessWidget {
                     child: LayoutBuilder(builder: (context, bounds) {
                       final note = Text(message,
                           style: const TextStyle(
-                              color: _ink, height: 1.48, fontSize: 14));
+                              color: _ink, height: 1.32, fontSize: 14));
                       if (trailing == null) return note;
                       if (MediaQuery.textScalerOf(context).scale(14) > 21 ||
                           bounds.maxWidth < 270) {

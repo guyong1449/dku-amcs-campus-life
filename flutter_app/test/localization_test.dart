@@ -93,10 +93,11 @@ void main() {
             CampusRelationshipPanel(run: run, controller: controller)
           ]))));
       await tester.pumpAndSettle();
-      expect(find.byType(CampusContactAvatar), findsNWidgets(4));
+      expect(find.byType(CampusContactAvatar), findsOneWidget);
+      expect(find.byKey(const ValueKey('contact-mentor')), findsNothing);
       await tester.tap(find.byKey(const ValueKey('contact-friendship')));
       await tester.pumpAndSettle();
-      expect(find.text(zh ? '同班同学 · 已认识' : 'Classmate · Met'), findsOneWidget);
+      expect(find.text(zh ? '同班同学' : 'Classmate'), findsWidgets);
       final title =
           campusSharedEpisodes(run, CampusBond.friendship).single.title;
       expect(find.text(zh ? title.$2 : title.$1), findsOneWidget);
@@ -104,15 +105,71 @@ void main() {
       expect(label.maxLines, isNull);
       Navigator.of(tester.element(find.text(zh ? title.$2 : title.$1))).pop();
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('contact-mentor')));
-      await tester.pumpAndSettle();
-      expect(find.textContaining(zh ? '猫教授 · 待结识' : 'Professor · Yet to meet'),
-          findsWidgets);
-      expect(find.text(zh ? '共同经历' : 'Together'), findsNothing);
+      expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
       expect(tester.takeException(), isNull);
-      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
-      await tester.pumpAndSettle();
     }
+  });
+
+  testWidgets(
+      'an instructor enters the directory only after research participation and remains pinned',
+      (tester) async {
+    final run = CampusRun(5)
+      ..mentorName = 'Research Tutor'
+      ..mentorCourse = 'CS306'
+      ..memories = ['met:profCoffee', 'bond:mentor', 'lab:joined'];
+    final controller = GameController();
+    addTearDown(controller.dispose);
+    Future<void> show(CampusRun state) => tester.pumpWidget(MaterialApp(
+        theme: appTheme,
+        home: Scaffold(
+            body:
+                CampusRelationshipPanel(run: state, controller: controller))));
+    await show(run);
+    expect(find.byKey(const ValueKey('contact-mentor')), findsNothing);
+    run.memories.add('lab:mentorActive');
+    run.relationships.contacts[CampusBond.mentor] = 'Another instructor';
+    run.relationships.enabled.remove(CampusBond.mentor);
+    await show(CampusRun.fromJson(run.toJson()));
+    expect(find.text('Research Tutor'), findsOneWidget);
+    expect(find.textContaining('CS306'), findsOneWidget);
+    expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+    expect(find.textContaining('Affinity'), findsNothing);
+  });
+
+  testWidgets('weekly research setup takes free text and the chosen instructor',
+      (tester) async {
+    final run = CampusRun(4)
+      ..phase = CampusPhase.plan
+      ..courses = ['CS306', 'MATH202']
+      ..progress = {'CS306': 65, 'MATH202': 70}
+      ..memories = ['lab:contact'];
+    final controller = _SceneController()
+      ..catalog = GameCatalog(File('assets/curriculum.json').readAsStringSync(),
+          File('assets/events.json').readAsStringSync())
+      ..save = (GameSave()..campus = run);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(MaterialApp(
+        theme: appTheme,
+        home: Scaffold(
+            body: CampusPage(
+                controller: controller,
+                run: run,
+                onHome: () {},
+                onReplay: () {}))));
+    await tester.pumpAndSettle();
+    final setup = find.text('Enter my research direction');
+    await revealTimeline(tester, setup);
+    await tester.tap(setup);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('research-topic')),
+        'My own systems question');
+    await tester.enterText(find.byType(TextFormField).last, 'Instructor X');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(controller.calls.single,
+        containsPair('topic', 'My own systems question'));
+    expect(controller.calls.single, containsPair('mentor', 'Instructor X'));
+    expect(controller.calls.single, containsPair('course', 'CS306'));
   });
 
   for (final skip in [false, true]) {

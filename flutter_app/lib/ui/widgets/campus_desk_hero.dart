@@ -31,6 +31,7 @@ class CampusDeskHero extends StatelessWidget {
                       style:
                           Theme.of(context).textTheme.headlineSmall!.copyWith(
                                 color: gameInk,
+                                fontFamily: 'CampusRounded',
                                 fontWeight: FontWeight.w900,
                                 height: 1.13,
                               )),

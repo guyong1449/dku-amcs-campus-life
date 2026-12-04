@@ -20,7 +20,7 @@ String _role(BuildContext context, CampusBond bond) => switch (bond) {
       CampusBond.friendship => context.choose('Classmate', '同班同学'),
       CampusBond.club => context.choose('Club friend', '社团伙伴'),
       CampusBond.romance => context.choose('Crush', '心动对象'),
-      CampusBond.mentor => context.choose('Professor', '猫教授'),
+      CampusBond.mentor => context.choose('Research mentor', '科研导师'),
     };
 
 class CampusRelationshipPanel extends StatelessWidget {
@@ -28,10 +28,27 @@ class CampusRelationshipPanel extends StatelessWidget {
       {super.key, required this.run, required this.controller});
   final CampusRun run;
   final GameController controller;
-  bool _met(CampusBond bond) =>
-      run.memories.contains('bond:${bond.name}') ||
-      run.relationships.affinity.containsKey(bond) ||
-      campusSharedEpisodes(run, bond).isNotEmpty;
+  bool _met(CampusBond bond) => bond == CampusBond.mentor
+      ? run.hasResearchMentor
+      : run.memories.contains('bond:${bond.name}') ||
+          campusSharedEpisodes(run, bond).isNotEmpty;
+  String _roleLabel(BuildContext context, CampusBond bond) =>
+      bond == CampusBond.mentor && run.mentorCourse != null
+          ? '${run.mentorCourse} · ${_role(context, bond)}'
+          : _role(context, bond);
+  Widget _hearts(BuildContext context, CampusBond bond) {
+    final points = run.relationships.points(bond);
+    return Semantics(
+        label: context.choose('Affinity $points', '好感度 $points'),
+        child: ExcludeSemantics(
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.favorite_rounded,
+              size: 16, color: Color(0xffa44962)),
+          const SizedBox(width: 3),
+          Text('$points'),
+        ])));
+  }
+
   Future<void> _settings(BuildContext context) async {
     final settings = await showModalBottomSheet<Map<String, Object?>>(
         context: context,
@@ -47,8 +64,9 @@ class CampusRelationshipPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bonds = [
-      for (final met in [true, false])
-        ...CampusBond.values.where((bond) => _met(bond) == met)
+      if (run.hasResearchMentor) CampusBond.mentor,
+      ...CampusBond.values
+          .where((bond) => bond != CampusBond.mentor && _met(bond)),
     ];
     return Panel(
         color: Colors.white,
@@ -77,20 +95,15 @@ class CampusRelationshipPanel extends StatelessWidget {
   }
 
   Widget _tile(BuildContext context, CampusBond bond) {
-    final contact = run.relationships.contact(bond);
+    final contact = run.contact(bond);
     final name = context.choose(contact.$1, contact.$2);
-    final met = _met(bond);
-    final status = met
-        ? context.choose('Affinity ${run.relationships.points(bond)}',
-            '好感 ${run.relationships.points(bond)}')
-        : context.choose('Yet to meet', '待结识');
     return Material(
         color: _contactColors[bond],
         borderRadius: BorderRadius.circular(12),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
             key: ValueKey('contact-${bond.name}'),
-            onTap: () => _details(context, bond, name, met),
+            onTap: () => _details(context, bond, name),
             child: Padding(
                 padding: const EdgeInsets.fromLTRB(7, 6, 7, 8),
                 child: Column(children: [
@@ -100,13 +113,14 @@ class CampusRelationshipPanel extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                           fontSize: 16, fontWeight: FontWeight.w700)),
-                  Text('${_role(context, bond)} · $status',
+                  _hearts(context, bond),
+                  Text(_roleLabel(context, bond),
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 11, color: gameInk)),
                 ]))));
   }
 
-  void _details(BuildContext context, CampusBond bond, String name, bool met) {
+  void _details(BuildContext context, CampusBond bond, String name) {
     final episodes = campusSharedEpisodes(run, bond).toList();
     showModalBottomSheet<void>(
         context: context,
@@ -129,27 +143,25 @@ class CampusRelationshipPanel extends StatelessWidget {
                               child: CampusContactAvatar(bond, size: 106))),
                       const SizedBox(height: 10),
                       Text(name, style: sectionStyle(sheet)),
-                      Text(
-                          '${_role(sheet, bond)} · ${met ? sheet.choose('Met', '已认识') : sheet.choose('Yet to meet', '待结识')}'),
-                      const SizedBox(height: 12),
-                      if (met) ...[
-                        Text(
-                            sheet.choose(
-                                'Affinity ${run.relationships.points(bond)}',
-                                '好感度 ${run.relationships.points(bond)}'),
+                      Text(_roleLabel(sheet, bond)),
+                      _hearts(sheet, bond),
+                      if (episodes.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Text(sheet.choose('Together', '共同经历'),
                             style:
                                 const TextStyle(fontWeight: FontWeight.w700)),
-                        if (episodes.isNotEmpty) ...[
-                          const SizedBox(height: 10),
-                          Text(sheet.choose('Together', '共同经历'),
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w700)),
-                          for (final episode in episodes)
-                            Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: Text(sheet.choose(
-                                    episode.title.$1, episode.title.$2)))
-                        ],
+                        for (final episode in episodes)
+                          Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(sheet.choose(
+                                        episode.title.$1, episode.title.$2)),
+                                    if (episode.id.startsWith('outing:'))
+                                      Text(sheet.choose(episode.success.$1,
+                                          episode.success.$2)),
+                                  ]))
                       ],
                     ]))));
   }
@@ -287,9 +299,7 @@ class _RelationshipEditorState extends State<_RelationshipEditor> {
                             DropdownButtonFormField<int>(
                                 value: _affinity,
                                 decoration: InputDecoration(
-                                    labelText: context.choose(
-                                        'Affinity after completion',
-                                        '完成后好感度变化')),
+                                    labelText: context.choose('♥', '♥')),
                                 items: [
                                   for (var value = -3; value <= 3; value++)
                                     DropdownMenuItem(

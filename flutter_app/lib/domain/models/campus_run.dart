@@ -20,6 +20,27 @@ class CampusRun {
   final int seed;
   final bool demo;
   String studentName = '';
+  String? researchTopic;
+  String? mentorCourse;
+  String? mentorName;
+
+  bool get hasResearchMentor =>
+      memories.contains('lab:joined') &&
+      (memories.contains('lab:mentorActive') ||
+          memories.contains('lab:compared') ||
+          memories.contains('lab:shared'));
+
+  RelationshipCopy contact(CampusBond bond) {
+    if (bond != CampusBond.mentor || !memories.contains('lab:joined')) {
+      return relationships.contact(bond);
+    }
+    if (mentorName case final String name) return (name, name);
+    if (mentorCourse case final String course) {
+      return ('$course instructor', '$course 任课老师');
+    }
+    return ('Research mentor', '科研导师');
+  }
+
   CampusRelationships relationships = CampusRelationships();
   CampusRelationshipEpisode? pendingRelationship;
   // Custom invitation titles can change in settings after an invitation is taken.
@@ -95,6 +116,9 @@ class CampusRun {
   factory CampusRun.fromJson(Map<String, dynamic> json) =>
       CampusRun(json['seed'] as int, demo: json['demo'] == true)
         ..studentName = validStudentName(json['studentName']) ?? ''
+        ..researchTopic = relationshipText(json['researchTopic'], 80)
+        ..mentorCourse = relationshipText(json['mentorCourse'], 32)
+        ..mentorName = relationshipText(json['mentorName'], 24)
         ..relationships = CampusRelationships.fromJson(json['relationships'])
         ..pendingRelationship =
             CampusRelationshipEpisode.fromJson(json['pendingRelationship'])
@@ -191,6 +215,9 @@ class CampusRun {
         'seed': seed,
         'demo': demo,
         'studentName': studentName,
+        'researchTopic': researchTopic,
+        'mentorCourse': mentorCourse,
+        'mentorName': mentorName,
         'relationships': relationships.toJson(),
         'pendingRelationship': pendingRelationship?.toJson(),
         if (completedCustomInvites.isNotEmpty)
