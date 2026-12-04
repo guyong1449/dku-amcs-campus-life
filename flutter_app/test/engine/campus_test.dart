@@ -212,7 +212,7 @@ void main() {
 
   test('stats and saved results route to distinct endings', () {
     final run = CampusRun(43)..track = 'cs';
-    expect(campusEnding(catalog, run), CampusEnding.open);
+    expect(campusEnding(catalog, run), CampusEnding.balanced);
     run
       ..research = 24
       ..memories = ['lab:baseline', 'lab:compared', 'researchShared']
@@ -229,15 +229,15 @@ void main() {
       ..transcript = {'CS306': 95};
     expect(campusEnding(catalog, run), CampusEnding.academic);
     run.goal = 'balanced';
-    expect(campusEnding(catalog, run), CampusEnding.balanced);
+    expect(campusEnding(catalog, run), CampusEnding.academic);
+    run.research = 48;
+    expect(campusEnding(catalog, run), CampusEnding.research);
+    run.goal = 'research';
+    run.life = 72;
+    expect(campusEnding(catalog, run), CampusEnding.life);
     run.memories.addAll(['deadline:1', 'deadline:2']);
-    expect(campusEnding(catalog, run), CampusEnding.unfinished);
-    run.sanity = 2;
-    expect(campusEnding(catalog, run), CampusEnding.recovery);
-    run
-      ..sanity = 8
-      ..energy = CampusRun.minEnergy;
-    expect(campusEnding(catalog, run), CampusEnding.recovery);
+    run.sanity = 0;
+    expect(campusEnding(catalog, run), CampusEnding.life);
   });
 
   test('student name survives reload and remains separate from the player', () {
@@ -962,8 +962,12 @@ void main() {
     expect(balanced.reached, isTrue);
     expect(campusEnding(catalog, balancedRun), CampusEnding.balanced);
     expect(balanced.bonus, isNotEmpty);
-    balancedRun.sanity = 4;
-    expect(campusRouteSummary(catalog, balancedRun).reached, isFalse);
+    balancedRun
+      ..sanity = 0
+      ..life = 0
+      ..study = 0;
+    expect(campusRouteSummary(catalog, balancedRun).reached, isTrue);
+    expect(campusEnding(catalog, balancedRun), CampusEnding.balanced);
   });
 
   test('GPA target course belongs to the chosen track and survives reload', () {

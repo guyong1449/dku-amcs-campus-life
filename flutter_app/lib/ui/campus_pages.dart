@@ -288,96 +288,6 @@ class _ScoreBadge extends StatelessWidget {
   }
 }
 
-class _CampusGoalPreview extends StatelessWidget {
-  const _CampusGoalPreview(this.current);
-
-  final Map<String, int> current;
-
-  static const _groups = [
-    (_mint, Icons.school_outlined, [('academic', campusBalanceStudy)]),
-    (
-      _mist,
-      Icons.celebration_outlined,
-      [
-        ('life', campusBalanceLife),
-      ]
-    ),
-    (
-      _lilac,
-      Icons.bedtime_outlined,
-      [
-        ('energy', campusBalanceEnergy),
-        ('sanity', campusBalanceSanity),
-      ]
-    ),
-  ];
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(context.choose('Balance goals', '平衡目标'),
-                style: const TextStyle(
-                    fontSize: 12, height: 1.15, color: softInk)),
-            for (final (color, icon, metrics) in _groups)
-              Container(
-                margin: const EdgeInsets.only(top: 4),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                    color: color, borderRadius: BorderRadius.circular(10)),
-                child: Row(
-                  children: [
-                    Icon(icon, color: gameInk, size: 17),
-                    const SizedBox(width: 7),
-                    for (final (metric, target) in metrics)
-                      Expanded(child: _metric(context, metric, target)),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      );
-
-  Widget _metric(BuildContext context, String metric, int target) {
-    final value = current[metric]!;
-    final remaining = target - value;
-    final label = metric == 'energy'
-        ? context.choose('Action slots', '行动格')
-        : _say(context, _metrics[metric]!.$1);
-    return Column(
-      key: ValueKey('vital:$metric'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Wrap(
-          spacing: 4,
-          children: [
-            Text(label,
-                style: const TextStyle(
-                    fontSize: 12, height: 1.15, color: gameInk)),
-            Text('$value / $target',
-                style: const TextStyle(
-                    fontSize: 12,
-                    height: 1.15,
-                    fontWeight: FontWeight.w900,
-                    color: gameInk)),
-          ],
-        ),
-        Text(
-            remaining > 0
-                ? context.choose('$remaining short · goal $target',
-                    '还差 $remaining · 目标 $target')
-                : context.choose('Met · goal $target', '达标 · 目标 $target'),
-            style: TextStyle(
-                fontSize: 11,
-                height: 1.15,
-                color: remaining > 0 ? softInk : seafoam)),
-      ],
-    );
-  }
-}
-
 const _goals = {
   'balanced': ('Balanced campus', '平和校园'),
   'gpa': ('Chase GPA', '冲 GPA'),
@@ -2284,8 +2194,6 @@ class CampusStatus extends StatelessWidget {
         CampusRelationshipPanel(run: state, controller: controller),
         const SizedBox(height: 10),
       ],
-      if (!inline && state.goal == 'balanced')
-        _CampusGoalPreview(state.metrics),
       Panel(
           color: panelLift,
           child: Row(
@@ -2317,9 +2225,7 @@ class CampusStatus extends StatelessWidget {
                   expression: ending == null
                       ? CampusExpression.neutral
                       : campusFinaleExpression(
-                          reached: ending != CampusEnding.open,
-                          recovering: ending == CampusEnding.recovery ||
-                              ending == CampusEnding.unfinished)),
+                          reached: ending != CampusEnding.open)),
             ],
           )),
       const SizedBox(height: 10),
@@ -2402,6 +2308,10 @@ class CampusStatus extends StatelessWidget {
               title: Text(context.choose(
                   'Energy is this week’s action slots (4–8). Rest restores slots for next week. Deadlines and working without rest cost Sanity.',
                   'Energy 是本周行动格（4–8）。休息补回下周行动格；逾期和连续不休息会消耗理智。'))),
+          ListTile(
+              title: Text(context.choose(
+                  'Among completed routes, the highest score relative to its target wins. If none qualify, six nonnegative stats give a peaceful ending.',
+                  '有多条专线达标时，按各自数值相对目标的倍数结算。没有专线达标且六项数值都 ≥ 0，即为平和校园。'))),
           for (final result
               in CampusEnding.values.where((item) => item != CampusEnding.open))
             ListTile(

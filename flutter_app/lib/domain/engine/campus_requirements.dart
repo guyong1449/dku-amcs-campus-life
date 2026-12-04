@@ -344,23 +344,8 @@ bool campusHasLifeFollowUp(CampusRun run) => run.memories.any(const {
 const campusLifeStoryMinimum = 2;
 const campusStudyEndingMinimum = 75;
 const campusRoutePointsMinimum = 24;
-const campusBalanceStudy = 65;
-const campusBalanceLife = 12;
-const campusBalanceEnergy = 6;
-const campusBalanceSanity = 5;
 
 enum CampusEnding {
-  recovery(
-    ('A semester to breathe', '留一段时间喘口气'),
-    (
-      'Energy ≤ 4 or Sanity ≤ 2. I made room for recovery.',
-      '行动格 ≤ 4 或理智 ≤ 2。我先为恢复状态留出时间。'
-    ),
-  ),
-  unfinished(
-    ('The assignments that stayed with me', '那几份还没交出去的作业'),
-    ('Two or more required submissions remain overdue.', '仍有至少两项必做提交没有补上。'),
-  ),
   research(
     ('The result I can explain', '这组结果，我讲得清楚'),
     (
@@ -391,12 +376,7 @@ enum CampusEnding {
   ),
   balanced(
     ('A week that felt like mine', '这种校园生活刚刚好'),
-    (
-      'Study ≥ $campusBalanceStudy, '
-          'Life ≥ $campusBalanceLife, Energy ≥ $campusBalanceEnergy, and Sanity ≥ $campusBalanceSanity.',
-      '学业 ≥ $campusBalanceStudy、生活 ≥ $campusBalanceLife、'
-          '行动格 ≥ $campusBalanceEnergy、理智 ≥ $campusBalanceSanity。'
-    ),
+    ('All six final stats are at least zero.', '六项最终数值都达到 0 或以上。'),
   ),
   open(
     ('The next page is mine', '下一页由我来写'),
@@ -412,8 +392,6 @@ enum CampusEnding {
 }
 
 CampusEnding campusEnding(GameCatalog catalog, CampusRun run) {
-  if (run.energy <= 4 || run.sanity <= 2) return CampusEnding.recovery;
-  if (run.pendingDeadlines.length >= 2) return CampusEnding.unfinished;
   final research =
       run.research >= campusRoutePointsMinimum && campusHasResearchStory(run);
   final academic = run.study >= campusStudyEndingMinimum &&
@@ -422,55 +400,49 @@ CampusEnding campusEnding(GameCatalog catalog, CampusRun run) {
   final life = run.life >= campusRoutePointsMinimum &&
       campusDistinctLifeStories(run).length >= campusLifeStoryMinimum &&
       campusHasLifeFollowUp(run);
-  final balanced = _balancedMilestones(run).every((item) => item.done);
   final romance =
       campusDateSteps.keys.every((id) => run.memories.contains('met:$id'));
-  return switch (run.goal) {
-    'romance' when romance => CampusEnding.romance,
-    'research' when research => CampusEnding.research,
-    'gpa' when academic => CampusEnding.academic,
-    'life' when life => CampusEnding.life,
-    'balanced' when balanced => CampusEnding.balanced,
-    _ when research => CampusEnding.research,
-    _ when academic => CampusEnding.academic,
-    _ when life => CampusEnding.life,
-    _ when romance => CampusEnding.romance,
-    _ when balanced => CampusEnding.balanced,
-    _ => CampusEnding.open,
-  };
+  // Compare each eligible route in units of its own target, not raw points.
+  final candidates = [
+    if (research)
+      (
+        CampusEnding.research,
+        run.research / campusRoutePointsMinimum,
+        'research'
+      ),
+    if (academic)
+      (CampusEnding.academic, run.study / campusStudyEndingMinimum, 'gpa'),
+    if (life) (CampusEnding.life, run.life / campusRoutePointsMinimum, 'life'),
+    if (romance)
+      (
+        CampusEnding.romance,
+        run.metrics['romance']! / (2 * campusDateSteps.length),
+        'romance'
+      ),
+  ];
+  if (candidates.isNotEmpty) {
+    return candidates
+        .reduce((best, next) =>
+            next.$2 > best.$2 || (next.$2 == best.$2 && next.$3 == run.goal)
+                ? next
+                : best)
+        .$1;
+  }
+  return campusIsBalanced(run) ? CampusEnding.balanced : CampusEnding.open;
 }
+
+bool campusIsBalanced(CampusRun run) =>
+    run.metrics.values.every((value) => value >= 0);
 
 List<CampusMilestone> _balancedMilestones(CampusRun run) => [
       (
-        id: 'study',
-        label: (
-          'Keep Study at $campusBalanceStudy+',
-          '学业至少 $campusBalanceStudy'
-        ),
+        id: 'balance',
+        label: ('All six stats at zero or above', '六项数值均 ≥ 0'),
         detail: (
-          'Study ${run.study}/$campusBalanceStudy',
-          '学业 ${run.study}/$campusBalanceStudy'
+          'Research and romance can both stay at zero.',
+          '科研和恋爱可以一直保持为 0。'
         ),
-        done: run.study >= campusBalanceStudy,
-      ),
-      (
-        id: 'interests',
-        label: ('Make time for campus life', '给校园生活留点时间'),
-        detail: (
-          'Life ${run.life}/$campusBalanceLife',
-          '生活 ${run.life}/$campusBalanceLife'
-        ),
-        done: run.life >= campusBalanceLife,
-      ),
-      (
-        id: 'wellbeing',
-        label: ('Make time to recover', '留出恢复时间'),
-        detail: (
-          'Energy ${run.energy}/$campusBalanceEnergy · Sanity ${run.sanity}/$campusBalanceSanity',
-          '行动格 ${run.energy}/$campusBalanceEnergy · 理智 ${run.sanity}/$campusBalanceSanity'
-        ),
-        done: run.energy >= campusBalanceEnergy &&
-            run.sanity >= campusBalanceSanity,
+        done: campusIsBalanced(run)
       ),
     ];
 

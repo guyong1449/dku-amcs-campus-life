@@ -22,17 +22,6 @@ String _role(BuildContext context, CampusBond bond) => switch (bond) {
       CampusBond.romance => context.choose('Crush', '心动对象'),
       CampusBond.mentor => context.choose('Professor', '猫教授'),
     };
-String _hint(BuildContext context, CampusBond bond) => switch (bond) {
-      CampusBond.friendship => context.choose(
-          'Accept an invitation for tea between classes.', '课间收到喝茶的邀请时，选它一起去。'),
-      CampusBond.club =>
-        context.choose('Join the club welcome event.', '社团招新时，去摊位认识新朋友。'),
-      CampusBond.romance => context.choose(
-          'Later in the term, say yes to a campus date.', '学段推进后，留意校园约会的邀请。'),
-      CampusBond.mentor => context.choose(
-          'Accept the invitation to coffee with the professor.',
-          '遇到教授的咖啡邀约时，留出行动格去赴约。'),
-    };
 
 class CampusRelationshipPanel extends StatelessWidget {
   const CampusRelationshipPanel(
@@ -161,11 +150,7 @@ class CampusRelationshipPanel extends StatelessWidget {
                                 child: Text(sheet.choose(
                                     episode.title.$1, episode.title.$2)))
                         ],
-                      ] else
-                        Text(_hint(sheet, bond)),
-                      if (!run.relationships.enabled.contains(bond))
-                        Text(sheet.choose('Invitations are off in settings.',
-                            '你在设置里关闭了这类邀约。')),
+                      ],
                     ]))));
   }
 }
