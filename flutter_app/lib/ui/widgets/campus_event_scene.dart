@@ -42,6 +42,11 @@ EventAct eventAct(CampusTask task) => switch (task.id) {
           '5' => EventAct.talk,
           _ => EventAct.walk
         },
+      'algoRelay' || 'mathModel' || 'nyuChallenge' => EventAct.homework,
+      'moonCake' || 'thanksKitchen' => EventAct.meal,
+      'pumpkinCarve' || 'couplets' => EventAct.repair,
+      'courseShowcase' || 'wuhanExchange' => EventAct.talk,
+      'countdown' || 'gradPhoto' => EventAct.chat,
       'midAutumn' => EventAct.readRiddle,
       'halloween' || 'greenTrail' => EventAct.hunt,
       'newYearTable' || 'friendsgiving' || 'dragonBoat' => EventAct.meal,

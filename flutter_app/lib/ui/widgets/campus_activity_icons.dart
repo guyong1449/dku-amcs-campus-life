@@ -7,6 +7,24 @@ IconData campusActivityIcon(CampusTask task) {
   if (identical(task, conTask)) return Icons.confirmation_number_outlined;
   final id = task.id;
   return switch (id) {
+    'algoRelay' => Icons.code,
+    'mathModel' => Icons.functions,
+    'fridayRun' => Icons.directions_run,
+    'parkRun' => Icons.flag_outlined,
+    'visitorDay' => Icons.map_outlined,
+    'nyuChallenge' => Icons.lightbulb_outline,
+    'xjtluCup' => Icons.sports_soccer,
+    'shanghaiDay' => Icons.train_outlined,
+    'hangzhouDay' => Icons.landscape_outlined,
+    'wuhanVisit' => Icons.local_florist_outlined,
+    'wuhanExchange' => Icons.school_outlined,
+    'courseShowcase' => Icons.co_present,
+    'gradPhoto' => Icons.photo_camera_outlined,
+    'countdown' => Icons.celebration_outlined,
+    'pumpkinCarve' => Icons.flashlight_on,
+    'couplets' => Icons.edit_outlined,
+    'moonCake' => Icons.restaurant,
+    'thanksKitchen' => Icons.soup_kitchen,
     'boothShift' => Icons.storefront,
     'soundCheck' => Icons.mic_external_on,
     'speakerQuestion' => Icons.question_answer_outlined,
@@ -83,6 +101,9 @@ IconData campusActivityIcon(CampusTask task) {
     final s when s.startsWith('outing:') && s.endsWith(':2') =>
       Icons.directions_bike,
     _ => switch (eventSetting(task)) {
+        CampusSetting.track => Icons.directions_run,
+        CampusSetting.shanghai => Icons.train_outlined,
+        CampusSetting.hangzhou => Icons.landscape_outlined,
         CampusSetting.theatre => Icons.theater_comedy_outlined,
         CampusSetting.gallery => Icons.photo_camera_outlined,
         CampusSetting.pizzeria => Icons.local_pizza_outlined,

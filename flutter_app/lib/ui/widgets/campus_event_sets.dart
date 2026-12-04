@@ -1,6 +1,9 @@
 part of 'campus_event_scene.dart';
 
 enum CampusSetting {
+  track,
+  shanghai,
+  hangzhou,
   courtyard,
   library,
   theatre,
@@ -27,7 +30,7 @@ enum CampusSetting {
 
 CampusSetting eventSetting(CampusTask task) {
   final source = task.sceneSource ?? task.id;
-  final id = extraClubs[source]?.sceneSource ?? source;
+  final id = campusRouteTasks[source]?.sceneSource ?? source;
   if (id.startsWith('peerStudy:')) {
     return id.endsWith(':research') ? CampusSetting.lab : CampusSetting.library;
   }
@@ -49,6 +52,9 @@ CampusSetting eventSetting(CampusTask task) {
     };
   }
   return switch (id) {
+    'track' => CampusSetting.track,
+    'shanghai' => CampusSetting.shanghai,
+    'hangzhou' => CampusSetting.hangzhou,
     'theatre' ||
     'theatreNight' ||
     'clubMusical' ||
@@ -190,6 +196,45 @@ extension _EventSets on _EventPainter {
 
     final beat = math.sin(t * 12);
     switch (location) {
+      case CampusSetting.track:
+        room(const Color(0xffcee3dd), const Color(0xffbd7767), horizon: 102);
+        box(c, 0, 85, 300, 17, 0, const Color(0xff82aa83));
+        for (final y in [111.0, 128.0, 148.0]) {
+          line(c, 2, y, 298, y - 3, paper, 1.6);
+        }
+        for (final x in [22.0, 253.0]) {
+          line(c, x, 102, x, 65, ink, 2);
+          fill(
+              c,
+              Path()
+                ..moveTo(x, 65)
+                ..lineTo(x + 15, 68 + beat)
+                ..lineTo(x, 75)
+                ..close(),
+              const Color(0xffd88c49));
+        }
+      case CampusSetting.shanghai:
+        room(const Color(0xffdebeb0), const Color(0xff87aeb5), horizon: 105);
+        for (var i = 0; i < 12; i++) {
+          final h = 14.0 + (i * 23) % 41;
+          box(c, 5.0 + i * 24, 104 - h, 16, h, 1, const Color(0xff748891));
+        }
+        line(c, 72, 103, 72, 44, ink, 2);
+        dot(c, 72, 76, 7, const Color(0xffa76474));
+        dot(c, 72, 61, 4, const Color(0xffa76474));
+        box(c, 0, 136, 300, 34, 0, const Color(0xffc6b59c));
+      case CampusSetting.hangzhou:
+        room(const Color(0xffd2e4dd), const Color(0xff91b6ad), horizon: 92);
+        for (var i = 0; i < 5; i++) {
+          oval(c, 35.0 + i * 60, 90.0, 100, 26.0 + (i % 2) * 11,
+              const Color(0xff85a898));
+        }
+        for (final x in [13.0, 43.0, 73.0]) {
+          oval(c, x, 107, 34, 30, paper);
+          oval(c, x, 113, 23, 25, const Color(0xff91b6ad));
+        }
+        line(c, 2, 94, 87, 94, wood, 2);
+        box(c, 0, 138, 300, 32, 0, const Color(0xffb9baa0));
       case CampusSetting.courtyard:
         courtyard(c);
       case CampusSetting.library:

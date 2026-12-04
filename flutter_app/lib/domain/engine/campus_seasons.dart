@@ -21,7 +21,208 @@ CampusCopy campusMonthLabel(CampusRun run) {
   return ('${months[m]} $y', m == 2 ? '$y年1–2月' : '$y年$m月');
 }
 
+const campusVisits = <String, CampusTask>{
+  "algoRelay": CampusTask(
+      "algoRelay",
+      ("Team algorithm contest", "和队友打算法赛"),
+      (
+        "My teammate caught the empty-input case. I will patch it while they check the next problem.",
+        "队友突然问了一句：“输入是空的呢？”我赶紧补上这组测试，让他先看下一题"
+      ),
+      "academic",
+      2,
+      5,
+      sceneSource: "hackTeam"),
+  "mathModel": CampusTask(
+      "mathModel",
+      ("Join a modeling team", "和队友参加数学建模比赛"),
+      (
+        "One column has missing values. We compare two ways to handle them before writing up the model.",
+        "我们把两种假设下的结果并排放进图里，才发现结论差这么远。队友说这段一定得写进报告"
+      ),
+      "academic",
+      3,
+      6,
+      sceneSource: "hackTeam"),
+  "fridayRun": CampusTask(
+      "fridayRun",
+      ("Run with a club friend on Friday", "周五跟跑团朋友慢跑"),
+      (
+        "A friend from the running club is doing an easy lap after class and asks if I want to come.",
+        "跑团的同学问我周五下课要不要慢跑一圈：“不用追配速，我今天也想跑慢点”"
+      ),
+      "life",
+      1,
+      3,
+      sceneSource: "track"),
+  "parkRun": CampusTask(
+      "parkRun",
+      ("Help at a campus 5K", "去校园五公里做志愿者"),
+      (
+        "We set out cones at the turn and cheer the last runner through.",
+        "我们把转弯处的路标摆好，等最后一位跑者过来，跟着他一路拍手到终点"
+      ),
+      "life",
+      1,
+      3,
+      sceneSource: "track"),
+  "visitorDay": CampusTask(
+      "visitorDay",
+      ("Show a visiting friend around DKU", "带外校朋友逛 DKU"),
+      (
+        "My friend has seen the lake in my photos and asks me to show them where I took them.",
+        "朋友说总看我发湖边的照片，这次要我带路。走到那棵树下，我们照着上次的角度又拍了一张"
+      ),
+      "life",
+      2,
+      4,
+      sceneSource: "gardenClub"),
+  "nyuChallenge": CampusTask(
+      "nyuChallenge",
+      ("Join a DKU–NYU Shanghai challenge", "和上纽同学做创新挑战"),
+      (
+        "Our mixed team has one afternoon to make the prototype work and explain it in three minutes.",
+        "上纽的队友把原型发过来，我们分头试了一遍，又凑在一起商量三分钟演示先讲哪部分"
+      ),
+      "academic",
+      2,
+      5,
+      sceneSource: "hackTeam"),
+  "xjtluCup": CampusTask(
+      "xjtluCup",
+      ("Cheer at an intercollegiate match", "去西浦看校际比赛"),
+      (
+        "Friends saved us seats near the court. Halfway through, the next team asks us to help keep score.",
+        "朋友在场边给我们留了位置。中场休息，对面的同学拿着记分板过来，问下半场能不能帮忙"
+      ),
+      "life",
+      2,
+      4,
+      sceneSource: "track"),
+  "shanghaiDay": CampusTask(
+      "shanghaiDay",
+      ("Spend Saturday in Shanghai", "周六约朋友逛上海"),
+      (
+        "We take the train into Shanghai and leave the afternoon free to walk along the river.",
+        "我们只订了来回的车票。中午从小店出来，谁也不急着赶路，就顺着江边慢慢走"
+      ),
+      "life",
+      2,
+      4,
+      sceneSource: "shanghai"),
+  "hangzhouDay": CampusTask(
+      "hangzhouDay",
+      ("Take a weekend trip to Hangzhou", "周末约朋友去杭州"),
+      (
+        "We get off by West Lake and stop for noodles when our shoes begin to rub.",
+        "我们沿西湖走到脚酸，钻进路边的面馆坐下。朋友一边翻照片一边说，刚才那段桥真好看"
+      ),
+      "life",
+      3,
+      5,
+      sceneSource: "hangzhou"),
+  "wuhanVisit": CampusTask(
+      "wuhanVisit",
+      ("Visit Wuhan University in spring", "春天去武大交流"),
+      (
+        "A student shows us the campus after the visit. We trade notes about courses on the way.",
+        "活动结束后，武大的同学带我们逛校园。走着走着，两边的人都开始打听对方最喜欢的选修课"
+      ),
+      "life",
+      3,
+      5,
+      sceneSource: "gardenClub"),
+  "wuhanExchange": CampusTask(
+      "wuhanExchange",
+      ("Join the winter exchange at Wuhan University", "寒假去武大交换"),
+      (
+        "At the winter exchange, a Wuhan University classmate shows me their project. We compare notes after class.",
+        "寒假到武大交流，和我同组的同学把电脑转过来，给我看他们刚做完的项目。下课后我们又聊了半天"
+      ),
+      "academic",
+      1,
+      3,
+      sceneSource: "guestLecture"),
+  "courseShowcase": CampusTask(
+      "courseShowcase",
+      ("Present the last course project", "在结课展示上讲自己的项目"),
+      (
+        "We try the demo once more before classmates come over to ask how we built it.",
+        "展示前我把演示跑了最后一遍。讲完后，有同学还站在桌边，想看我们是怎么做出那个效果的"
+      ),
+      "academic",
+      1,
+      3,
+      sceneSource: "guestLecture"),
+  "gradPhoto": CampusTask(
+      "gradPhoto",
+      ("Take a graduation photo with a senior", "陪学长学姐拍毕业照"),
+      (
+        "I hold the flowers while a senior straightens their cap, then join the picture.",
+        "学姐把花塞给我，腾出手扶正帽子。快门按下前，她又把我拉进了镜头"
+      ),
+      "life",
+      1,
+      3,
+      sceneSource: "gardenClub"),
+};
+
 const festivalTasks = <String, CampusTask>{
+  "countdown": CampusTask(
+      "countdown",
+      ("Count down to the new year", "和朋友一起跨年"),
+      (
+        "We argue over whose phone has the right time and nearly miss midnight.",
+        "大家举着手机争到底谁的钟最准，隔壁已经在喊“三、二、一”，我们赶紧跟着喊"
+      ),
+      "life",
+      1,
+      3,
+      sceneSource: "winterBreak"),
+  "pumpkinCarve": CampusTask(
+      "pumpkinCarve",
+      ("Carve a Halloween pumpkin", "万圣节一起刻南瓜灯"),
+      (
+        "The grin on our pumpkin is crooked. We light it anyway and like it even more.",
+        "我把南瓜的嘴刻歪了，朋友说先别修。灯一亮，这个歪着嘴笑的反倒最招人喜欢"
+      ),
+      "life",
+      1,
+      3,
+      sceneSource: "halloween"),
+  "couplets": CampusTask(
+      "couplets",
+      ("Write Spring Festival couplets", "春节给宿舍写春联"),
+      (
+        "My roommate holds the paper steady while I try to fit the last character.",
+        "室友替我压住红纸。写到最后一个字才发现地方不够，我们笑着把它写小了一圈"
+      ),
+      "life",
+      1,
+      3,
+      sceneSource: "winterBreak"),
+  "moonCake": CampusTask(
+      "moonCake",
+      ("Share mooncakes after the lantern riddles", "猜完灯谜分月饼"),
+      (
+        "We cut each mooncake into quarters so everyone gets to try a different filling.",
+        "朋友把每个月饼都切成四小块：“先别告诉我哪个是五仁，我想自己猜”"
+      ),
+      "life",
+      1,
+      3,
+      sceneSource: "friendsgiving"),
+  "thanksKitchen": CampusTask(
+      "thanksKitchen",
+      ("Cook for Friendsgiving", "感恩节和朋友备菜"),
+      (
+        "We run out of bowls, so I knock next door to borrow two before dinner.",
+        "凉菜拌好了，盛菜的碗却不够。我去隔壁借了两个，回来时大家已经把桌子拼好了"
+      ),
+      "life",
+      1,
+      3,
+      sceneSource: "friendsgiving"),
   'midAutumn': CampusTask(
       'midAutumn',
       ('Mid-Autumn lantern riddles', '去中秋游园会猜灯谜'),
@@ -133,22 +334,26 @@ Iterable<(String, DateTime)> campusFestivals(CampusRun run) sync* {
   final autumn = _midAutumn[y];
   if (autumn != null && autumn.$1 == m) {
     yield ('midAutumn', DateTime(y, m, autumn.$2));
+    yield ('moonCake', DateTime(y, m, autumn.$2));
   }
   switch (m) {
     case 10:
       yield ('nationalDay', DateTime(y, 10, 1));
       yield ('halloween', DateTime(y, 10, 31));
+      yield ('pumpkinCarve', DateTime(y, 10, 31));
     case 11:
       final first = DateTime(y, 11, 1);
-      yield (
-        'friendsgiving',
-        DateTime(y, 11, 1 + (DateTime.thursday - first.weekday + 7) % 7 + 21)
-      );
+      final dinner =
+          DateTime(y, 11, 1 + (DateTime.thursday - first.weekday + 7) % 7 + 21);
+      yield ('friendsgiving', dinner);
+      yield ('thanksKitchen', dinner);
     case 12:
       yield ('winterBreak', DateTime(y, 12, 25));
+      yield ('countdown', DateTime(y, 12, 31));
     case 2:
       final date = _springFestival[y]!;
       yield ('newYearTable', DateTime(y, date.$1, date.$2));
+      yield ('couplets', DateTime(y, date.$1, date.$2));
     case 3:
       yield ('womensDay', DateTime(y, 3, 8));
     case 4:
@@ -173,6 +378,35 @@ Iterable<CampusTask> campusSeasonPlans(CampusRun run) sync* {
         ),
         t.metric,
         t.ap,
-        t.points);
+        t.points,
+        sceneSource: t.sceneSource);
+  }
+}
+
+Iterable<CampusTask> campusVisitPlans(CampusRun run) sync* {
+  if (run.demo) return;
+  const rotation = [
+    'algoRelay',
+    'mathModel',
+    'fridayRun',
+    'parkRun',
+    'visitorDay',
+    'nyuChallenge',
+    'xjtluCup',
+    'shanghaiDay',
+    'hangzhouDay'
+  ];
+  final month = campusCalendarMonth(run);
+  final ids = {
+    rotation[(run.seed + run.round - 1) % rotation.length],
+    if (month == 3) 'wuhanVisit',
+    if (month == 12) 'wuhanExchange',
+    if (month == 5) 'gradPhoto',
+    if (run.week == 1 && run.courses.isNotEmpty) 'courseShowcase',
+    if (run.phase == CampusPhase.message)
+      ...run.schedule.where(campusVisits.containsKey),
+  };
+  for (final id in ids) {
+    yield campusVisits[id]!;
   }
 }

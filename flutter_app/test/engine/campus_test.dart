@@ -576,6 +576,40 @@ void main() {
         ]));
   });
 
+  test('campus visits recur in season and can lead to a real introduction', () {
+    final run = CampusRun.fresh(4)..courses = ['CS101'];
+    final seen = <String>{};
+    final winterExchangeYears = <int>[];
+    for (var turn = 0; turn < 20; turn++) {
+      run
+        ..session = turn ~/ 2
+        ..week = turn % 2
+        ..phase = CampusPhase.plan;
+      final visits = campusVisitPlans(run).toList();
+      seen.addAll(visits.map((task) => task.id));
+      final ids = visits.map((task) => task.id).toSet();
+      expect(ids.contains('wuhanExchange'), campusCalendarMonth(run) == 12);
+      if (ids.contains('wuhanExchange')) winterExchangeYears.add(run.year);
+      expect(ids.contains('gradPhoto'), campusCalendarMonth(run) == 5);
+      expect(ids.contains('courseShowcase'), run.week == 1);
+      for (final task in visits) {
+        run
+          ..phase = CampusPhase.receipt
+          ..ledger = [(task.id, task.metric, task.points)];
+        expect(campusStudentEncounters(run).single.title, task.title);
+        expect(run.studentHistory, isEmpty);
+      }
+    }
+    expect(winterExchangeYears, [1, 2, 3]);
+    expect(seen, campusVisits.keys.toSet());
+    run
+      ..phase = CampusPhase.message
+      ..schedule = ['visitorDay'];
+    expect(campusVisitPlans(run).where((task) => task.id == 'visitorDay'),
+        hasLength(1));
+    expect(campusVisitPlans(CampusRun(3, demo: true)), isEmpty);
+  });
+
   test(
       'restoring the old generated Goobne dinner keeps the person and corrects the dish',
       () {

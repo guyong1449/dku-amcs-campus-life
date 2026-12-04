@@ -1755,6 +1755,7 @@ bool campusPeak(CampusRun run) =>
 
 const campusRouteTasks = <String, CampusTask>{
   ...extraClubs,
+  ...campusVisits,
   ...festivalTasks,
   'clubMusical': CampusTask(
       'clubMusical',
@@ -2037,6 +2038,7 @@ List<CampusTask> campusStoryTasks(CampusRun run) {
         ...run.schedule.where(extraClubs.containsKey),
     })
       extraClubs[id]!,
+    ...campusVisitPlans(run),
     ...campusSeasonPlans(run),
     if (research != null)
       campusRouteTasks[research]!

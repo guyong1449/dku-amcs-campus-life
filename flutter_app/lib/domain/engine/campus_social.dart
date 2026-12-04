@@ -50,6 +50,123 @@ const campusPeers = <String, CampusPeer>{
 
 typedef PeerMeeting = ({List<String> people, CampusCopy greeting});
 const _meetings = <String, PeerMeeting>{
+  "algoRelay": (
+    people: ["che", "zhou"],
+    greeting: (
+      "How did you pass that last problem? My edge case kept failing.",
+      "你刚才最后一题怎么过的？我一直卡在那组边界上"
+    )
+  ),
+  "mathModel": (
+    people: ["he", "zhou"],
+    greeting: ("Could you send me the plot you made?", "你做的那张图我还想再看看，可以发给我吗？")
+  ),
+  "fridayRun": (
+    people: ["he", "che"],
+    greeting: (
+      "Same time next week? I know a shadier route.",
+      "下周还跑吗？我知道一条树荫多的路"
+    )
+  ),
+  "parkRun": (
+    people: ["yan", "che"],
+    greeting: ("I got a photo of that finish. Want a copy?", "刚才冲线那张拍得挺好，我发给你吧")
+  ),
+  "visitorDay": (
+    people: ["yan", "he"],
+    greeting: ("Would you two like a photo together?", "你带朋友来玩呀？要不要我帮你们拍一张合照？")
+  ),
+  "nyuChallenge": (
+    people: ["che", "zhou"],
+    greeting: (
+      "Bring the final version next time you come to Shanghai!",
+      "下次你们来上海，记得把最后那版带给我看看"
+    )
+  ),
+  "xjtluCup": (
+    people: ["yan", "zhou"],
+    greeting: (
+      "I caught the last goal on camera. Want to see it?",
+      "我拍到最后那个进球了，一起看回放吗？"
+    )
+  ),
+  "shanghaiDay": (
+    people: ["yan", "maya"],
+    greeting: (
+      "Come back another weekend? I saved some places near the station.",
+      "下次还想来吗？我存了几家靠近车站的小店"
+    )
+  ),
+  "hangzhouDay": (
+    people: ["he", "yan"],
+    greeting: (
+      "Send me the bridge photo when we get home?",
+      "回去把照片发我一份吧，刚才那张桥影我很喜欢"
+    )
+  ),
+  "wuhanVisit": (
+    people: ["zhou", "he"],
+    greeting: (
+      "Want the link for the course we were talking about?",
+      "刚才说的那门课，我把介绍发给你？"
+    )
+  ),
+  "wuhanExchange": (
+    people: ["zhou", "che"],
+    greeting: (
+      "Want to try the next exercise together tomorrow?",
+      "明天那节课要不要一起坐？后面那道题我还想跟你讨论一下"
+    )
+  ),
+  "courseShowcase": (
+    people: ["che", "zhou"],
+    greeting: (
+      "What was the idea you said you had run out of time to try?",
+      "你刚才说有一个想法没来得及试，是哪个？"
+    )
+  ),
+  "gradPhoto": (
+    people: ["yan", "maya"],
+    greeting: (
+      "You are in this one too. Let me send the original.",
+      "你也在这张里，把微信给我，我把原图发给你"
+    )
+  ),
+  "countdown": (
+    people: ["maya", "zhou"],
+    greeting: (
+      "Happy new year! Did you get a video of the countdown?",
+      "新年快乐！刚才那段倒数你录到了吗？"
+    )
+  ),
+  "pumpkinCarve": (
+    people: ["maya", "yan"],
+    greeting: (
+      "Shall we get a photo of both lanterns together?",
+      "要不要把两盏灯放在一起拍？"
+    )
+  ),
+  "couplets": (
+    people: ["he", "zhou"],
+    greeting: (
+      "May I have the spare paper? I want to write one more character.",
+      "剩下那张红纸给我吧，我想再写个福字"
+    )
+  ),
+  "moonCake": (
+    people: ["yan", "he"],
+    greeting: (
+      "What filling do you think it is? It tastes like osmanthus.",
+      "你尝出来了吗？我觉得这块像桂花"
+    )
+  ),
+  "thanksKitchen": (
+    people: ["zhou", "maya"],
+    greeting: (
+      "How did you make the dressing? I want to try it next time.",
+      "那个酱怎么调的？下次我想自己试试"
+    )
+  ),
   'boothShift': (
     people: ['che', 'zhou'],
     greeting: (
@@ -460,6 +577,22 @@ void choosePeerRelationship(CampusRun run, String who, String choice) {
 
 const _peerHangouts = [
   (
+    'shanghai',
+    ('a day in Shanghai', '周末去上海'),
+    (
+      'Want to catch a morning train and walk along the river?',
+      '周六搭早一点的车去上海吗？我们可以沿江走走'
+    )
+  ),
+  (
+    'hangzhou',
+    ('a day by West Lake', '周末去杭州'),
+    (
+      'How about a day at West Lake? I can check the return trains.',
+      '周日想不想去杭州逛西湖？我来查回程的车'
+    )
+  ),
+  (
     'lake',
     ('a walk at Dayu Bay', '去大渔湾散步'),
     (
@@ -521,10 +654,20 @@ Iterable<CampusTask> campusPeerPlans(CampusRun run) sync* {
       .toList();
   if (familiar.isNotEmpty) {
     final who = familiar[(run.seed + run.round) % familiar.length];
-    final (venue, activity, line) = _peerHangouts[
+    final rotation = _peerHangouts[
         (run.seed + run.round + campusPeers.keys.toList().indexOf(who)) %
             _peerHangouts.length];
-    final id = 'peerInvite:${run.round}:$who:$venue';
+    final prefix = 'peerInvite:${run.round}:$who:';
+    final booked = run.phase == CampusPhase.message
+        ? run.schedule.where((id) => id.startsWith(prefix)).firstOrNull
+        : null;
+    final (venue, activity, line) = booked == null
+        ? rotation
+        : _peerHangouts
+                .where((item) => '$prefix${item.$1}' == booked)
+                .firstOrNull ??
+            rotation;
+    final id = '$prefix$venue';
     if (available(id)) {
       final name = campusPeers[who]!.name;
       yield CampusTask(
@@ -535,7 +678,7 @@ Iterable<CampusTask> campusPeerPlans(CampusRun run) sync* {
           ),
           line,
           'life',
-          1,
+          venue == 'hangzhou' || venue == 'shanghai' ? 2 : 1,
           2,
           sceneSource: venue);
     }
@@ -604,6 +747,14 @@ void recordPeerPlan(CampusRun run, CampusTask task) {
       campusPeerRelationship(run, who) == PeerRelationship.dating;
   final success = invite
       ? switch (parts.last) {
+          'shanghai' => (
+              'We walked along the Huangpu River and talked on the train home.',
+              '我们沿着黄浦江走到傍晚，回程的车上还有话没聊完'
+            ),
+          'hangzhou' => (
+              'We shared noodles after walking around West Lake.',
+              '从西湖走出来，我们点了两碗面，边吃边翻今天的照片'
+            ),
           'lake' => (
               'We sat by the lake until the lights came on.',
               '我们沿湖走了一圈，在长椅上聊到岸边的灯都亮了'
