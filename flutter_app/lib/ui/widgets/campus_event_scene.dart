@@ -544,37 +544,41 @@ mixin _CampusBrushes {
       bool castFriend = false,
       bool seated = false,
       double gesture = 0}) {
-    final hair = friend && !castFriend
-        ? switch (bond) {
-            CampusBond.friendship => const Color(0xff805a43),
-            CampusBond.romance => const Color(0xff965445),
-            CampusBond.mentor => const Color(0xff646675),
-            _ => const Color(0xff483953),
-          }
-        : switch (character) {
-            CampusCharacter.blond => const Color(0xffefc161),
-            CampusCharacter.bubblegum => const Color(0xffed9fa7),
-            CampusCharacter.black ||
-            CampusCharacter.tan =>
-              const Color(0xff393438),
-            _ => const Color(0xff765343)
-          };
-    final skin = friend && !castFriend
-        ? const Color(0xffdca37d)
-        : switch (character.skinTone) {
-            CampusSkinTone.light => const Color(0xffffd9b6),
-            CampusSkinTone.tan => const Color(0xffd69e78),
-            CampusSkinTone.deep => const Color(0xffaa7157)
-          };
-    final shirt = friend
-        ? switch (bond) {
-            CampusBond.friendship => const Color(0xff7fa587),
-            CampusBond.club => const Color(0xff9b89b1),
-            CampusBond.romance => const Color(0xffdc937f),
-            CampusBond.mentor => const Color(0xff506e87),
-            _ => const Color(0xffe88057),
-          }
-        : const Color(0xff528b78);
+    final style = friend ? npcStyle : null;
+    final hair = style?.hair ??
+        (friend && !castFriend
+            ? switch (bond) {
+                CampusBond.friendship => const Color(0xff805a43),
+                CampusBond.romance => const Color(0xff965445),
+                CampusBond.mentor => const Color(0xff646675),
+                _ => const Color(0xff483953),
+              }
+            : switch (character) {
+                CampusCharacter.blond => const Color(0xffefc161),
+                CampusCharacter.bubblegum => const Color(0xffed9fa7),
+                CampusCharacter.black ||
+                CampusCharacter.tan =>
+                  const Color(0xff393438),
+                _ => const Color(0xff765343)
+              });
+    final skin = style?.skin ??
+        (friend && !castFriend
+            ? const Color(0xffdca37d)
+            : switch (character.skinTone) {
+                CampusSkinTone.light => const Color(0xffffd9b6),
+                CampusSkinTone.tan => const Color(0xffd69e78),
+                CampusSkinTone.deep => const Color(0xffaa7157)
+              });
+    final shirt = style?.shirt ??
+        (friend
+            ? switch (bond) {
+                CampusBond.friendship => const Color(0xff7fa587),
+                CampusBond.club => const Color(0xff9b89b1),
+                CampusBond.romance => const Color(0xffdc937f),
+                CampusBond.mentor => const Color(0xff506e87),
+                _ => const Color(0xffe88057),
+              }
+            : const Color(0xff528b78));
     oval(c, at.dx, at.dy + 1, 37, 7, const Color(0x32776248));
     c.save();
     c.translate(at.dx, at.dy - stride.abs() * 1.7);
@@ -593,11 +597,9 @@ mixin _CampusBrushes {
       box(c, -9 - s, -4, 8, 4, 1.7, const Color(0xfffaf4db));
       box(c, 2 + s, -3, 8, 4, 1.7, const Color(0xfffaf4db));
     }
-    if (friend && npcStyle != null) {
-      npcBody(c, npcStyle!, joyful, stride, gesture);
-      c.restore();
-      return;
-    }
+    // Same sprite rig for every person; the feet stay anchored in every pose.
+    final senior = style?.faculty ?? false;
+    c.scale(senior ? 1.08 : 1.0, senior ? 1.09 : 1.0);
     box(c, -12, -23, 9, 14, 3,
         friend ? const Color(0xff7194a0) : const Color(0xffba744b));
     box(c, -8, -24, 16, 16, 4, _ink);
@@ -609,13 +611,21 @@ mixin _CampusBrushes {
           ..lineTo(6, -24)
           ..lineTo(1, -18)
           ..close(),
-        const Color(0xfff7df97));
+        style?.collar ?? const Color(0xfff7df97));
     line(c, 3, -18, joyful ? 12 : 8 + s * .45,
         joyful ? -29 : -14 - s * .55 - gesture, shirt, 4.5);
     dot(c, joyful ? 12 : 8 + s * .45, joyful ? -29 : -14 - s * .55 - gesture,
         2.4, skin);
-    if (friend && bond != CampusBond.friendship && bond != CampusBond.mentor) {
-      dot(c, -12, -39, 6.8, hair);
+    c.save();
+    c.translate(0, -24);
+    c.scale(senior ? .90 : (style?.isWoman == true ? .97 : 1.0),
+        senior ? .96 : 1.0);
+    c.translate(0, 24);
+    if (style?.tiedHair ??
+        (friend &&
+            bond != CampusBond.friendship &&
+            bond != CampusBond.mentor)) {
+      dot(c, -12, -39, style == null ? 6.8 : 4.8 + style.hairShape * .55, hair);
       dot(c, -14, -40, 2.3, const Color(0xffeaa75f));
     }
     oval(c, 0, -34, 29, 28, _ink);
@@ -632,7 +642,12 @@ mixin _CampusBrushes {
       ..quadraticBezierTo(-6, -34, -9, -35)
       ..lineTo(-11, -29)
       ..close();
+    c.save();
+    c.translate(0, -43);
+    c.scale(1, style == null ? 1 : .82 + .045 * style.hairShape);
+    c.translate(0, 43);
     fill(c, bangs, hair);
+    c.restore();
     outline(
         c,
         Path()
@@ -654,7 +669,7 @@ mixin _CampusBrushes {
       oval(c, 0, -33, 2.5, 3.6, _ink);
       oval(c, 8.5, -33.3, 2.3, 3.4, _ink);
     }
-    if (bond == CampusBond.mentor) {
+    if (style?.glasses ?? (bond == CampusBond.mentor)) {
       final glasses = Path()
         ..addOval(
             Rect.fromCenter(center: const Offset(0, -33), width: 7, height: 6))
@@ -673,6 +688,7 @@ mixin _CampusBrushes {
           ..quadraticBezierTo(5, -27.5, 6.8, -30),
         _ink,
         1.1);
+    c.restore();
     c.restore();
   }
 }
