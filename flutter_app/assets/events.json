@@ -1,0 +1,107 @@
+[
+  {
+    "id": 1,
+    "name": "DDL 提前",
+    "trigger": "turn_2_4",
+    "effect": "一门课的目标工作量增加 20%。",
+    "osConcept": "优先级反转"
+  },
+  {
+    "id": 2,
+    "name": "队友失联",
+    "trigger": "has_group",
+    "effect": "该小组课进度 -30%",
+    "osConcept": "死锁"
+  },
+  {
+    "id": 3,
+    "name": "宿舍断电",
+    "trigger": "any",
+    "effect": "本回合最后 2 格 AP 被中断。",
+    "osConcept": "掉电 / 持久化"
+  },
+  {
+    "id": 4,
+    "name": "食堂上新",
+    "trigger": "any",
+    "effect": "去食堂可恢复 10 睡眠，消耗本回合最后 1 格 AP。",
+    "osConcept": "I/O 等待"
+  },
+  {
+    "id": 5,
+    "name": "通宵赶工",
+    "trigger": "sleep_gt_40",
+    "effect": "进度最低的课程额外推进 2 AP，睡眠 −25、理智 −30；可以拒绝。",
+    "osConcept": "内存泄漏"
+  },
+  {
+    "id": 6,
+    "name": "老师调课",
+    "trigger": "any",
+    "effect": "一门课本回合的 AP 上限减少 1，下回合增加 1。",
+    "osConcept": "中断 / 延迟处理"
+  },
+  {
+    "id": 7,
+    "name": "考试提前",
+    "trigger": "turn_3",
+    "effect": "按提高 10 个百分点的门槛重新评估期中成绩。",
+    "osConcept": "缺页中断"
+  },
+  {
+    "id": 8,
+    "name": "转专业宣讲",
+    "trigger": "sem2_turn4_fixed",
+    "effect": "可以留在 AMCS 选 Track，或提前结束本局。",
+    "osConcept": "fork 新进程"
+  },
+  {
+    "id": 9,
+    "name": "奖学金评定",
+    "trigger": "after_turn2",
+    "effect": "期中 GPA 预估达到 3.5，睡眠 +15；否则睡眠 −10。",
+    "osConcept": "吞吐量奖励"
+  },
+  {
+    "id": 10,
+    "name": "感冒发烧",
+    "trigger": "any",
+    "effect": "本回合最后 3 格 AP 被中断，休息恢复 2 睡眠。",
+    "osConcept": "故障注入"
+  },
+  {
+    "id": 11,
+    "name": "室友开黑",
+    "trigger": "any",
+    "effect": "加入开黑会消耗本回合最后 1 格 AP 和 5 睡眠。",
+    "osConcept": "资源竞争"
+  },
+  {
+    "id": 12,
+    "name": "选课系统崩溃",
+    "trigger": "turn_1",
+    "effect": "退掉排在最前的一门选修课，并取消它在本回合的 AP。",
+    "osConcept": "进程终止"
+  },
+  {
+    "id": 13,
+    "name": "图书馆抢到座",
+    "trigger": "any",
+    "effect": "本回合所有课程的学习效率提高 20%。",
+    "osConcept": "缓存命中"
+  },
+  {
+    "id": 14,
+    "name": "期中成绩公布",
+    "trigger": "turn2_fixed",
+    "effect": "结算后可看 GPA 预测。有课程未达 40% 期中门槛时，睡眠 −10。",
+    "osConcept": "反馈回路"
+  },
+  {
+    "id": 15,
+    "name": "学长分享",
+    "trigger": "any",
+    "effect": "在记忆库永久记录一条期中复习攻略。",
+    "osConcept": "经验继承"
+  }
+]

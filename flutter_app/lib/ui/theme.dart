@@ -1,0 +1,121 @@
+import 'package:flutter/material.dart';
+import 'language.dart';
+
+const pageInk = Color(0xfff4efe3);
+const panelInk = Color(0xfffffaf0);
+const panelLift = Color(0xffe2eadb);
+const seafoam = Color(0xff3f624d);
+const sky = Color(0xff4b6278);
+const softInk = Color(0xff566154);
+const sand = Color(0xff895b36);
+const alert = Color(0xffa0483d);
+const gameInk = Color(0xff27372e);
+const cardLine = Color(0xffd3cbb8);
+
+final appTheme = ThemeData(
+  brightness: Brightness.light,
+  fontFamily: 'CampusRounded',
+  colorScheme: const ColorScheme.light(
+    primary: seafoam,
+    onPrimary: panelInk,
+    surface: panelInk,
+    onSurface: gameInk,
+    onSurfaceVariant: softInk,
+    surfaceContainerHighest: Color(0xffede6d7),
+    secondaryContainer: Color(0xffd8e5d2),
+    onSecondaryContainer: gameInk,
+    secondary: sky,
+    error: alert,
+    outline: Color(0xff8f927d),
+  ),
+  scaffoldBackgroundColor: pageInk,
+  useMaterial3: true,
+  navigationBarTheme: const NavigationBarThemeData(
+      backgroundColor: panelInk, indicatorColor: Color(0xffd8e5d2)),
+  appBarTheme: const AppBarTheme(
+    backgroundColor: pageInk,
+    foregroundColor: gameInk,
+    surfaceTintColor: Colors.transparent,
+  ),
+  filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+    minimumSize: const Size(0, 48),
+    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+  )),
+  outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+    minimumSize: const Size(0, 48),
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+  )),
+  inputDecorationTheme:
+      const InputDecorationTheme(border: OutlineInputBorder()),
+);
+
+TextStyle sectionStyle(BuildContext context) => Theme.of(context)
+    .textTheme
+    .titleLarge!
+    .copyWith(fontWeight: FontWeight.w700);
+
+class Panel extends StatelessWidget {
+  const Panel(
+      {super.key,
+      required this.child,
+      this.color = panelInk,
+      this.padding = const EdgeInsets.all(16)});
+  final Widget child;
+  final Color color;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: padding,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: cardLine),
+          boxShadow: const [
+            BoxShadow(
+                color: Color(0x15a29273), offset: Offset(0, 3), blurRadius: 0)
+          ],
+        ),
+        child: child,
+      );
+}
+
+class TextBlock extends StatelessWidget {
+  const TextBlock(this.title, this.description, {super.key});
+  final String title;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GameText(title, style: sectionStyle(context)),
+          const SizedBox(height: 7),
+          GameText(description,
+              style: const TextStyle(color: softInk, height: 1.45)),
+        ],
+      );
+}
+
+class StatTile extends StatelessWidget {
+  const StatTile(this.label, this.value, {super.key, this.color = seafoam});
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GameText(label, style: const TextStyle(color: softInk, fontSize: 12)),
+          GameText(value,
+              style: TextStyle(
+                  color: color, fontSize: 20, fontWeight: FontWeight.w700)),
+        ],
+      );
+}

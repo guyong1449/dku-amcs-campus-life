@@ -1,0 +1,845 @@
+import 'dart:convert';
+import 'dart:math';
+
+import '../models/campus_appearance.dart';
+import '../models/campus_relationship.dart';
+import '../models/campus_run.dart';
+import '../models/course.dart';
+import '../models/game.dart';
+import 'campus_catalog.dart';
+import 'amcs_courses.dart';
+import 'campus_requirements.dart';
+import 'scheduler.dart';
+
+class CampusEngine {
+  CampusEngine(this.catalog, this.now);
+  final GameCatalog catalog;
+  final int now;
+
+  static const slots = CampusRun.maxEnergy;
+  static const interruptAt = 2;
+  static const sessions = 10;
+  static const requiredSlots = 3;
+  static const switchPrefix = 'switch:';
+  static const makeupPrefix = 'makeup:';
+
+  static bool hasInterruption(CampusRun run) =>
+      run.demo ||
+      run.round % 4 != 0 ||
+      (run.round >= 8 && (run.seed + run.round * 31) % 3 == 0);
+
+  static List<CampusTask> tasks(CampusRun run, {bool includeMessage = false}) {
+    final selected = [
+      run.courses.first,
+      if (!run.demo && run.courses.length > 1)
+        run.courses[1 + run.week % (run.courses.length - 1)],
+    ];
+    final activity = campusWeeklyActivity(run);
+    final legacyMakeup = run.messageId == 'makeupReview'
+        ? run.pendingDeadlines.firstOrNull
+        : null;
+    return [
+      for (final session in run.pendingDeadlines)
+        if (session != legacyMakeup)
+          CampusTask(
+              '$makeupPrefix$session',
+              ('Makeup submission', '补交作业'),
+              ('Finish the overdue submission.', '补上已经逾期的提交。'),
+              'academic',
+              2,
+              5),
+      for (final (i, id) in selected.indexed)
+        CampusTask(
+            'course:$id',
+            run.demo
+                ? (i == 0
+                    ? ('Main assignment', '专业作业')
+                    : ('Coursework', '课程任务'))
+                : campusExamWeek(run)
+                    ? ('Midterm preparation', '期中备考')
+                    : ('Optional practice', '课后加练'),
+            ('Routine homework is already done.', '日常作业已完成。'),
+            'academic',
+            run.demo
+                ? (i == 0 ? 3 : 2)
+                : campusPeak(run)
+                    ? campusWorkload(id)
+                    : campusExamWeek(run) && campusWorkload(id) >= 2
+                        ? 2
+                        : 1,
+            run.demo ? (i == 0 ? 12 : 10) : 3 + campusWorkload(id) * 2,
+            course: id),
+      if (run.deferredLab && activity.id != plannedLabTask.id) plannedLabTask,
+      activity,
+      ...campusStoryTasks(run),
+      if (includeMessage) campusMessage(run).task,
+    ];
+  }
+
+  static List<String> locked(CampusRun run) => run.phase == CampusPhase.message
+      ? run.schedule.take(interruptAt).toList()
+      : const [];
+
+  static bool isSwitch(String id) => id.startsWith(switchPrefix);
+  static String switchedTo(String id) => id.substring(switchPrefix.length);
+
+  /// Fits whole selections around any slots already spent before the event.
+  /// Returns null when at least one selection would be silently truncated.
+  static ({List<String> draft, List<String> schedule})? fitSelections(
+      CampusRun run, Map<String, int> selections) {
+    final prefix = locked(run);
+    final tasksById = {
+      for (final task
+          in tasks(run, includeMessage: run.phase == CampusPhase.message))
+        task.id: task,
+    };
+    final blocks = <List<String>>[];
+    for (final entry in selections.entries) {
+      final task = tasksById[entry.key];
+      if (task == null || entry.value < 1 || entry.value > task.ap) return null;
+      final already = prefix.where((id) => id == entry.key).length;
+      if (entry.value > already) {
+        blocks.add(List.filled(entry.value - already, entry.key));
+      }
+    }
+    final minimumWork = blocks.fold(0, (sum, block) => sum + block.length);
+    final minimum = prefix.length + minimumWork + max(0, blocks.length - 1);
+    if (minimum > run.energy) return null;
+
+    final work = tasksById.values.toList();
+    ({List<String> draft, List<String> schedule})? best;
+    var bestEnd = run.energy + 1;
+    void visit(List<List<String>> remaining, List<String> draft) {
+      if (bestEnd == minimum) return;
+      if (remaining.isNotEmpty) {
+        for (final block in remaining) {
+          visit(remaining.where((other) => other != block).toList(),
+              [...draft, ...block]);
+        }
+        return;
+      }
+      final schedule =
+          arrange(work, draft, prefix: prefix, capacity: run.energy);
+      if (selections.entries.any((entry) =>
+          schedule.where((id) => id == entry.key).length < entry.value)) {
+        return;
+      }
+      final end = max(prefix.length,
+          schedule.lastIndexWhere((id) => id != restTask.id) + 1);
+      if (end < bestEnd) {
+        best = (draft: draft, schedule: schedule);
+        bestEnd = end;
+      }
+    }
+
+    visit(blocks, []);
+    return best;
+  }
+
+  static List<String> arrange(List<CampusTask> tasks, List<String> intents,
+      {List<String> prefix = const [], int capacity = slots}) {
+    final byId = {for (final task in tasks) task.id: task};
+    final result = [...prefix];
+    String? current;
+    final worked = <String, int>{};
+    for (final slot in prefix) {
+      if (isSwitch(slot)) {
+        current = switchedTo(slot);
+      } else if (byId.containsKey(slot)) {
+        current = slot;
+        worked.update(slot, (n) => n + 1, ifAbsent: () => 1);
+      }
+    }
+
+    for (var i = 0; i < intents.length && result.length < capacity; i++) {
+      final id = intents[i];
+      if (id == restTask.id) {
+        result.add(id);
+        continue;
+      }
+      final task = byId[id];
+      if (task == null || (worked[id] ?? 0) >= task.ap) continue;
+      final switchCost = current != null && current != id ? 1 : 0;
+      final workLength = task.contiguous ? task.ap : 1;
+      if (task.contiguous &&
+          ((worked[id] ?? 0) > 0 ||
+              i + workLength > intents.length ||
+              intents.skip(i).take(workLength).any((slot) => slot != id))) {
+        continue;
+      }
+      final start = max(task.from, result.length + switchCost);
+      if (start + workLength > min(task.until, capacity)) continue;
+      while (result.length < start - switchCost) {
+        result.add(restTask.id);
+      }
+      if (switchCost != 0) result.add('$switchPrefix$id');
+      result.addAll(List.filled(workLength, id));
+      current = id;
+      worked.update(id, (n) => n + workLength, ifAbsent: () => workLength);
+      i += workLength - 1;
+    }
+    return [...result, ...List.filled(capacity - result.length, restTask.id)];
+  }
+
+  static List<String> auto(
+      CampusRun run, List<CampusTask> tasks, SchedulingStrategy strategy,
+      {List<String> prefix = const []}) {
+    final work = tasks.where((task) => task.metric == 'academic').toList();
+    final ready = [
+      for (final (i, task) in work.indexed)
+        CourseProcess(
+            id: task.id,
+            code: task.id,
+            name: task.id,
+            credits: 4,
+            burstW: task.ap,
+            difficulty: 2,
+            isGroup: false,
+            isRequired: true)
+          ..mlfqLevel = i == 0 ? 3 : 1,
+    ];
+    final remaining = {
+      for (final task in work)
+        task.id:
+            max(0, task.ap - prefix.where((slot) => slot == task.id).length),
+    };
+    final order = CourseScheduler.timeline(
+        courses: ready,
+        strategy: strategy,
+        totalAp: run.energy - prefix.length,
+        caps: remaining);
+    return [
+      ...order,
+      for (final task in tasks.where((task) => task.metric != 'academic'))
+        ...List.filled(task.ap, task.id),
+    ];
+  }
+
+  static List<String> suggested(CampusRun run, String reply) {
+    final left =
+        run.schedule.skip(interruptAt).where((id) => !isSwitch(id)).toList();
+    final event = campusMessage(run).task;
+    if (reply == 'skip') return left;
+    if (run.demo) {
+      if (reply == 'sample') {
+        return [
+          event.id,
+          ...left.where((id) => id == conTask.id),
+          ...left.where((id) => id != conTask.id),
+        ];
+      }
+      final homework = 'course:${run.courses.first}';
+      return [
+        ...left.where((id) => id == homework),
+        ...List.filled(event.ap, event.id),
+        ...left.where((id) => id != homework),
+      ];
+    }
+    if (reply == 'sample') return [event.id, ...left];
+    return [...List.filled(event.ap, event.id), ...left];
+  }
+
+  static List<String> replySchedule(
+      CampusRun run, String reply, List<CampusTask> work, List<String> draft) {
+    if (reply == 'take') {
+      return arrange(work, draft, prefix: locked(run), capacity: run.energy);
+    }
+    final event = campusMessage(run).task.id;
+    var hasSampleSlot = false;
+    final intents = draft.where((id) {
+      if (id != event) return true;
+      if (reply == 'skip' || hasSampleSlot) return false;
+      hasSampleSlot = true;
+      return true;
+    });
+    return arrange(work, intents.toList(),
+        prefix: locked(run), capacity: run.energy);
+  }
+
+  static bool canTakeSummerPath(CampusRun run, String path) => switch (path) {
+        'srs' => run.research >= 8 &&
+            (campusLabMember(run) ||
+                run.memories.contains('lab:contact') ||
+                run.demo && run.memories.contains('labEvidence')),
+        'intern' => run.life >= 8,
+        'personal' => true,
+        _ => false,
+      };
+
+  static List<(String, String, int)> outcome(
+      CampusRun run, List<CampusTask> tasks, List<String> schedule) {
+    final rows = <(String, String, int)>[];
+    for (final task in tasks) {
+      final count = schedule.where((id) => id == task.id).length;
+      if (!run.demo && task.course != null) {
+        rows.add(('routine:${task.id}', 'academic', 2));
+      }
+      if (count >= task.ap) {
+        rows.add((task.id, task.metric, task.points));
+      } else if (task.course != null) {
+        if (count > 0) rows.add(('partial:${task.id}', task.metric, count * 2));
+        if (run.demo ||
+            (campusPeak(run) &&
+                campusWorkload(task.course!) >= 2 &&
+                count == 0)) {
+          rows.add(('late:${task.id}', task.metric, run.demo ? -6 : -2));
+        }
+      } else if (task.sampleAllowed && count > 0) {
+        rows.add(('sample:${task.id}', task.metric, 0));
+      } else if (task.id == plannedLabTask.id && !run.deferredLab) {
+        rows.add(('carry:${task.id}', task.metric, 0));
+      } else if (task.id.startsWith(makeupPrefix)) {
+        rows.add(('pending:${task.id}', task.metric, 0));
+      } else if (task.id == run.messageId ||
+          task.id == plannedLabTask.id ||
+          task.id == campusWeeklyActivity(run).id) {
+        rows.add(('expired:${task.id}', task.metric, 0));
+      }
+    }
+    final rest = schedule.where((id) => id == restTask.id).length;
+    final delta = rest == 0
+        ? -min(1, run.energy - CampusRun.minEnergy)
+        : min(rest, CampusRun.maxEnergy - run.energy);
+    rows.add((rest == 0 ? 'tired' : 'rest', 'energy', delta));
+    final missed = rows.where((row) => row.$1.startsWith('late:')).length;
+    final social = rows.any((row) => row.$2 == 'life' && row.$3 > 0);
+    if (missed > 0) {
+      rows.add(('sanity:deadlines', 'sanity', run.demo ? -missed : -1));
+    }
+    if (rest >= 2) rows.add(('sanity:rest', 'sanity', 1));
+    if (rest == 0) rows.add(('sanity:overload', 'sanity', -1));
+    if (social) rows.add(('sanity:social', 'sanity', 1));
+    if (!run.demo) {
+      final main = 'course:${run.courses.first}';
+      final afterMain = schedule.lastIndexOf(main) + 1;
+      if (afterMain < schedule.length &&
+          schedule[afterMain] == restTask.id &&
+          rows.any((row) => row.$1 == main)) {
+        rows.add(('sanity:combo', 'sanity', 1));
+      }
+    }
+    if (run.week == 1 &&
+        run.requiredProgress != null &&
+        projectedDeadline(run, schedule)! < requiredSlots) {
+      rows.add(('deadline:checkpoint', 'sanity', -1));
+    }
+    return rows;
+  }
+
+  static int? projectedDeadline(CampusRun run, List<String> schedule) {
+    final progress = run.requiredProgress;
+    if (progress == null || run.courses.isEmpty) return null;
+    return min(requiredSlots,
+        progress + schedule.where((id) => id.startsWith('course:')).length);
+  }
+
+  static Map<String, int> metricChanges(
+      CampusRun run, List<(String, String, int)> rows) {
+    final current = run.metrics;
+    final totals = Map<String, int>.of(current);
+    for (final (_, metric, change) in rows) {
+      totals.update(metric, (value) => value + change);
+    }
+    if (!run.demo) {
+      final scores = _studyWindow(run, rows);
+      totals['academic'] =
+          (scores.reduce((a, b) => a + b) / scores.length).round();
+    }
+    return {
+      for (final entry in totals.entries)
+        entry.key: (switch (entry.key) {
+              'academic' => entry.value.clamp(0, 100),
+              'energy' =>
+                entry.value.clamp(CampusRun.minEnergy, CampusRun.maxEnergy),
+              'sanity' => entry.value.clamp(0, 8),
+              _ => max(0, entry.value),
+            }) -
+            current[entry.key]!,
+    };
+  }
+
+  static List<int> _studyWindow(
+          CampusRun run, List<(String, String, int)> rows) =>
+      [
+        ...run.recentStudy.skip(max(0, run.recentStudy.length - 3)),
+        _weeklyStudy(rows)
+      ];
+
+  static int _weeklyStudy(List<(String, String, int)> rows) {
+    final points = rows
+        .where((row) => row.$2 == 'academic')
+        .fold(0, (sum, row) => sum + row.$3);
+    return (68 + points * 1.2).round().clamp(0, 100);
+  }
+
+  GameSave apply(GameSave save, Json args) {
+    final demo = args['demo'] == true;
+    final action = args['action'];
+    if (action == 'start') {
+      final created = CampusRun(args['seed'] as int? ?? now, demo: demo);
+      if (demo) {
+        save.campusDemo = created
+          ..phase = CampusPhase.plan
+          ..session = 6
+          ..track = 'cs'
+          ..courses = ['CS306']
+          ..progress = {'CS306': 35};
+      } else {
+        if (args.containsKey('studentName')) {
+          created.studentName = _studentName(args['studentName']);
+        }
+        final goal = args['goal'];
+        if (const {'balanced', 'gpa', 'life', 'research'}.contains(goal)) {
+          created.goal = goal as String;
+        }
+        if (args.containsKey('appearance')) {
+          save.appearance = CampusAppearance.fromJson(args['appearance']);
+        }
+        save.campus = created;
+      }
+      return save;
+    }
+    final run = (demo ? save.campusDemo : save.campus)!;
+    switch (action) {
+      case 'rewind':
+        final checkpoint = run.checkpoint;
+        if (demo || checkpoint == null) {
+          throw const FormatException('还没有可回到的检查点。');
+        }
+        save.campus = CampusRun.fromJson(checkpoint);
+      case 'nameStudent':
+        if (demo) throw const FormatException('请在正式生涯给孩子起名。');
+        run.studentName = _studentName(args['studentName']);
+      case 'relationships':
+        if (demo) throw const FormatException('请在正式生涯设置校园关系。');
+        final raw = args['settings'] as Map;
+        final updated = CampusRelationships.fromJson(raw);
+        if (raw['custom'] != null && updated.custom == null) {
+          throw const FormatException('请填写有效的自定义事件。');
+        }
+        final current = run.relationships;
+        final changed = jsonEncode(current.custom?.toJson()) !=
+            jsonEncode(updated.custom?.toJson());
+        if (changed && current.custom != null) {
+          final id = 'relationCustom:${current.customRevision}';
+          final previous = campusSharedEpisodes(run, current.custom!.bond)
+              .where((episode) => episode.id == id)
+              .firstOrNull;
+          if (previous != null) run.completedCustomInvites[id] = previous;
+        }
+        run.relationships = updated
+          ..affinity = Map.of(current.affinity)
+          ..customRevision = current.customRevision + (changed ? 1 : 0);
+      case 'enroll':
+        _expect(run, CampusPhase.enroll);
+        final offer = campusOffer(run);
+        final choice = args['main'] as String;
+        final second = args['backup'] as String?;
+        if (!offer.choices.contains(choice) ||
+            (second != null &&
+                (choice == second || !offer.choices.contains(second)))) {
+          throw const FormatException('请选择有效的主申课和备选课。');
+        }
+        final crowded = fullSection(run, offer);
+        final requests = (args['requests'] as List?)?.cast<String>();
+        final captures = (args['captures'] as Map?)?.cast<String, int>();
+        final companion = args['companion'] as String?;
+        final live = requests != null && captures != null;
+        if ((requests == null) != (captures == null) ||
+            live &&
+                (requests.isEmpty ||
+                    requests.length > 4 ||
+                    requests.toSet().length != requests.length ||
+                    requests.any((id) => !offer.choices.contains(id)) ||
+                    captures.entries.any((e) =>
+                        !requests.contains(e.key) ||
+                        !campusSeatOpen(requests.indexOf(e.key), e.value,
+                            crowded: crowded == e.key)) ||
+                    !captures.containsKey(choice) ||
+                    companion != null && !captures.containsKey(companion)) ||
+            companion != null && !live) {
+          throw const FormatException('只能从本轮实际抢到的席位中选课。');
+        }
+        final full = !live && choice == crowded;
+        run.fullCourse = full ? choice : null;
+        if (full && second == null) return save;
+        final roster = live
+            ? campusSeatPlan(run, offer, choice, companion: companion)
+            : offer.plans[full ? second : choice];
+        if (roster == null) throw const FormatException('课程组合不符合本段课表要求。');
+        final enrolled = [
+          ...roster,
+          if (args['elective'] == true && offer.elective != null)
+            offer.elective!
+        ];
+        if (campusLoad(catalog, enrolled) > campusSessionLimit(run)) {
+          throw const FormatException('超过本段学分上限。');
+        }
+        _saveCheckpoint(run);
+        run.waitlist = full
+            ? choice
+            : live &&
+                    crowded != null &&
+                    requests.contains(crowded) &&
+                    !captures.containsKey(crowded)
+                ? crowded
+                : null;
+        run.rushWaitlist = live && run.waitlist != null;
+        run.backup = run.waitlist == null ? null : (full ? second : choice);
+        run.courses = enrolled;
+        final grading = args['grading'];
+        run.grading = const {'projects', 'exam'}.contains(grading)
+            ? grading as String
+            : 'balanced';
+        run.progress = {
+          for (final (index, id) in run.courses.indexed)
+            id: index == 0 ? 65 : 80,
+        };
+        run.doingPe = run.pe < 8 && args['pe'] != false;
+        run.requiredProgress =
+            campusStackedTerm(run) && campusLabMember(run) ? 0 : null;
+        run.phase = CampusPhase.plan;
+      case 'swap':
+        _expect(run, CampusPhase.plan);
+        final waiting = run.waitlist;
+        if (waiting == null ||
+            run.week != 0 ||
+            args['swap'] == true && !seatOpens(run)) {
+          throw const FormatException('候补选课窗口已经关闭。');
+        }
+        if (args['swap'] == true) {
+          final offer = campusOffer(run);
+          final retained = run.courses
+              .skip(1)
+              .where((id) =>
+                  campusSeatPlan(run, offer, waiting, companion: id) != null)
+              .firstOrNull;
+          final plan = run.rushWaitlist
+              ? campusSeatPlan(run, offer, waiting, companion: retained)
+              : offer.plans[waiting];
+          if (plan == null) throw const FormatException('候补课的前置条件变了，请保留备选。');
+          run.courses = [
+            ...plan,
+            ...run.courses.where((id) => id.startsWith('WOC'))
+          ];
+          run.progress = {
+            for (final (i, id) in run.courses.indexed) id: i == 0 ? 65 : 80
+          };
+        }
+        run.rushWaitlist = false;
+        run.waitlist = null;
+        run.backup = null;
+        run.fullCourse = null;
+      case 'run':
+        _expect(run, CampusPhase.plan);
+        final work = tasks(run);
+        _saveCheckpoint(run);
+        run.rushWaitlist = false;
+        run.waitlist = null;
+        run.backup = null;
+        run.fullCourse = null;
+        run.strategy =
+            SchedulingStrategy.values.byName(args['strategy'] as String);
+        run.schedule = arrange(work, _intents(args), capacity: run.energy);
+        if (hasInterruption(run)) {
+          final event = campusMessage(run);
+          run.messageId = event.id;
+          run.messageAp = event.task.ap;
+          run.pendingRelationship = event.relationship;
+          run.phase = CampusPhase.message;
+        } else {
+          _settle(run, work);
+        }
+      case 'reply':
+        _expect(run, CampusPhase.message);
+        final reply = args['reply'] as String;
+        final event = campusMessage(run);
+        if (!const {'take', 'skip', 'sample'}.contains(reply) ||
+            reply == 'sample' && (!event.canSample || event.task.ap < 2)) {
+          throw const FormatException('请选择已显示的事件选项。');
+        }
+        _saveCheckpoint(run);
+        final work = tasks(run, includeMessage: true);
+        run.schedule = replySchedule(run, reply, work, _intents(args));
+        run.reply = reply;
+        _remember(run, 'event:${event.id}');
+        final makeup = event.id == 'makeupReview'
+            ? run.pendingDeadlines.firstOrNull
+            : null;
+        _settle(run, work);
+        final relationship = event.relationship;
+        if (relationship != null &&
+            run.ledger.any((row) => row.$1 == event.id && row.$3 > 0)) {
+          run.relationshipChange = run.relationships.changeFor(relationship);
+          run.relationships.affinity.update(
+              relationship.bond, (value) => value + run.relationshipChange,
+              ifAbsent: () => run.relationshipChange);
+          if (event.id.startsWith('relationCustom:')) {
+            run.completedCustomInvites[event.id] = relationship;
+          }
+          _remember(run, 'bond:${relationship.bond.name}');
+        }
+        if (event.relationship != null) {
+          final completed =
+              run.ledger.any((row) => row.$1 == event.id && row.$3 > 0);
+          run.memories
+              .removeWhere((m) => m.startsWith('inviteLater:${event.id}:'));
+          _remember(
+              run,
+              completed
+                  ? 'met:${event.id}'
+                  : 'inviteLater:${event.id}:${run.round}');
+        }
+        if (campusPunchlines.containsKey(event.id) &&
+            run.ledger.any((row) => row.$1 == event.id && row.$3 > 0)) {
+          _remember(run, 'keepsake:${event.id}');
+        }
+        if (!demo &&
+            campusSampleBoosted(run, event) &&
+            run.ledger.any((row) => row.$1 == event.id && row.$3 > 0)) {
+          _remember(run, 'replicatedSample');
+        }
+        if (run.ledger.any((row) => row.$1 == event.id && row.$3 > 0)) {
+          if (makeup != null) _remember(run, 'cleared:$makeup');
+          if (const {'seminar', 'posterBlank', 'hackSprint'}
+              .contains(event.id)) {
+            _remember(run, 'researchShared');
+          }
+          if (event.id == 'cultureAfterparty' ||
+              event.id == 'farewell' ||
+              campusRelationshipFollowUp(event.id)) {
+            _remember(run, 'lifeFollowUp');
+          }
+        }
+      case 'activity':
+        _expect(run, CampusPhase.receipt);
+        final id = args['id'];
+        final activity = campusMiniGameFor(run);
+        if (activity == null || activity.id != id) {
+          throw const FormatException('当前周没有这个活动。');
+        }
+        final reward = 'activity:${activity.id}:${run.round}';
+        if (run.memories.contains(reward)) return save;
+        final moves = List<int>.from(args['moves'] as List);
+        final correct = activity.play(moves, run.seed + run.round).points;
+        _remember(run, reward);
+        _remember(run, 'keepsake:${activity.id}');
+        if (correct > 0) {
+          run.life += correct;
+          run.lastMetricChange?.update('life', (value) => value + correct);
+          run.ledger.add(('activity:${activity.id}', 'life', correct));
+        }
+        if (correct == 3 && run.sanity < 8) {
+          run.sanity++;
+          run.lastMetricChange?.update('sanity', (value) => value + 1);
+          run.ledger.add(('activity:${activity.id}', 'sanity', 1));
+        }
+      case 'board':
+        _expect(run, CampusPhase.receipt);
+        if (!run.demo &&
+            run.ledger.contains(('social', 'life', 8)) &&
+            !run.memories.contains('board:${run.round}') &&
+            args['win'] == true) {
+          _remember(run, 'board:${run.round}');
+          run.life += 2;
+          run.ledger.add(('board', 'life', 2));
+          final change = run.lastMetricChange;
+          if (change != null) change.update('life', (value) => value + 2);
+        }
+      case 'next':
+        if (run.phase == CampusPhase.receipt) {
+          if (run.demo) {
+            run.phase = CampusPhase.finale;
+          } else if (run.week == 0) {
+            run.week = 1;
+            _newWeek(run, CampusPhase.plan);
+          } else {
+            run.transcript.addAll(sessionGrades(run));
+            if (run.doingPe) run.pe = min(8, run.pe + 1);
+            run.phase = CampusPhase.sessionEnd;
+            if (args['quick'] == true) _afterSession(run);
+          }
+        } else {
+          _expect(run, CampusPhase.sessionEnd);
+          _afterSession(run);
+        }
+      case 'track':
+        _expect(run, CampusPhase.track);
+        final track = args['track'] as String;
+        if (track != 'cs' && track != 'math') {
+          throw const FormatException('请选择专业方向。');
+        }
+        final target = args['targetCourse'];
+        if (target != null && !campusTargetOptions(track).contains(target)) {
+          throw const FormatException('请选择这个方向的目标课。');
+        }
+        run.track = track;
+        run.targetCourse = target as String?;
+        run.phase = CampusPhase.summer;
+      case 'summer':
+        _expect(run, CampusPhase.summer);
+        final path = args['path'] as String;
+        final showcase = args['showcase'] == true;
+        if (!canTakeSummerPath(run, path)) {
+          throw const FormatException('请先查看暑期机会要求。');
+        }
+        _saveCheckpoint(run);
+        switch (path) {
+          case 'srs':
+            run.research += 10;
+            _remember(run, 'summerSrs');
+            _remember(run, showcase ? 'poster' : 'sample');
+          case 'intern':
+            run.life += 8;
+            _remember(run, showcase ? 'portfolio' : 'mentor');
+          case 'personal':
+            run.energy = CampusRun.maxEnergy;
+            run.sanity = min(8, run.sanity + 2);
+            _remember(run, showcase ? 'project' : 'holiday');
+        }
+        _newSession(run);
+      default:
+        throw const FormatException('未知的校园操作。');
+    }
+    return save;
+  }
+
+  static bool seatOpens(CampusRun run) => (run.seed + run.session) % 3 != 0;
+
+  static String? fullSection(CampusRun run, CampusOffer offer) {
+    if (offer.choices.length < 2) return null;
+    if (run.session == 0 && offer.choices.contains('CS101')) return 'CS101';
+    final lottery = (run.seed + run.session * 13) % 5;
+    return lottery < 2 ? offer.choices[lottery] : null;
+  }
+
+  static String _studentName(Object? value) =>
+      CampusRun.validStudentName(value) ??
+      (throw const FormatException('请输入 1 到 24 个字符的姓名。'));
+
+  static Map<String, int> sessionGrades(CampusRun run) {
+    final major = run.courses.first;
+    final score = run.progress[major]!;
+    return {
+      ...run.progress,
+      major: switch (run.grading) {
+        'projects' => (score + (score >= 75 ? 4 : -4)).clamp(0, 100),
+        'exam' => (score + (run.energy >= 5 ? 5 : -5)).clamp(0, 100),
+        _ => score,
+      }
+    };
+  }
+
+  static void _afterSession(CampusRun run) {
+    if (run.session + 1 == sessions) {
+      run.phase = CampusPhase.finale;
+    } else if (run.session == 3) {
+      run.phase = CampusPhase.track;
+    } else if (run.session == 7) {
+      run.phase = CampusPhase.summer;
+    } else {
+      _newSession(run);
+    }
+  }
+
+  static List<String> _intents(Json args) {
+    final draft = List<String>.from(args['draft'] as List);
+    if (draft.length > 20) throw const FormatException('计划太长。');
+    return draft;
+  }
+
+  static void _expect(CampusRun run, CampusPhase phase) {
+    if (run.phase != phase) throw const FormatException('当前阶段不能执行这个操作。');
+  }
+
+  static void _remember(CampusRun run, String key) {
+    if (!run.memories.contains(key)) run.memories.add(key);
+  }
+
+  static void _saveCheckpoint(CampusRun run) {
+    if (run.demo) return;
+    run.checkpoint =
+        jsonDecode(jsonEncode(run.toJson(includeCheckpoint: false))) as Json;
+  }
+
+  static void _settle(CampusRun run, List<CampusTask> work) {
+    run.ledger = outcome(run, work, run.schedule);
+    run.deferredLab =
+        run.ledger.any((row) => row.$1 == 'carry:${plannedLabTask.id}');
+    final change = metricChanges(run, run.ledger);
+    run
+      ..lastMetricChange = change
+      ..study += change['academic']!
+      ..research += change['research']!
+      ..life += change['life']!
+      ..energy += change['energy']!
+      ..sanity += change['sanity']!;
+    if (!run.demo) {
+      run.recentStudy = _studyWindow(run, run.ledger);
+      run.requiredProgress = projectedDeadline(run, run.schedule);
+      if (run.week == 1 &&
+          (run.requiredProgress ?? requiredSlots) < requiredSlots) {
+        _remember(run, 'deadline:${run.session}');
+      }
+    }
+    for (final (id, metric, value) in run.ledger) {
+      if (value > 0) {
+        final milestone = switch (id) {
+          'contact' || 'referral' || 'pitch' => 'lab:contact',
+          'visit' => 'lab:joined',
+          'pilot' => 'lab:pilot',
+          'share' => 'lab:shared',
+          'studyBuddy' => 'study:partner',
+          'teachBack' => 'study:hosted',
+          _ => null,
+        };
+        if (milestone != null) _remember(run, milestone);
+        if (id == 'share') _remember(run, 'researchShared');
+      }
+      switch (metric) {
+        case 'academic':
+          if (id.startsWith(makeupPrefix) && value > 0) {
+            _remember(run, 'cleared:${id.substring(makeupPrefix.length)}');
+          }
+          final course = id.split(':').last;
+          if (run.progress.containsKey(course)) {
+            run.progress
+                .update(course, (score) => (score + value).clamp(0, 100));
+          }
+        case 'research':
+          if (id.startsWith('sample:')) _remember(run, 'sample');
+          if (value > 0 &&
+              !const {'contact', 'referral', 'pitch', 'visit'}.contains(id)) {
+            _remember(run, 'labEvidence');
+          }
+        case 'life':
+          if (id == 'social') _remember(run, 'roommate');
+          if (value > 0 && id == 'cultureBooth') {
+            _remember(run, 'keepsake:cultureBooth');
+          }
+      }
+    }
+    run.phase = CampusPhase.receipt;
+  }
+
+  static void _newWeek(CampusRun run, CampusPhase phase) {
+    run.phase = phase;
+    run.reply = null;
+    run.messageId = null;
+    run.messageAp = null;
+    run.pendingRelationship = null;
+    run.relationshipChange = 0;
+    run.schedule.clear();
+    run.ledger.clear();
+    run.lastMetricChange = null;
+  }
+
+  static void _newSession(CampusRun run) {
+    run.session++;
+    run.week = 0;
+    run.courses.clear();
+    run.progress.clear();
+    run.requiredProgress = null;
+    _newWeek(run, CampusPhase.enroll);
+  }
+}

@@ -1,0 +1,69 @@
+# 从零开始的 DKU AMCS 生活 · DKU AMCS Life from Zero
+
+CS-306 Operating Systems 期末项目。离线 Android 游戏，校园生涯从入学到大三上，共 5 学期、10 个 Session、20 个代表周和两次暑假。大一结束后选择 CS 或 MATH，专业课、科研和生活各有自己的进度。
+
+## 安装与游玩
+
+使用签名 APK，系统要求 Android 8.0（API 26）或以上。开局选定生涯目标后进入选课。选择一门主课并保留一个备选，每周决定先完成作业、跑实验、参加活动还是补觉。插单卡先说明行动的后果，再显示按实际排程计算的得失分。点选或拖选后可以换卡，确认才结算。周日小结显示净变化，展开可看逐笔明细和切换成本。从首页的「还有六格，去哪儿？」可以进入可重玩的一周试玩。升级用户可通过「打开旧版模拟存档」继续旧游戏。
+
+首次启动默认使用英文，顶部语言菜单可以切换简体中文。语言设置和当前游戏进度分别保留。课程卡使用易读的课名，少量与课题有关的虚构课堂对白出现在卡片内。
+
+在选课页或周计划打开「课程技能树」。实线连接先修和后续课程，虚线连接可先修或同修的课。点任一课程查看它附近的路线，结课达到前置条件会播放解锁动画。满足同修条件且课表有余量时，同修课占一个四学分席位。
+
+周计划在每个选择下显示预计得失分。「看看这一周怎么过」可以按顺序查看要做的事和花掉的时间。切换任务要用 1 格。展开「我来手动排」可以提前或移出具体任务。
+
+校园插单包括桌游社紧急召集、宿舍洗衣机吞钱、打印机打坏海报等。完成事件会在周日小结记录结果，部分事件还会留下纪念贴纸和后续机会。成功留下采样脚本可以把之后原需两格的科研插单缩到一格。帮忙带桌游摊后，社团会发来最后一场桌游夜的邀请。
+
+事件选项会显示本周的预计得失。可以点选，也可以按住卡片拖到屏幕底部选中，再点「确认选择」结算。
+
+初次开局在全屏衣柜按肤色浏览原版发色和瞳色搭配，再单独挑选卫衣和围巾。已有存档可以从首页「我的造型」或校园日记右上角的衣柜修改。正式版接入五套 AVD 造型，每套 36 张原版表情，另有原装搭配和全部 11 种可替换卫衣、全部 23 条围巾及不戴选项。「我的造型 → 表情图鉴」列出当前造型的双语标签和实际触发场景。表情取决于事件开场、已经发生的结算或生涯目标达成结果。卡片高亮和勾选表示当前选择。立绘和服饰来自 LinXueLian 的 [AVD Modern Casual Hoodie 720px](https://linxuelian.itch.io/charres-modn-avd-moderncasual)，在画面里叠加并显示上半身，按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 提供。原文件记录见 [AVD-credits.txt](assets/ui/AVD-credits.txt)。
+
+选课搜索支持中文名、英文名、课号和交叉挂牌号。内置 DKU AMCS 双方向公开专业表；学期实际开课由 DKU Hub 查询，抢位和课程压力属于游戏模拟。首段上限八学分，之后每段十学分，体育另算。先勾最多四门，再在九秒内点亮「有位」的课。可以抢多个席位；抢空可重试，抢到后从中选主课。本段有第二个专业课位时，可从其他已抢到的课里挑符合条件的搭配。热门课落空后还有候补机会。顶部固定显示科研、生活、学业、行动格和理智。Energy 等于本周可用的行动格（4–8）。学业根据最近四周的表现滚动计算；理智随休息、社交和逾期情况变化。主课做完紧接一格休息会奖励 1 点理智。
+
+普通周的日常作业自动完成；课后加练、找教授、约朋友都由玩家自己安排。期中遇到多门课和实验室任务时，轻量课、常规课、重课分别最多占一、二、三格。关键周的复习进度可跨两周累计，未完成的关键任务可以补交。联系教授、请学长引荐或提出创新项目都能打开旁听组会的入口；入组后可以跑小样、展示结果。推进后，选中的行动在时间表上方依次演完，再显示得分。明确选择寻物或街机的玩家，还可以在周结算页自选一局迷宫或贪吃蛇。
+
+生涯路线页列出开局目标进度与七种结局的规则。科研与生活结局同时检查分数和后续经历；两项以上必做提交积压会影响结局。冲 GPA 路线在选方向时可以确定目标课。结算页可回到最近的检查点，重做那次选择或排程。
+
+选课确认、回合、事件、学期和档案操作完成后自动存档。冷启动可继续上次游戏。已确认的进度存放在 Android 应用私有目录；尚未确认的选课与 AP 草稿会在本次使用期间保留。卸载应用会移除本机存档。
+
+## 可重建源码
+
+使用 Flutter 3.32.8、JDK 17 和 Android SDK Platform 35 构建。
+
+```console
+flutter pub get
+flutter analyze
+flutter test
+dart run tool/simulate.dart --runs 1000
+flutter build apk --release
+```
+
+如 Flutter 选择了不兼容的 Java 版本，先在 Flutter 配置中选择 JDK 17。APK 默认位于 `build/app/outputs/flutter-apk/app-release.apk`。源码重建默认用本地调试证书。自有签名可通过 `CS306_SIGNING_STORE` 和 `CS306_SIGNING_PASSWORD` 提供一个含 `cs306` 别名的 PKCS12 签名库。发行证书的私钥与密码单独保管。
+
+| Isolate | 工作 |
+| --- | --- |
+| Main UI | Flutter 渲染、导航、触控、AP 草稿和状态展示 |
+| Scheduler | 选课候补、策略执行、上下文切换、插单与账单、暑期路径和学期推进 |
+| Storage | 后台序列化、版本识别、原子落盘、备份恢复 |
+| Clock IRQ | 常驻计时器，为地狱模式派发 1 Hz 心跳 |
+
+正式生涯的状态页汇总 GPA、科研、生活与阶段进度，也可在人物簿里查看校园伙伴与已经完成的共同经历。每次确认操作按「调度计算 → 后台存档 → 界面展示新状态」提交。「比较调度算法」可在同一批任务上查看 FCFS、SJF、RR 与 MLFQ 的完成数和切换成本。
+
+## 参考资料
+
+- 界面中英文圆体使用 [霞鹜 975 圆体](https://github.com/lxgw/975Yuan)，字体授权随源码保存在 `assets/fonts/OFL.txt`。
+- [DKU 学分与 PE 政策](https://ugstudies.dukekunshan.edu.cn/academic-policies-and-procedures/)
+- [DKU Hub 课程查询](https://dkuhub.dku.edu.cn/)
+- [DKU Summer Research Scholars](https://ugstudies.dukekunshan.edu.cn/student-summer-research-program/summer-ug-research-program/)
+- [DKU Innovation Challenge](https://ine.dukekunshan.edu.cn/dii/innovation-challenge/)
+- [Duke Kunshan University · AMCS Major Requirements](https://ugstudies.dukekunshan.edu.cn/majors/applied-mathematics-and-computational-sciences-with-tracks-in-computer-science-and-mathematics/)
+- [Duke Kunshan University · Language and Culture Center EAP](https://lcc.dukekunshan.edu.cn/programs/english-for-academic-purposes-eap/)
+- [Duke Kunshan University · Common Core and language requirements](https://ugstudies.dukekunshan.edu.cn/academics/majors/)
+- [Operating Systems: Three Easy Pieces](https://pages.cs.wisc.edu/~remzi/OSTEP/)
+- [Dart · Isolates](https://dart.dev/language/isolates)
+- [Flutter Casual Games Toolkit · Card template](https://github.com/flutter/games/blob/main/templates/card/README.md)，参考其休闲游戏的菜单、回合和卡片结构。
+- [Kenney · UI Pack Adventure](https://kenney.nl/assets/ui-pack-adventure)，结局页星标来自该 CC0 素材包，授权原文见 `assets/ui/KENNEY-LICENSE.txt`。
+
+双方向和主要课号参考 DKU 官网。具体班次、匿名评分结构、事件和判定阈值为游戏设定。现实选课应参考适用届次的 Bulletin。
+
+当前模拟器的先修数据取自用户提供的《Class of 2026 and Beyond _ Course Planning Sheet》，以 `Course Offering List ALL` 的 X–Y 列为主，并和 AMCS 双方向工作表核对。前置规则覆盖游戏课池涉及的组合和互斥。旧版合并的微积分学分继续兑现，游戏将 EAP A/B 预留到连续两段。

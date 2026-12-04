@@ -1,0 +1,216 @@
+import '../engine/scheduler.dart';
+import 'campus_relationship.dart';
+
+enum CampusPhase {
+  enroll,
+  plan,
+  message,
+  receipt,
+  sessionEnd,
+  track,
+  summer,
+  finale
+}
+
+class CampusRun {
+  CampusRun(this.seed, {this.demo = false});
+
+  static const minEnergy = 4;
+  static const maxEnergy = 8;
+  final int seed;
+  final bool demo;
+  String studentName = '';
+  CampusRelationships relationships = CampusRelationships();
+  CampusRelationshipEpisode? pendingRelationship;
+  // Custom invitation titles can change in settings after an invitation is taken.
+  Map<String, CampusRelationshipEpisode> completedCustomInvites = {};
+  int relationshipChange = 0;
+  int session = 0;
+  int week = 0;
+  CampusPhase phase = CampusPhase.enroll;
+  String? track;
+  String? targetCourse;
+  String goal = 'balanced';
+  String grading = 'balanced';
+  SchedulingStrategy strategy = SchedulingStrategy.fcfs;
+  int energy = maxEnergy;
+  int sanity = 5;
+  int study = 65;
+  List<int> recentStudy = [];
+  int? requiredProgress;
+  bool deferredLab = false;
+  Map<String, dynamic>? checkpoint;
+  int research = 0;
+  int life = 0;
+  int pe = 0;
+  bool doingPe = false;
+  String? waitlist;
+  bool rushWaitlist = false;
+  String? backup;
+  String? fullCourse;
+  List<String> courses = [];
+  Map<String, int> progress = {};
+  Map<String, int> transcript = {};
+  List<String> memories = [];
+  List<String> schedule = [];
+  String? messageId;
+  int? messageAp;
+  String? reply;
+  List<(String, String, int)> ledger = [];
+  Map<String, int>? lastMetricChange;
+
+  Map<String, int> get metrics => {
+        'research': research,
+        'life': life,
+        'academic': study,
+        'energy': energy,
+        'sanity': sanity,
+      };
+
+  Map<String, int> get settledChanges =>
+      lastMetricChange ??
+      {
+        for (final key in metrics.keys)
+          key: ledger
+              .where((row) => row.$2 == key)
+              .fold(0, (a, row) => a + row.$3),
+      };
+
+  int get year => session ~/ 4 + 1;
+  int get term => session ~/ 2;
+  int get round => session * 2 + week + 1;
+
+  List<String> get pendingDeadlines => [
+        for (final item in memories)
+          if (item.startsWith('deadline:') &&
+              !memories.contains('cleared:${item.substring(9)}'))
+            item.substring(9),
+      ];
+
+  static String? validStudentName(Object? value) {
+    return relationshipText(value, 24);
+  }
+
+  factory CampusRun.fromJson(Map<String, dynamic> json) =>
+      CampusRun(json['seed'] as int, demo: json['demo'] == true)
+        ..studentName = validStudentName(json['studentName']) ?? ''
+        ..relationships = CampusRelationships.fromJson(json['relationships'])
+        ..pendingRelationship =
+            CampusRelationshipEpisode.fromJson(json['pendingRelationship'])
+        ..completedCustomInvites = {
+          if (json['completedCustomInvites'] is Map)
+            for (final item in (json['completedCustomInvites'] as Map).values)
+              if (CampusRelationshipEpisode.fromJson(item) case final episode?)
+                episode.id: episode,
+        }
+        ..relationshipChange = json['relationshipChange'] as int? ?? 0
+        ..session = json['session'] as int
+        ..week = json['week'] as int
+        ..phase = CampusPhase.values.byName(json['phase'] as String)
+        ..track = json['track'] as String?
+        ..targetCourse = json['targetCourse'] as String?
+        ..goal = json['goal'] as String? ?? 'balanced'
+        ..grading = json['grading'] as String? ?? 'balanced'
+        ..strategy =
+            SchedulingStrategy.values.byName(json['strategy'] as String)
+        ..energy = _restoredEnergy(json)
+        ..sanity = (json['sanity'] as int? ?? 5).clamp(0, 8)
+        ..research = json['research'] as int
+        ..life = json['life'] as int
+        ..pe = json['pe'] as int
+        ..doingPe = json['doingPe'] == true
+        ..rushWaitlist = json['rushWaitlist'] == true
+        ..waitlist = json['waitlist'] as String?
+        ..backup = json['backup'] as String?
+        ..fullCourse = json['fullCourse'] as String?
+        ..courses = List<String>.from(json['courses'] as List)
+        ..progress = Map<String, int>.from(json['progress'] as Map)
+        ..transcript = Map<String, int>.from(json['transcript'] as Map)
+        ..study = (json['study'] as int? ?? _restoredStudy(json)).clamp(0, 100)
+        ..recentStudy = List<int>.from(json['recentStudy'] as List? ?? const [])
+        ..requiredProgress = json['requiredProgress'] as int?
+        ..deferredLab = json['deferredLab'] == true
+        ..checkpoint = (json['checkpoint'] as Map?)?.cast<String, dynamic>()
+        ..memories = [
+          ...List<String>.from(json['memories'] as List),
+          if (json['labRouteVersion'] == null &&
+              (json['memories'] as List).contains('labEvidence') &&
+              !(json['memories'] as List).contains('lab:joined'))
+            'lab:joined'
+        ]
+        ..schedule = List<String>.from(json['schedule'] as List)
+        ..messageId = json['messageId'] as String?
+        ..messageAp = json['messageAp'] as int?
+        ..reply = json['reply'] as String?
+        ..lastMetricChange =
+            (json['lastMetricChange'] as Map?)?.cast<String, int>()
+        ..ledger = [
+          for (final row in json['ledger'] as List)
+            ((row as List)[0] as String, row[1] as String, row[2] as int),
+        ];
+
+  static int _restoredStudy(Map<String, dynamic> json) {
+    final grades = (json['progress'] as Map).isNotEmpty
+        ? json['progress'] as Map
+        : json['transcript'] as Map;
+    if (grades.isEmpty) return 65;
+    return (grades.values.cast<int>().reduce((a, b) => a + b) / grades.length)
+        .round();
+  }
+
+  static int _restoredEnergy(Map<String, dynamic> json) {
+    if (json['demo'] == true && json['phase'] == 'plan') return maxEnergy;
+    if (json['study'] == null && json['phase'] == 'message') {
+      return (json['schedule'] as List).length.clamp(minEnergy, maxEnergy);
+    }
+    return (json['energy'] as int).clamp(minEnergy, maxEnergy);
+  }
+
+  Map<String, dynamic> toJson({bool includeCheckpoint = true}) => {
+        'seed': seed,
+        'demo': demo,
+        'studentName': studentName,
+        'relationships': relationships.toJson(),
+        'pendingRelationship': pendingRelationship?.toJson(),
+        if (completedCustomInvites.isNotEmpty)
+          'completedCustomInvites': completedCustomInvites
+              .map((key, value) => MapEntry(key, value.toJson())),
+        'relationshipChange': relationshipChange,
+        'session': session,
+        'week': week,
+        'phase': phase.name,
+        'track': track,
+        'targetCourse': targetCourse,
+        'goal': goal,
+        'grading': grading,
+        'strategy': strategy.name,
+        'energy': energy,
+        'sanity': sanity,
+        'study': study,
+        'recentStudy': recentStudy,
+        'requiredProgress': requiredProgress,
+        if (deferredLab) 'deferredLab': true,
+        if (includeCheckpoint) 'checkpoint': checkpoint,
+        'research': research,
+        'life': life,
+        'pe': pe,
+        'doingPe': doingPe,
+        'waitlist': waitlist,
+        if (rushWaitlist) 'rushWaitlist': true,
+        'backup': backup,
+        'fullCourse': fullCourse,
+        'courses': courses,
+        'progress': progress,
+        'transcript': transcript,
+        'labRouteVersion': 1,
+        'memories': memories,
+        'schedule': schedule,
+        'messageId': messageId,
+        'messageAp': messageAp,
+        'reply': reply,
+        'lastMetricChange': lastMetricChange,
+        'ledger': [
+          for (final (label, metric, value) in ledger) [label, metric, value]
+        ],
+      };
+}

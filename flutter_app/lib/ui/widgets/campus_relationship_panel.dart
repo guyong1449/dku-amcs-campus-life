@@ -1,0 +1,339 @@
+import 'package:flutter/material.dart';
+
+import '../../domain/engine/game_engine.dart';
+import '../../domain/models/campus_relationship.dart';
+import '../../domain/engine/campus_catalog.dart';
+import '../../domain/models/campus_run.dart';
+import 'campus_event_scene.dart';
+import '../game_controller.dart';
+import '../language.dart';
+import '../theme.dart';
+
+const _contactColors = {
+  CampusBond.friendship: Color(0xffdfeddc),
+  CampusBond.club: Color(0xffece4f4),
+  CampusBond.romance: Color(0xffffe5dc),
+  CampusBond.mentor: Color(0xffe0edf1),
+};
+
+String _role(BuildContext context, CampusBond bond) => switch (bond) {
+      CampusBond.friendship => context.choose('Classmate', '同班同学'),
+      CampusBond.club => context.choose('Club friend', '社团伙伴'),
+      CampusBond.romance => context.choose('Crush', '心动对象'),
+      CampusBond.mentor => context.choose('Professor', '猫教授'),
+    };
+String _hint(BuildContext context, CampusBond bond) => switch (bond) {
+      CampusBond.friendship => context.choose(
+          'Accept an invitation for tea between classes.', '课间收到喝茶的邀请时，选它一起去。'),
+      CampusBond.club =>
+        context.choose('Join the club welcome event.', '社团招新时，去摊位认识新朋友。'),
+      CampusBond.romance => context.choose(
+          'Later in the term, say yes to a campus date.', '学段推进后，留意校园约会的邀请。'),
+      CampusBond.mentor => context.choose(
+          'Accept the invitation to coffee with the professor.',
+          '遇到教授的咖啡邀约时，留出行动格去赴约。'),
+    };
+
+class CampusRelationshipPanel extends StatelessWidget {
+  const CampusRelationshipPanel(
+      {super.key, required this.run, required this.controller});
+  final CampusRun run;
+  final GameController controller;
+  bool _met(CampusBond bond) =>
+      run.memories.contains('bond:${bond.name}') ||
+      run.relationships.affinity.containsKey(bond) ||
+      campusSharedEpisodes(run, bond).isNotEmpty;
+  Future<void> _settings(BuildContext context) async {
+    final settings = await showModalBottomSheet<Map<String, Object?>>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (_) => _RelationshipEditor(relationships: run.relationships));
+    if (settings != null) {
+      await controller.dispatch(
+          GameAction.campus, {'action': 'relationships', 'settings': settings});
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bonds = [
+      for (final met in [true, false])
+        ...CampusBond.values.where((bond) => _met(bond) == met)
+    ];
+    return Panel(
+        color: Colors.white,
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 14),
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Expanded(
+                child: Text(context.choose('Campus friends', '校园人物簿'),
+                    style: sectionStyle(context))),
+            IconButton(
+                tooltip: context.choose('Set up relationship events', '设置关系事件'),
+                icon: const Icon(Icons.tune_rounded),
+                onPressed: controller.busy ? null : () => _settings(context))
+          ]),
+          LayoutBuilder(builder: (context, space) {
+            final wide = space.maxWidth >= 255 &&
+                MediaQuery.textScalerOf(context).scale(12) < 19;
+            final width = wide ? (space.maxWidth - 8) / 2 : space.maxWidth;
+            return Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final bond in bonds)
+                SizedBox(width: width, child: _tile(context, bond)),
+            ]);
+          }),
+        ]));
+  }
+
+  Widget _tile(BuildContext context, CampusBond bond) {
+    final contact = run.relationships.contact(bond);
+    final name = context.choose(contact.$1, contact.$2);
+    final met = _met(bond);
+    final status = met
+        ? context.choose('Affinity ${run.relationships.points(bond)}',
+            '好感 ${run.relationships.points(bond)}')
+        : context.choose('Yet to meet', '待结识');
+    return Material(
+        color: _contactColors[bond],
+        borderRadius: BorderRadius.circular(12),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+            key: ValueKey('contact-${bond.name}'),
+            onTap: () => _details(context, bond, name, met),
+            child: Padding(
+                padding: const EdgeInsets.fromLTRB(7, 6, 7, 8),
+                child: Column(children: [
+                  CampusContactAvatar(bond),
+                  Text(name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w700)),
+                  Text('${_role(context, bond)} · $status',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 11, color: gameInk)),
+                ]))));
+  }
+
+  void _details(BuildContext context, CampusBond bond, String name, bool met) {
+    final episodes = campusSharedEpisodes(run, bond).toList();
+    showModalBottomSheet<void>(
+        context: context,
+        useSafeArea: true,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (sheet) => SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      DecoratedBox(
+                          decoration: BoxDecoration(
+                              color: _contactColors[bond],
+                              borderRadius: BorderRadius.circular(14)),
+                          child: Center(
+                              child: CampusContactAvatar(bond, size: 106))),
+                      const SizedBox(height: 10),
+                      Text(name, style: sectionStyle(sheet)),
+                      Text(
+                          '${_role(sheet, bond)} · ${met ? sheet.choose('Met', '已认识') : sheet.choose('Yet to meet', '待结识')}'),
+                      const SizedBox(height: 12),
+                      if (met) ...[
+                        Text(
+                            sheet.choose(
+                                'Affinity ${run.relationships.points(bond)}',
+                                '好感度 ${run.relationships.points(bond)}'),
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w700)),
+                        if (episodes.isNotEmpty) ...[
+                          const SizedBox(height: 10),
+                          Text(sheet.choose('Together', '共同经历'),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w700)),
+                          for (final episode in episodes)
+                            Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Text(sheet.choose(
+                                    episode.title.$1, episode.title.$2)))
+                        ],
+                      ] else
+                        Text(_hint(sheet, bond)),
+                      if (!run.relationships.enabled.contains(bond))
+                        Text(sheet.choose('Invitations are off in settings.',
+                            '你在设置里关闭了这类邀约。')),
+                    ]))));
+  }
+}
+
+class _RelationshipEditor extends StatefulWidget {
+  const _RelationshipEditor({required this.relationships});
+  final CampusRelationships relationships;
+
+  @override
+  State<_RelationshipEditor> createState() => _RelationshipEditorState();
+}
+
+class _RelationshipEditorState extends State<_RelationshipEditor> {
+  final _form = GlobalKey<FormState>();
+  late final _enabled = Set<CampusBond>.of(widget.relationships.enabled);
+  late final _contacts =
+      Map<CampusBond, String>.of(widget.relationships.contacts);
+  late bool _useCustom = widget.relationships.custom != null;
+  late CampusBond _bond =
+      widget.relationships.custom?.bond ?? CampusBond.friendship;
+  late int _affinity = widget.relationships.custom?.affinity ?? 2;
+  late String _title = widget.relationships.custom?.title ?? '';
+  late String _story = widget.relationships.custom?.message ?? '';
+  late String _action = widget.relationships.custom?.action ?? '';
+
+  String? _validate(String? value, int limit, {bool optional = false}) {
+    if (optional && (value ?? '').trim().isEmpty) return null;
+    return relationshipText(value, limit) == null
+        ? context.choose('Enter 1–$limit characters.', '请输入 1 到 $limit 个字符。')
+        : null;
+  }
+
+  void _save() {
+    if (!_form.currentState!.validate()) return;
+    final settings = <String, Object?>{
+      'enabled': _enabled.map((bond) => bond.name).toList(),
+      'contacts': {
+        for (final entry in _contacts.entries)
+          entry.key.name: entry.value.trim()
+      },
+      'custom': _useCustom
+          ? CustomCampusRelationshipEvent(
+                  bond: _bond,
+                  title: _title.trim(),
+                  message: _story.trim(),
+                  action: _action.trim(),
+                  affinity: _affinity)
+              .toJson()
+          : null,
+    };
+    Navigator.pop(context, settings);
+  }
+
+  @override
+  Widget build(BuildContext context) => FractionallySizedBox(
+        heightFactor: .92,
+        child: Padding(
+          padding:
+              EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+          child: Column(children: [
+            ListTile(
+                title: Text(context.choose('Relationship events', '关系事件'),
+                    style: sectionStyle(context)),
+                subtitle: Text(context.choose(
+                    'Choose which stories can appear and who is in them.',
+                    '选择哪些故事可以出现，以及故事里的人。'))),
+            Expanded(
+                child: Form(
+                    key: _form,
+                    child: ListView(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        children: [
+                          for (final bond in CampusBond.values) ...[
+                            SwitchListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(context.choose(
+                                    bond.label.$1, bond.label.$2)),
+                                value: _enabled.contains(bond),
+                                onChanged: (on) => setState(() {
+                                      if (on) {
+                                        _enabled.add(bond);
+                                      } else {
+                                        _enabled.remove(bond);
+                                      }
+                                    })),
+                            TextFormField(
+                                initialValue: _contacts[bond],
+                                maxLength: 24,
+                                decoration: InputDecoration(
+                                    labelText:
+                                        context.choose('Contact name', '对方的名字'),
+                                    hintText: context.choose(
+                                        bond.defaultContact.$1,
+                                        bond.defaultContact.$2)),
+                                onChanged: (text) => _contacts[bond] = text,
+                                validator: (text) =>
+                                    _validate(text, 24, optional: true)),
+                          ],
+                          const Divider(),
+                          SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(context.choose(
+                                  'Add a custom event', '自定义一条事件')),
+                              value: _useCustom,
+                              onChanged: (on) =>
+                                  setState(() => _useCustom = on)),
+                          if (_useCustom) ...[
+                            DropdownButtonFormField<CampusBond>(
+                                value: _bond,
+                                decoration: InputDecoration(
+                                    labelText: context.choose(
+                                        'Relationship type', '事件类型')),
+                                items: [
+                                  for (final bond in CampusBond.values)
+                                    DropdownMenuItem(
+                                        value: bond,
+                                        child: Text(context.choose(
+                                            bond.label.$1, bond.label.$2)))
+                                ],
+                                onChanged: (bond) =>
+                                    setState(() => _bond = bond!)),
+                            _customField(context.choose('Event title', '事件标题'),
+                                _title, 32, (text) => _title = text),
+                            _customField(
+                                context.choose('What happens', '发生了什么'),
+                                _story,
+                                140,
+                                (text) => _story = text),
+                            _customField(
+                                context.choose('Action on the card', '卡片上的行动'),
+                                _action,
+                                30,
+                                (text) => _action = text),
+                            DropdownButtonFormField<int>(
+                                value: _affinity,
+                                decoration: InputDecoration(
+                                    labelText: context.choose(
+                                        'Affinity after completion',
+                                        '完成后好感度变化')),
+                                items: [
+                                  for (var value = -3; value <= 3; value++)
+                                    DropdownMenuItem(
+                                        value: value,
+                                        child: Text(
+                                            value > 0 ? '+$value' : '$value'))
+                                ],
+                                onChanged: (value) =>
+                                    setState(() => _affinity = value!)),
+                          ],
+                        ]))),
+            SafeArea(
+                top: false,
+                child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: FilledButton(
+                        onPressed: _save,
+                        child: Text(
+                            context.choose('Save event settings', '保存事件设置'))))),
+          ]),
+        ),
+      );
+
+  Widget _customField(String label, String value, int length,
+          ValueChanged<String> onChanged) =>
+      TextFormField(
+          initialValue: value,
+          maxLength: length,
+          decoration: InputDecoration(labelText: label),
+          onChanged: onChanged,
+          validator: (text) => _validate(text, length));
+}

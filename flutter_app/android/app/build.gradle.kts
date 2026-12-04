@@ -1,0 +1,55 @@
+plugins {
+    id("com.android.application")
+    id("kotlin-android")
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    id("dev.flutter.flutter-gradle-plugin")
+}
+
+val releaseStore = providers.environmentVariable("CS306_SIGNING_STORE").orNull
+val releasePassword = providers.environmentVariable("CS306_SIGNING_PASSWORD").orNull
+require((releaseStore == null) == (releasePassword == null)) {
+    "Set both CS306_SIGNING_STORE and CS306_SIGNING_PASSWORD for a release certificate."
+}
+
+android {
+    namespace = "edu.dku.cs306.dku_amcs_os_simulator"
+    compileSdk = flutter.compileSdkVersion
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_11.toString()
+    }
+
+    defaultConfig {
+        applicationId = "edu.dku.cs306.dku_amcs_os_simulator"
+        minSdk = 26
+        targetSdk = flutter.targetSdkVersion
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+    }
+
+    signingConfigs {
+        if (releaseStore != null) {
+            create("courseRelease") {
+                storeFile = file(releaseStore)
+                storePassword = releasePassword
+                keyAlias = "cs306"
+                keyPassword = releasePassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.getByName(if (releaseStore == null) "debug" else "courseRelease")
+        }
+    }
+}
+
+flutter {
+    source = "../.."
+}

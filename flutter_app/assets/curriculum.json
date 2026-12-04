@@ -1,0 +1,456 @@
+{
+  "version": "1.1",
+  "source": "Duke Kunshan UG Studies - AMCS (CS / MATH tracks)",
+  "courses": [
+    {
+      "id": "MATH101",
+      "code": "MATH 101/105",
+      "name": "微积分",
+      "credits": 4,
+      "w": 4,
+      "diff": 2,
+      "group": false,
+      "cat": "common"
+    },
+    {
+      "id": "CS101",
+      "code": "COMPSCI 101",
+      "name": "计算机导论",
+      "credits": 4,
+      "w": 3,
+      "diff": 1,
+      "group": false,
+      "cat": "common"
+    },
+    {
+      "id": "PHYS121",
+      "code": "PHYS 121",
+      "name": "大学物理",
+      "credits": 4,
+      "w": 4,
+      "diff": 2,
+      "group": false,
+      "cat": "common"
+    },
+    {
+      "id": "IS205",
+      "code": "INTGSCI 205",
+      "name": "科学方法与传播",
+      "credits": 4,
+      "w": 3,
+      "diff": 1,
+      "group": false,
+      "cat": "common"
+    },
+    {
+      "id": "MATH201",
+      "code": "MATH 201",
+      "name": "多元微积分",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "common"
+    },
+    {
+      "id": "MATH202",
+      "code": "MATH 202",
+      "name": "线性代数",
+      "credits": 4,
+      "w": 4,
+      "diff": 2,
+      "group": false,
+      "cat": "common"
+    },
+    {
+      "id": "CS201",
+      "code": "COMPSCI 201",
+      "name": "程序设计与数据结构",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "common"
+    },
+    {
+      "id": "MATH206",
+      "code": "MATH 206",
+      "name": "概率与统计",
+      "credits": 4,
+      "w": 4,
+      "diff": 2,
+      "group": false,
+      "cat": "common"
+    },
+    {
+      "id": "MATH302",
+      "code": "MATH 302",
+      "name": "数值分析",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "common"
+    },
+    {
+      "id": "CS203",
+      "code": "COMPSCI 203",
+      "name": "离散数学",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "cs_req"
+    },
+    {
+      "id": "CS205",
+      "code": "COMPSCI 205",
+      "name": "计算机组成与编程",
+      "credits": 4,
+      "w": 4,
+      "diff": 2,
+      "group": false,
+      "cat": "cs_req"
+    },
+    {
+      "id": "CS308",
+      "code": "COMPSCI 308",
+      "name": "算法设计与分析",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "cs_req"
+    },
+    {
+      "id": "CS306",
+      "code": "COMPSCI 306",
+      "name": "操作系统导论",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "cs_req"
+    },
+    {
+      "id": "CS310",
+      "code": "COMPSCI 310",
+      "name": "数据库导论",
+      "credits": 4,
+      "w": 4,
+      "diff": 2,
+      "group": true,
+      "cat": "cs_req"
+    },
+    {
+      "id": "CS311",
+      "code": "COMPSCI 311",
+      "name": "计算机网络体系结构",
+      "credits": 4,
+      "w": 4,
+      "diff": 2,
+      "group": false,
+      "cat": "cs_req"
+    },
+    {
+      "id": "MATH203",
+      "code": "MATH 203",
+      "name": "高等微积分",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "math_req"
+    },
+    {
+      "id": "MATH303",
+      "code": "MATH 303",
+      "name": "常微分方程与动力系统",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "math_req"
+    },
+    {
+      "id": "MATH307",
+      "code": "MATH 307",
+      "name": "复分析",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "math_req"
+    },
+    {
+      "id": "MATH308",
+      "code": "MATH 308",
+      "name": "实分析",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "math_req"
+    },
+    {
+      "id": "MATH401",
+      "code": "MATH 401",
+      "name": "抽象代数",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "math_req"
+    },
+    {
+      "id": "MATH409",
+      "code": "MATH 409",
+      "name": "拓扑学",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "math_req"
+    },
+    {
+      "id": "MATH403",
+      "code": "MATH 403",
+      "name": "偏微分方程",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "math_req"
+    },
+    {
+      "id": "MATH405",
+      "code": "MATH 405",
+      "name": "数据分析与机器学习数学",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "math_req"
+    },
+    {
+      "id": "MATH406",
+      "code": "MATH 406",
+      "name": "数学建模",
+      "credits": 4,
+      "w": 4,
+      "diff": 2,
+      "group": true,
+      "cat": "math_req"
+    },
+    {
+      "id": "SW1",
+      "code": "Signature Work I",
+      "name": "标志性工作 I",
+      "credits": 4,
+      "w": 6,
+      "diff": 3,
+      "group": true,
+      "cat": "sw"
+    },
+    {
+      "id": "SW2",
+      "code": "Signature Work II",
+      "name": "标志性工作 II",
+      "credits": 4,
+      "w": 6,
+      "diff": 3,
+      "group": true,
+      "cat": "sw"
+    },
+    {
+      "id": "CS204",
+      "code": "COMPSCI 204",
+      "name": "人工智能导论",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "cs_elec"
+    },
+    {
+      "id": "CS309",
+      "code": "COMPSCI 309",
+      "name": "机器学习基础",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "cs_elec"
+    },
+    {
+      "id": "CS307",
+      "code": "COMPSCI 307",
+      "name": "软件设计与实现",
+      "credits": 4,
+      "w": 4,
+      "diff": 2,
+      "group": true,
+      "cat": "cs_elec"
+    },
+    {
+      "id": "CS401",
+      "code": "COMPSCI 401",
+      "name": "云计算",
+      "credits": 4,
+      "w": 4,
+      "diff": 2,
+      "group": false,
+      "cat": "cs_elec"
+    },
+    {
+      "id": "CS403",
+      "code": "COMPSCI 403",
+      "name": "编程语言与编译器",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "cs_elec"
+    },
+    {
+      "id": "CS404",
+      "code": "COMPSCI 404",
+      "name": "计算机体系结构与硬件设计",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "cs_elec"
+    },
+    {
+      "id": "CS405",
+      "code": "COMPSCI 405",
+      "name": "嵌入式系统",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "cs_elec"
+    },
+    {
+      "id": "CS320",
+      "code": "COMPSCI 320",
+      "name": "软件可靠性",
+      "credits": 4,
+      "w": 4,
+      "diff": 2,
+      "group": false,
+      "cat": "cs_elec"
+    },
+    {
+      "id": "CS303",
+      "code": "COMPSCI 303",
+      "name": "搜索引擎",
+      "credits": 4,
+      "w": 4,
+      "diff": 2,
+      "group": false,
+      "cat": "cs_elec"
+    },
+    {
+      "id": "CS406",
+      "code": "COMPSCI 406",
+      "name": "逻辑与形式方法",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "cs_elec"
+    },
+    {
+      "id": "MATH301",
+      "code": "MATH 301",
+      "name": "进阶概率论",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "math_elec"
+    },
+    {
+      "id": "STAT301",
+      "code": "STATS 301",
+      "name": "统计学",
+      "credits": 4,
+      "w": 4,
+      "diff": 2,
+      "group": false,
+      "cat": "math_elec"
+    },
+    {
+      "id": "MATH306",
+      "code": "MATH 306",
+      "name": "数论",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "math_elec"
+    },
+    {
+      "id": "MATH408",
+      "code": "MATH 408",
+      "name": "微分几何",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "math_elec"
+    },
+    {
+      "id": "MATH412",
+      "code": "MATH 412",
+      "name": "泛函分析",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "math_elec"
+    },
+    {
+      "id": "MATH450",
+      "code": "MATH 450",
+      "name": "测度与积分",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "math_elec"
+    },
+    {
+      "id": "MATH317",
+      "code": "MATH 317",
+      "name": "量化金融",
+      "credits": 4,
+      "w": 4,
+      "diff": 2,
+      "group": false,
+      "cat": "math_elec"
+    },
+    {
+      "id": "MATH404",
+      "code": "MATH 404",
+      "name": "随机建模与计算",
+      "credits": 4,
+      "w": 5,
+      "diff": 3,
+      "group": false,
+      "cat": "math_elec"
+    },
+    {
+      "id": "PE",
+      "code": "PE",
+      "name": "体育 · 羽毛球",
+      "credits": 1,
+      "w": 1,
+      "diff": 1,
+      "group": false,
+      "cat": "any"
+    }
+  ]
+}
