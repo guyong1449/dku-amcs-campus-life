@@ -266,7 +266,6 @@ class CampusTask {
       this.until = 8,
       this.course,
       this.contiguous = false,
-      this.sampleAllowed = false,
       this.contactBond});
   final String id;
   final CampusCopy title;
@@ -278,7 +277,6 @@ class CampusTask {
   final int until;
   final String? course;
   final bool contiguous;
-  final bool sampleAllowed;
   final CampusBond? contactBond;
 }
 
@@ -290,7 +288,6 @@ class CampusMessage {
   final CampusCopy message;
   final CampusTask task;
   final CampusRelationshipEpisode? relationship;
-  bool get canSample => task.sampleAllowed;
 }
 
 class CampusPunchline {
@@ -1034,7 +1031,75 @@ const _demoMessage = CampusMessage(
     ),
     CampusTask('demoLab', ('Lab', '跑实验'),
         ('Save a baseline plot.', '留下一张 baseline 图。'), 'research', 2, 10,
-        from: 3, until: 6, sampleAllowed: true));
+        from: 3, until: 6));
+
+// A run keeps its encounter so a reload or the diary shows the same scene.
+const _firstMeetings = <(CampusCopy, CampusCopy, CampusCopy)>[
+  (
+    ('After class', '下课的走廊'),
+    (
+      'Outside the lecture hall, {name} asks me about the last proof.',
+      '教学楼走廊里，{name}翻开笔记，问我最后那步证明是怎么写的。'
+    ),
+    ('Compare notes', '一起对笔记')
+  ),
+  (
+    ('At the whiteboard', '教室后排的白板'),
+    (
+      'After class, {name} draws a counterexample and passes me the pen.',
+      '课后，{name}在白板上画了个反例，把笔递给我，让我接着画。'
+    ),
+    ('Finish the diagram', '一起把图画完')
+  ),
+  (
+    ('At the project fair', '大创招募摊位'),
+    (
+      'At the project fair, {name} asks which part of a prototype I would build first.',
+      '大创招募摊位前，{name}摊开草图，问我最想先做哪一块。'
+    ),
+    ('Sketch an idea', '一起画出第一版')
+  ),
+  (
+    ('The makerspace demo', '创客空间的大创演示'),
+    (
+      'A sensor comes loose. {name} holds the board while I reconnect it.',
+      '大创演示前传感器松了。{name}扶着板子，给我腾出位置接线。'
+    ),
+    ('Fix the demo together', '一起修好演示装置')
+  ),
+  (
+    ('Club night', '活动室的桌游夜'),
+    (
+      'There is one empty chair at the club table. {name} deals me in.',
+      '社团活动室刚好空了一把椅子。{name}给我发了牌，带我走第一轮。'
+    ),
+    ('Pull up a chair', '坐下来玩一局')
+  ),
+  (
+    ('Packing up the club booth', '广场上的社团摊位'),
+    (
+      'A gust lifts the club banner. {name} catches one end and calls me over.',
+      '社团收摊时一阵风掀起横幅，{name}抓住一边，喊我帮忙压住另一边。'
+    ),
+    ('Pack up together', '一起收摊')
+  ),
+  (
+    ('The group assignment', '图书馆的小组作业'),
+    (
+      'In a library study room, {name} notices our slides disagree and opens the data with me.',
+      '图书馆讨论间里，{name}发现两页幻灯片的数据对不上，叫我一起查原表。'
+    ),
+    ('Check the figures', '一起核对原表')
+  ),
+  (
+    ('One last rehearsal', '自习室的小组彩排'),
+    (
+      'During our group rehearsal, {name} offers to practise a tricky handoff with me.',
+      '小组作业彩排总卡在换人那一句。大家散了，{name}留下来和我把这一段顺了两遍。'
+    ),
+    ('Practise the handoff', '留下来一起排练')
+  ),
+];
 
 const _relationshipStories = <String,
     (CampusBond, CampusCopy, CampusCopy, CampusCopy, CampusCopy, bool)>{
@@ -1164,6 +1229,28 @@ const _relationshipStories = <String,
     ),
     false
   ),
+  'dateMeet': (
+    CampusBond.romance,
+    ('How we met', '我们是怎么认识的'),
+    ('We meet on campus.', '我们在校园里遇见。'),
+    ('Say hello', '打个招呼'),
+    ('We exchanged contacts and agreed to meet again.', '我们交换了联系方式，说好下次见。'),
+    false
+  ),
+  'dateTogether': (
+    CampusBond.romance,
+    ('Shall we make it official?', '我们要不要在一起？'),
+    (
+      'After our walk, {name} says they would like to be a couple and asks how I feel.',
+      '散步之后，{name}告诉我，想和我正式交往，也想听听我是怎么想的。'
+    ),
+    ('I would like that too', '告诉对方，我也想在一起'),
+    (
+      'We both said yes and made plans for our first weekend as a couple.',
+      '我们都说了愿意，约好周末一起吃饭。这次可以大方地说是和对象约会了。'
+    ),
+    true
+  ),
   'dateWalk': (
     CampusBond.romance,
     ('A second outing', '第二次单独约会'),
@@ -1201,7 +1288,36 @@ CampusRelationshipEpisode? _relationshipEpisode(CampusRun run, String id) {
         affinity: custom.affinity);
   }
   if (story == null) return null;
-  final (bond, title, message, action, success, _) = story;
+  final (bond, defaultTitle, defaultMessage, defaultAction, success, _) = story;
+  final (title, message, action) = id == 'dateMeet'
+      ? _firstMeetings[run.seed % _firstMeetings.length]
+      : switch ((id, (run.seed ~/ 8) % 2)) {
+          ('dateInvite', 1) => (
+              ('Coffee by the library', '图书馆外的咖啡车'),
+              (
+                'Outside the library, {name} saves me a place by the coffee cart. We stay after our cups are empty.',
+                '图书馆门口的咖啡车边，{name}给我留了个位置。聊到杯子都空了，谁也没急着走。'
+              ),
+              defaultAction
+            ),
+          ('dateWalk', 1) => (
+              ('The long way by the lake', '沿湖绕一圈'),
+              (
+                'After coffee, {name} suggests the lakeside path. We take the long way back.',
+                '喝过咖啡后，{name}说傍晚湖边好看，回宿舍时我们特地绕了远路。'
+              ),
+              defaultAction
+            ),
+          ('dateTogether', 1) => (
+              ('Before we go upstairs', '宿舍楼下的那句话'),
+              (
+                'Outside the residence hall, {name} asks if I want to call this a relationship.',
+                '快到宿舍门口，{name}停下来问我：「下次介绍你的时候，我可以说我们在交往吗？」'
+              ),
+              defaultAction
+            ),
+          _ => (defaultTitle, defaultMessage, defaultAction),
+        };
   final contact = run.relationships.contact(bond);
   return CampusRelationshipEpisode(
       id: id,
@@ -1228,6 +1344,29 @@ Iterable<CampusRelationshipEpisode> campusSharedEpisodes(
   }
 }
 
+const campusDateSteps = <String, CampusCopy>{
+  'dateMeet': ('Meet on campus', '在校园里认识对方'),
+  'dateInvite': ('Have coffee together', '第一次单独喝咖啡'),
+  'dateWalk': ('Go for a second date', '再约一次校园散步'),
+  'dateTogether': ('Agree to be a couple', '告诉对方，我也愿意交往'),
+};
+
+String? _nextDate(CampusRun run) {
+  if (run.round < 3 ||
+      run.round.isEven ||
+      !run.relationships.enabled.contains(CampusBond.romance)) {
+    return null;
+  }
+  for (final id in campusDateSteps.keys) {
+    if (run.memories.contains('met:$id')) continue;
+    final recent = run.memories.any((m) =>
+        m.startsWith('inviteLater:$id:') &&
+        run.round - (int.tryParse(m.split(':').last) ?? run.round) < 4);
+    return recent ? null : id;
+  }
+  return null;
+}
+
 String? _upcomingRelationship(CampusRun run) {
   if (run.round < 3 || run.round.isEven) return null;
   final custom = run.relationships.custom;
@@ -1249,6 +1388,9 @@ String? _upcomingRelationship(CampusRun run) {
   for (var i = 0; i < entries.length; i++) {
     final entry = entries[(offset + i) % entries.length];
     final (bond, _, _, _, _, followUp) = entry.value;
+    if (campusDateSteps.containsKey(entry.key) && entry.key != _nextDate(run)) {
+      continue;
+    }
     if (!run.relationships.enabled.contains(bond) ||
         (run.memories.contains('event:${entry.key}') &&
             !run.memories.any((m) =>
@@ -1275,16 +1417,6 @@ final campusEventTitles = Map<String, CampusCopy>.unmodifiable({
 });
 
 CampusCopy campusEventTitle(String id) => campusEventTitles[id]!;
-
-int campusResearchSlots(CampusRun run, int baseSlots) =>
-    run.memories.contains('sample') && baseSlots > 1 ? 1 : baseSlots;
-
-bool campusSampleBoosted(CampusRun run, CampusMessage event) =>
-    !run.demo &&
-    event.canSample &&
-    run.memories.contains('sample') &&
-    (campusPunchlines[event.id]?.slots ?? 2) > 1 &&
-    event.task.ap == 1;
 
 String? _lastEventMetric(CampusRun run) {
   for (var i = run.memories.length - 1; i >= 0; i--) {
@@ -1355,7 +1487,9 @@ CampusMessage campusMessage(CampusRun run) {
       order.where((seed) => !run.memories.contains('event:${seed.$1}'));
   final rotated = unseen.where((seed) => seed.$4 == preferMetric);
   final relationshipId = _upcomingRelationship(run);
+  final date = run.goal == 'romance' ? _nextDate(run) : null;
   final chosen = run.messageId ??
+      date ??
       switch (run.round) {
         1 => ['shuttle', 'washerUnion', 'dumplingAlibi'][run.seed % 3],
         2 when run.goal == 'research' => 'gpuAuction',
@@ -1403,23 +1537,13 @@ CampusMessage campusMessage(CampusRun run) {
       : originalMessage;
   final punchline = campusPunchlines[id];
   final baseSlots = punchline?.slots ?? 2;
-  final sampleAllowed = metric == 'research' &&
-      !const {'seminar', 'posterBlank', 'hackSprint'}.contains(id);
   return CampusMessage(
       id,
       title,
       message,
-      CampusTask(
-          id,
-          title,
-          message,
-          metric,
-          run.messageAp ??
-              (sampleAllowed ? campusResearchSlots(run, baseSlots) : baseSlots),
+      CampusTask(id, title, message, metric, run.messageAp ?? baseSlots,
           punchline?.points ?? 8,
-          from: 2,
-          until: 7,
-          sampleAllowed: sampleAllowed));
+          from: 2, until: 7));
 }
 
 bool campusExamWeek(CampusRun run) =>
@@ -1486,20 +1610,30 @@ const campusRouteTasks = <String, CampusTask>{
       3),
   'pilot': CampusTask(
       'pilot',
-      ('Run a small pilot', '进实验室跑第一次小样'),
+      ('Benchmark the baseline', '跑一轮基线'),
       (
-        'Try a tiny dataset before spending your whole week on the full run.',
-        '先用一小份数据验证想法，周末还有空出去玩。'
+        'Fix the dataset, hardware and batch size. Record throughput and latency.',
+        '固定数据、硬件和批大小，记下原方法的吞吐和延迟。'
       ),
       'research',
       2,
       5),
+  'compare': CampusTask(
+      'compare',
+      ('Test one change', '只改一个因素，跑对照'),
+      (
+        'Run the modified method on the same setup. Compare both timings.',
+        '沿用基线的数据和配置，只改一个因素，把两次的吞吐和延迟放进同一张表。'
+      ),
+      'research',
+      2,
+      7),
   'share': CampusTask(
       'share',
       ('Show the lab a first result', '带第一张图去组会'),
       (
-        'A pilot is ready. Pin the figure to a slide and ask what to try next.',
-        '小样有了结果。拿一张图问大家下一步应该验证什么。'
+        'Bring both measurements. Explain the difference, even if the change was slower.',
+        '把基线和改动版放在同一张图里。即使更慢，也带去组会解释原因。'
       ),
       'research',
       2,
@@ -1531,18 +1665,20 @@ List<CampusTask> campusStoryTasks(CampusRun run) {
   final m = run.memories;
   final research = m.contains('lab:shared')
       ? null
-      : m.contains('lab:pilot')
+      : m.contains('lab:compared')
           ? 'share'
-          : m.contains('lab:joined')
-              ? 'pilot'
-              : m.contains('lab:contact')
-                  ? 'visit'
-                  : (run.round % 3 == 0 &&
-                          (run.life > 0 || m.contains('roommate')))
-                      ? 'referral'
-                      : run.round.isEven
-                          ? 'pitch'
-                          : 'contact';
+          : m.contains('lab:baseline') && campusLabMember(run)
+              ? 'compare'
+              : m.contains('lab:joined')
+                  ? 'pilot'
+                  : m.contains('lab:contact')
+                      ? 'visit'
+                      : (run.round % 3 == 0 &&
+                              (run.life > 0 || m.contains('roommate')))
+                          ? 'referral'
+                          : run.round.isEven
+                              ? 'pitch'
+                              : 'contact';
   return [
     if (research != null)
       campusRouteTasks[research]!

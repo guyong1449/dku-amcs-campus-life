@@ -588,15 +588,7 @@ void main() {
               onReplay: () {})));
       await tester.pumpAndSettle();
       await revealTimeline(tester, find.text(choice));
-      final sampleOption = find.byKey(const ValueKey('timeline-event-sample'));
-      await revealTimeline(tester, sampleOption);
-      await tester.tap(sampleOption);
-      await tester.pumpAndSettle();
-      expect(
-          find.descendant(
-              of: sampleOption,
-              matching: find.byIcon(Icons.check_circle_rounded)),
-          findsOneWidget);
+      expect(find.byKey(const ValueKey('timeline-event-sample')), findsNothing);
       final advance = locale.languageCode == 'zh' ? '推进到结算' : 'Finish the week';
       expect(find.text(advance).hitTestable(), findsOneWidget);
       await revealTimeline(tester, find.byType(CampusSceneCard));
@@ -653,8 +645,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-      'saved sample boost banner fits both languages at 360 dp and 1.3x',
+  testWidgets('optional metrics fit both languages at 360 dp and 1.3x',
       (tester) async {
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1;
@@ -686,10 +677,7 @@ void main() {
       ..save = (GameSave()..campus = run);
     addTearDown(controller.dispose);
 
-    for (final (locale, expected) in const [
-      (Locale('en'), '2 slots → 1 slot'),
-      (Locale('zh'), '原需 2 格 → 现在只要 1 格'),
-    ]) {
+    for (final locale in const [Locale('en'), Locale('zh')]) {
       await tester.pumpWidget(MaterialApp(
         key: ValueKey(locale),
         locale: locale,
@@ -708,9 +696,8 @@ void main() {
                 onReplay: () {})),
       ));
       await tester.pumpAndSettle();
-      final banner = find.byKey(const ValueKey('sample-boost-banner'));
-      await revealTimeline(tester, banner);
-      expect(find.textContaining(expected), findsOneWidget);
+      expect(find.byKey(const ValueKey('vital:romance')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sample-boost-banner')), findsNothing);
       expect(find.byKey(const ValueKey('vital:sanity')), findsOneWidget);
       await revealTimeline(tester, find.byType(CampusSceneCard));
       expect(find.byKey(const ValueKey('avd-face:surprised')), findsOneWidget);

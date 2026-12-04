@@ -60,6 +60,7 @@ class CampusRun {
   Map<String, int>? lastMetricChange;
 
   Map<String, int> get metrics => {
+        'romance': relationships.points(CampusBond.romance),
         'research': research,
         'life': life,
         'academic': study,
@@ -133,6 +134,26 @@ class CampusRun {
         ..checkpoint = (json['checkpoint'] as Map?)?.cast<String, dynamic>()
         ..memories = [
           ...List<String>.from(json['memories'] as List),
+          if (json['experimentVersion'] == null &&
+              (json['memories'] as List).any((m) => const {
+                    'lab:pilot',
+                    'sample',
+                    'replicatedSample',
+                    'lab:shared',
+                    'labEvidence'
+                  }.contains(m)))
+            'lab:baseline',
+          if (json['experimentVersion'] == null &&
+              (json['memories'] as List).any((m) => const {
+                    'replicatedSample',
+                    'lab:shared',
+                    'researchShared',
+                    'poster'
+                  }.contains(m)))
+            'lab:compared',
+          if (json['experimentVersion'] == null &&
+              (json['memories'] as List).contains('met:dateInvite'))
+            'met:dateMeet',
           if (json['labRouteVersion'] == null &&
               (json['memories'] as List).contains('labEvidence') &&
               !(json['memories'] as List).contains('lab:joined'))
@@ -203,6 +224,7 @@ class CampusRun {
         'progress': progress,
         'transcript': transcript,
         'labRouteVersion': 1,
+        'experimentVersion': 1,
         'memories': memories,
         'schedule': schedule,
         'messageId': messageId,

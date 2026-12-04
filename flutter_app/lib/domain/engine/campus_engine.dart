@@ -221,13 +221,6 @@ class CampusEngine {
     final event = campusMessage(run).task;
     if (reply == 'skip') return left;
     if (run.demo) {
-      if (reply == 'sample') {
-        return [
-          event.id,
-          ...left.where((id) => id == conTask.id),
-          ...left.where((id) => id != conTask.id),
-        ];
-      }
       final homework = 'course:${run.courses.first}';
       return [
         ...left.where((id) => id == homework),
@@ -235,7 +228,6 @@ class CampusEngine {
         ...left.where((id) => id != homework),
       ];
     }
-    if (reply == 'sample') return [event.id, ...left];
     return [...List.filled(event.ap, event.id), ...left];
   }
 
@@ -245,13 +237,7 @@ class CampusEngine {
       return arrange(work, draft, prefix: locked(run), capacity: run.energy);
     }
     final event = campusMessage(run).task.id;
-    var hasSampleSlot = false;
-    final intents = draft.where((id) {
-      if (id != event) return true;
-      if (reply == 'skip' || hasSampleSlot) return false;
-      hasSampleSlot = true;
-      return true;
-    });
+    final intents = draft.where((id) => id != event);
     return arrange(work, intents.toList(),
         prefix: locked(run), capacity: run.energy);
   }
@@ -276,6 +262,14 @@ class CampusEngine {
       }
       if (count >= task.ap) {
         rows.add((task.id, task.metric, task.points));
+        if (task.contactBond == CampusBond.romance) {
+          final date = campusMessage(run).relationship!;
+          rows.add((
+            'affinity:${task.id}',
+            'romance',
+            run.relationships.changeFor(date)
+          ));
+        }
       } else if (task.course != null) {
         if (count > 0) rows.add(('partial:${task.id}', task.metric, count * 2));
         if (run.demo ||
@@ -284,8 +278,6 @@ class CampusEngine {
                 count == 0)) {
           rows.add(('late:${task.id}', task.metric, run.demo ? -6 : -2));
         }
-      } else if (task.sampleAllowed && count > 0) {
-        rows.add(('sample:${task.id}', task.metric, 0));
       } else if (task.id == plannedLabTask.id && !run.deferredLab) {
         rows.add(('carry:${task.id}', task.metric, 0));
       } else if (task.id.startsWith(makeupPrefix)) {
@@ -389,7 +381,8 @@ class CampusEngine {
           created.studentName = _studentName(args['studentName']);
         }
         final goal = args['goal'];
-        if (const {'balanced', 'gpa', 'life', 'research'}.contains(goal)) {
+        if (const {'balanced', 'gpa', 'life', 'research', 'romance'}
+            .contains(goal)) {
           created.goal = goal as String;
         }
         if (args.containsKey('appearance')) {
@@ -554,8 +547,7 @@ class CampusEngine {
         _expect(run, CampusPhase.message);
         final reply = args['reply'] as String;
         final event = campusMessage(run);
-        if (!const {'take', 'skip', 'sample'}.contains(reply) ||
-            reply == 'sample' && (!event.canSample || event.task.ap < 2)) {
+        if (reply != 'take' && reply != 'skip') {
           throw const FormatException('请选择已显示的事件选项。');
         }
         _saveCheckpoint(run);
@@ -593,11 +585,6 @@ class CampusEngine {
         if (campusPunchlines.containsKey(event.id) &&
             run.ledger.any((row) => row.$1 == event.id && row.$3 > 0)) {
           _remember(run, 'keepsake:${event.id}');
-        }
-        if (!demo &&
-            campusSampleBoosted(run, event) &&
-            run.ledger.any((row) => row.$1 == event.id && row.$3 > 0)) {
-          _remember(run, 'replicatedSample');
         }
         if (run.ledger.any((row) => row.$1 == event.id && row.$3 > 0)) {
           if (makeup != null) _remember(run, 'cleared:$makeup');
@@ -688,7 +675,8 @@ class CampusEngine {
           case 'srs':
             run.research += 10;
             _remember(run, 'summerSrs');
-            _remember(run, showcase ? 'poster' : 'sample');
+            _remember(run, 'lab:baseline');
+            if (showcase) _remember(run, 'poster');
           case 'intern':
             run.life += 8;
             _remember(run, showcase ? 'portfolio' : 'mentor');
@@ -787,7 +775,8 @@ class CampusEngine {
         final milestone = switch (id) {
           'contact' || 'referral' || 'pitch' => 'lab:contact',
           'visit' => 'lab:joined',
-          'pilot' => 'lab:pilot',
+          'pilot' || 'baseline' || 'demoLab' => 'lab:baseline',
+          'compare' => 'lab:compared',
           'share' => 'lab:shared',
           'studyBuddy' => 'study:partner',
           'teachBack' => 'study:hosted',
@@ -807,7 +796,6 @@ class CampusEngine {
                 .update(course, (score) => (score + value).clamp(0, 100));
           }
         case 'research':
-          if (id.startsWith('sample:')) _remember(run, 'sample');
           if (value > 0 &&
               !const {'contact', 'referral', 'pitch', 'visit'}.contains(id)) {
             _remember(run, 'labEvidence');

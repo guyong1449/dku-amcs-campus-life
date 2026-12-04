@@ -80,7 +80,8 @@ void main() {
     for (final (id, flag) in [
       ('contact', 'lab:contact'),
       ('visit', 'lab:joined'),
-      ('pilot', 'lab:pilot'),
+      ('pilot', 'lab:baseline'),
+      ('compare', 'lab:compared'),
       ('share', 'lab:shared')
     ]) {
       run.phase = CampusPhase.plan;
@@ -209,12 +210,12 @@ void main() {
     expect(restored.sanity, 5);
   });
 
-  test('stats and saved results route to seven distinct endings', () {
+  test('stats and saved results route to distinct endings', () {
     final run = CampusRun(43)..track = 'cs';
     expect(campusEnding(catalog, run), CampusEnding.open);
     run
       ..research = 24
-      ..memories = ['replicatedSample', 'researchShared']
+      ..memories = ['lab:baseline', 'lab:compared', 'researchShared']
       ..goal = 'research';
     expect(campusEnding(catalog, run), CampusEnding.research);
     run
@@ -446,7 +447,6 @@ void main() {
     final study = CampusRun(43)..week = 1;
     expect(campusMessage(study).id, 'group');
     expect(campusMessage(study).task.metric, 'academic');
-    expect(campusMessage(study).canSample, isFalse);
     final afterClass = CampusRun(43)
       ..session = 2
       ..week = 1
@@ -584,7 +584,6 @@ void main() {
           ('skip', const <String>[]),
           ('take', const <String>[]),
           ('take', List.filled(task.ap, id)),
-          if (task.sampleAllowed && task.ap > 1) ('sample', [id]),
         ]) {
           final save = replay(pending);
           send(save, 'reply', {'demo': demo, 'reply': reply, 'draft': draft});
@@ -760,7 +759,6 @@ void main() {
     for (final (reply, expected) in [
       ('skip', [12, 0, 8, 0, 2]),
       ('take', [12, 10, 0, 0, 1]),
-      ('sample', [-2, 0, 8, 0, 0])
     ]) {
       send(save, 'start', {'demo': true});
       var demo = save.campusDemo!;
@@ -793,7 +791,6 @@ void main() {
       expect(values, expected);
       expect(CampusEngine.canTakeSummerPath(demo, 'srs'), reply == 'take');
       expect(CampusEngine.canTakeSummerPath(demo, 'intern'), reply != 'take');
-      expect(campusResearchSlots(demo, 2), reply == 'sample' ? 1 : 2);
       expect(
           () =>
               send(save, 'reply', {'demo': true, 'reply': reply, 'draft': []}),
@@ -803,26 +800,30 @@ void main() {
     }
   });
 
-  test('the demo keeps the chosen plan and sampling reserves only one slot',
+  test(
+      'unfinished experiments give no research and the removed partial reply is rejected',
       () {
     final save = send(GameSave(), 'start', {'demo': true});
     final demo = save.campusDemo!;
     send(save, 'run', {
       'demo': true,
       'strategy': 'fcfs',
-      'draft': ['course:CS306', 'course:CS306', 'course:CS306'],
+      'draft': ['course:CS306']
     });
-    expect(CampusEngine.suggested(demo, 'sample'), isNot(contains('social')));
-    final draft = ['demoLab', 'demoLab', 'course:CS306'];
-    final work = CampusEngine.tasks(demo, includeMessage: true);
-    final preview = CampusEngine.outcome(
-        demo, work, CampusEngine.replySchedule(demo, 'sample', work, draft));
-    send(save, 'reply', {'demo': true, 'reply': 'sample', 'draft': draft});
-    expect(demo.ledger, preview);
-    expect(demo.schedule.where((id) => id == 'demoLab'), hasLength(1));
-    expect(demo.memories, contains('sample'));
-    expect(CampusEngine.canTakeSummerPath(demo, 'intern'), isFalse);
-    expect(CampusEngine.canTakeSummerPath(demo, 'srs'), isFalse);
+    expect(
+        () => send(save, 'reply', {
+              'demo': true,
+              'reply': 'sample',
+              'draft': ['demoLab']
+            }),
+        throwsFormatException);
+    send(save, 'reply', {
+      'demo': true,
+      'reply': 'take',
+      'draft': ['demoLab']
+    });
+    expect(demo.research, 0);
+    expect(demo.memories, isNot(contains('lab:baseline')));
   });
 
   test('the laundry event survives reload and rewards only completed choices',
@@ -848,88 +849,40 @@ void main() {
     }
   });
 
-  test('saving a research sample cuts the next 2-slot research task to 1 slot',
+  test(
+      'romance scenes persist and only completed dates advance the four stages',
       () {
-    var save = send(GameSave(), 'start', {'seed': 43, 'goal': 'research'});
-    send(save, 'enroll', {'main': 'MATH105', 'pe': false});
-    var run = save.campus!;
-    // Round 1: laundry event (skip)
-    send(save, 'run', {
-      'draft': CampusEngine.auto(run, CampusEngine.tasks(run), run.strategy),
-      'strategy': run.strategy.name,
-    });
-    send(save, 'reply', {
-      'reply': 'skip',
-      'draft': CampusEngine.suggested(run, 'skip'),
-    });
-    send(save, 'next', {'quick': true});
-
-    // Round 2: research route gets gpuAuction (2 slots) -> save a sample
-    send(save, 'run', {
-      'draft': CampusEngine.auto(run, CampusEngine.tasks(run), run.strategy),
-      'strategy': run.strategy.name,
-    });
-    expect(run.messageId, 'gpuAuction');
-    expect(run.messageAp, 2);
-    final withoutSample = replay(save);
-    send(withoutSample, 'reply', {
-      'reply': 'skip',
-      'draft': CampusEngine.suggested(withoutSample.campus!, 'skip'),
-    });
-    send(save, 'reply', {
-      'reply': 'sample',
-      'draft': CampusEngine.suggested(run, 'sample'),
-    });
-    expect(run.memories, contains('sample'));
-    expect(run.ledger.any((row) => row.$1 == 'sample:gpuAuction'), isTrue);
-
-    CampusRun nextResearch(GameSave state) {
-      final current = state.campus!;
-      for (var step = 0; step < 25; step++) {
-        switch (current.phase) {
-          case CampusPhase.receipt:
-            send(state, 'next', {'quick': true});
-          case CampusPhase.enroll:
-            final offer = campusOffer(current);
-            send(state, 'enroll', {
-              'main': offer.choices.first,
-              'backup': offer.choices.skip(1).firstOrNull
-            });
-          case CampusPhase.plan:
-            send(state, 'run', {
-              'strategy': current.strategy.name,
-              'draft': CampusEngine.auto(
-                  current, CampusEngine.tasks(current), current.strategy),
-            });
-          case CampusPhase.message:
-            if (campusMessage(current).task.metric == 'research') {
-              return current;
-            }
-            send(state, 'reply', {
-              'reply': 'skip',
-              'draft': CampusEngine.suggested(current, 'skip')
-            });
-          default:
-            fail('Unexpected phase ${current.phase}');
-        }
+    final origins = <String>{};
+    for (var seed = 0; seed < 8; seed++) {
+      var save = send(GameSave(), 'start', {'seed': seed, 'goal': 'romance'});
+      for (final (i, id) in campusDateSteps.keys.indexed) {
+        final run = save.campus!
+          ..session = 1 + i
+          ..week = 0
+          ..phase = CampusPhase.plan
+          ..pendingRelationship = null
+          ..messageId = null
+          ..courses = ['CS101']
+          ..progress = {'CS101': 65};
+        send(save, 'run', {'strategy': 'fcfs', 'draft': <String>[]});
+        final event = campusMessage(run);
+        expect(event.id, id);
+        save = replay(save);
+        expect(campusMessage(save.campus!).message, event.message);
+        if (i == 0) origins.add(event.message.$2);
+        final decline = replay(save);
+        send(decline, 'reply', {'reply': 'skip', 'draft': <String>[]});
+        expect(decline.campus!.metrics['romance'], i * 2);
+        expect(decline.campus!.memories, isNot(contains('met:$id')));
+        send(save, 'reply',
+            {'reply': 'take', 'draft': List.filled(event.task.ap, id)});
+        expect(save.campus!.metrics['romance'], (i + 1) * 2);
+        expect(save.campus!.research, 0);
       }
-      fail('No research interruption after the sample week');
+      expect(campusRouteSummary(catalog, save.campus!).reached, isTrue);
+      expect(campusEnding(catalog, save.campus!), CampusEnding.romance);
     }
-
-    final control = nextResearch(withoutSample);
-    final boostedRun = nextResearch(save);
-    expect(campusMessage(boostedRun).task.metric, 'research');
-    expect(control.messageAp, 2);
-    expect(boostedRun.messageAp, 1);
-    final reloaded = replay(save).campus!;
-    expect(reloaded.messageId, boostedRun.messageId);
-    expect(reloaded.messageAp, 1);
-    expect(campusSampleBoosted(reloaded, campusMessage(reloaded)), isTrue);
-    send(save, 'reply', {
-      'reply': 'take',
-      'draft': CampusEngine.suggested(boostedRun, 'take'),
-    });
-    expect(boostedRun.memories, contains('replicatedSample'));
+    expect(origins, hasLength(8));
   });
 
   test('staffing the expo unlocks a saved invite to the last game night', () {
@@ -953,7 +906,7 @@ void main() {
     expect(campusMessage(run).id, isNot('farewell'));
   });
 
-  test('four routes evaluate prereq gates, progress milestones and bonus', () {
+  test('routes evaluate prereq gates, progress milestones and bonus', () {
     final gpaRun = CampusRun(43)
       ..goal = 'gpa'
       ..study = 90
@@ -975,7 +928,7 @@ void main() {
     final researchRun = CampusRun(43)
       ..goal = 'research'
       ..research = 28
-      ..memories = ['sample', 'summerSrs', 'poster'];
+      ..memories = ['lab:baseline', 'lab:compared', 'summerSrs', 'poster'];
     expect(campusRouteSummary(catalog, researchRun).reached, isTrue);
     researchRun
       ..research = 35
@@ -1001,12 +954,13 @@ void main() {
     final balancedRun = CampusRun(43)
       ..goal = 'balanced'
       ..track = 'math'
-      ..research = 12
+      ..research = 0
       ..life = 12
       ..transcript = {'MATH308': 91}
       ..memories = ['project', 'roommate', 'sample'];
     final balanced = campusRouteSummary(catalog, balancedRun);
     expect(balanced.reached, isTrue);
+    expect(campusEnding(catalog, balancedRun), CampusEnding.balanced);
     expect(balanced.bonus, isNotEmpty);
     balancedRun.sanity = 4;
     expect(campusRouteSummary(catalog, balancedRun).reached, isFalse);

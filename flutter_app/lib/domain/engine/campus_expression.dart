@@ -73,7 +73,6 @@ typedef _Cast = CampusCharacter;
 enum _Moment {
   opening(('At the start', '事件开场')),
   completed(('When completed', '行动完成')),
-  sample(('When a sample is saved', '留住小样')),
   declined(('When passed over', '决定先不接')),
   missed(('When attempted but missed', '接下后确实没完成'));
 
@@ -82,19 +81,16 @@ enum _Moment {
 }
 
 class _EventFaces {
-  const _EventFaces(
-      {this.opening, this.completed, this.sample, this.declined, this.missed});
+  const _EventFaces({this.opening, this.completed, this.declined, this.missed});
 
   final _Face? opening;
   final _Face? completed;
-  final _Face? sample;
   final _Face? declined;
   final _Face? missed;
 
   _Face? at(_Moment moment) => switch (moment) {
         _Moment.opening => opening,
         _Moment.completed => completed,
-        _Moment.sample => sample,
         _Moment.declined => declined,
         _Moment.missed => missed,
       };
@@ -117,10 +113,7 @@ const _eventFaces = {
       _EventFaces(opening: _Face.blush, completed: _Face.blushHappySmile),
   'dateWalk':
       _EventFaces(opening: _Face.blushSmile, completed: _Face.happySmile),
-  'demoLab': _EventFaces(
-      opening: _Face.neutral,
-      completed: _Face.smile,
-      sample: _Face.resignedSmile),
+  'demoLab': _EventFaces(opening: _Face.neutral, completed: _Face.smile),
   'peer': _EventFaces(opening: _Face.talk),
   'expo': _EventFaces(opening: _Face.talk, completed: _Face.blushSmile),
   'shuttle': _EventFaces(
@@ -284,17 +277,14 @@ CampusExpression campusOpeningExpression(String eventId,
     _eventFace(character, eventId, _Moment.opening) ?? _Face.neutral;
 
 CampusExpression campusActionExpression(String id, String metric,
-    {required CampusCharacter character, bool sampled = false}) {
-  final tagged =
-      _eventFace(character, id, sampled ? _Moment.sample : _Moment.completed);
+    {required CampusCharacter character}) {
+  final tagged = _eventFace(character, id, _Moment.completed);
   if (tagged != null) return tagged;
-  final fallback = sampled
-      ? _Face.resignedSmile
-      : switch ((id, metric)) {
-          ('pilot' || 'visit' || 'share', 'research') => _Face.surprisedSmile,
-          (_, 'research') => _Face.challengingSmile,
-          _ => _Face.smile,
-        };
+  final fallback = switch ((id, metric)) {
+    ('pilot' || 'visit' || 'share', 'research') => _Face.surprisedSmile,
+    (_, 'research') => _Face.challengingSmile,
+    _ => _Face.smile,
+  };
   return _supportedFace(character, fallback);
 }
 
@@ -305,10 +295,6 @@ CampusExpression campusReceiptExpression(CampusRun run,
     if (run.ledger.any((row) => row.$1 == id && row.$3 > 0)) {
       final row = run.ledger.firstWhere((r) => r.$1 == id && r.$3 > 0);
       return campusActionExpression(id, row.$2, character: character);
-    }
-    if (run.ledger.any((row) => row.$1 == 'sample:$id')) {
-      return _eventFace(character, id, _Moment.sample) ??
-          _supportedFace(character, _Face.resignedSmile);
     }
     if (run.reply == 'skip') {
       if (_eventFace(character, id, _Moment.declined) case final face?) {
@@ -356,7 +342,7 @@ List<CampusCopy> campusExpressionContexts(CampusExpression face,
       if (face == _Face.smile)
         ('A routine task or activity paid off', '普通任务做成了，或赶上了本周活动'),
       if (face == _supportedFace(character, _Face.resignedSmile))
-        ('A routine deadline slipped or I kept a sample', '一般作业逾期，或在时间紧时留住了小样'),
+        ('A routine deadline slipped', '一般作业逾期'),
       if (face == _Face.happySmile)
         ('I reached my campus goal and opened the scrapbook', '达成生涯目标后打开纪念册'),
       for (final id in campusEventTitles.keys)

@@ -325,12 +325,8 @@ bool campusHasResearchShowcase(CampusRun run) =>
         }.contains(id));
 
 bool campusHasResearchStory(CampusRun run) {
-  final evidence = run.memories.any(const {
-    'labEvidence',
-    'sample',
-    'replicatedSample',
-    'keepsake:gpuAuction'
-  }.contains);
+  final evidence = run.memories.contains('lab:baseline') &&
+      run.memories.contains('lab:compared');
   final shared = run.memories.any(const {
     'researchShared',
     'poster',
@@ -349,7 +345,6 @@ const campusLifeStoryMinimum = 2;
 const campusStudyEndingMinimum = 75;
 const campusRoutePointsMinimum = 24;
 const campusBalanceStudy = 65;
-const campusBalanceResearch = 12;
 const campusBalanceLife = 12;
 const campusBalanceEnergy = 6;
 const campusBalanceSanity = 5;
@@ -367,10 +362,10 @@ enum CampusEnding {
     ('Two or more required submissions remain overdue.', '仍有至少两项必做提交没有补上。'),
   ),
   research(
-    ('From a sample to a result', '从小样到自己的成果'),
+    ('The result I can explain', '这组结果，我讲得清楚'),
     (
-      'Research ≥ 24, an experiment and a result I shared.',
-      '科研 ≥ 24，做过实验并公开展示过结果。'
+      'Research ≥ 24, a baseline, a controlled comparison and a result I shared.',
+      '科研 ≥ 24，完成基线、对照实验和成果分享。'
     ),
   ),
   academic(
@@ -387,12 +382,19 @@ enum CampusEnding {
       '生活 ≥ 24、两类校园经历，并赴过一次后续邀约。'
     ),
   ),
+  romance(
+    ('Our first weekend together', '这个周末，和你一起'),
+    (
+      'We met, spent time together and both chose to be a couple.',
+      '从第一次认识到单独约会，我们都愿意正式交往。'
+    ),
+  ),
   balanced(
     ('A week that felt like mine', '这种校园生活刚刚好'),
     (
-      'Study ≥ $campusBalanceStudy, Research ≥ $campusBalanceResearch, '
+      'Study ≥ $campusBalanceStudy, '
           'Life ≥ $campusBalanceLife, Energy ≥ $campusBalanceEnergy, and Sanity ≥ $campusBalanceSanity.',
-      '学业 ≥ $campusBalanceStudy、科研 ≥ $campusBalanceResearch、生活 ≥ $campusBalanceLife、'
+      '学业 ≥ $campusBalanceStudy、生活 ≥ $campusBalanceLife、'
           '行动格 ≥ $campusBalanceEnergy、理智 ≥ $campusBalanceSanity。'
     ),
   ),
@@ -421,7 +423,10 @@ CampusEnding campusEnding(GameCatalog catalog, CampusRun run) {
       campusDistinctLifeStories(run).length >= campusLifeStoryMinimum &&
       campusHasLifeFollowUp(run);
   final balanced = _balancedMilestones(run).every((item) => item.done);
+  final romance =
+      campusDateSteps.keys.every((id) => run.memories.contains('met:$id'));
   return switch (run.goal) {
+    'romance' when romance => CampusEnding.romance,
     'research' when research => CampusEnding.research,
     'gpa' when academic => CampusEnding.academic,
     'life' when life => CampusEnding.life,
@@ -429,6 +434,7 @@ CampusEnding campusEnding(GameCatalog catalog, CampusRun run) {
     _ when research => CampusEnding.research,
     _ when academic => CampusEnding.academic,
     _ when life => CampusEnding.life,
+    _ when romance => CampusEnding.romance,
     _ when balanced => CampusEnding.balanced,
     _ => CampusEnding.open,
   };
@@ -449,13 +455,12 @@ List<CampusMilestone> _balancedMilestones(CampusRun run) => [
       ),
       (
         id: 'interests',
-        label: ('Make progress in research and life', '科研与校园生活都有进展'),
+        label: ('Make time for campus life', '给校园生活留点时间'),
         detail: (
-          'Research ${run.research}/$campusBalanceResearch · Life ${run.life}/$campusBalanceLife',
-          '科研 ${run.research}/$campusBalanceResearch · 生活 ${run.life}/$campusBalanceLife'
+          'Life ${run.life}/$campusBalanceLife',
+          '生活 ${run.life}/$campusBalanceLife'
         ),
-        done: run.research >= campusBalanceResearch &&
-            run.life >= campusBalanceLife,
+        done: run.life >= campusBalanceLife,
       ),
       (
         id: 'wellbeing',
@@ -486,7 +491,6 @@ CampusRouteSummary campusRouteSummary(GameCatalog catalog, CampusRun run) {
   final targetPassed = campusPassed(run, target);
   final targetUnlocked = gates.isEmpty;
   final hasProject = campusHasProject(run);
-  final hasSample = run.memories.contains('sample') || run.research >= 8;
   final hasShowcase = campusHasResearchShowcase(run);
   final hasResearchStory = campusHasResearchStory(run);
   final lifeStories = campusDistinctLifeStories(run);
@@ -543,19 +547,30 @@ CampusRouteSummary campusRouteSummary(GameCatalog catalog, CampusRun run) {
         ),
       ],
     'research' => <CampusMilestone>[
-        (
-          id: 'sample',
-          label: ('Save a sample or first run', '存一次小样或起步实验'),
-          detail: (
-            run.memories.contains('sample')
-                ? 'Sampling script saved (cuts next lab to 1 slot)'
-                : 'Research ${run.research}/8 · Try sampling in a lab event',
-            run.memories.contains('sample')
-                ? '已存采样脚本（下次科研插单省成 1 格）'
-                : '科研 ${run.research}/8 · 遇到科研插单时可先留小样',
+        for (final (id, label, detail) in [
+          (
+            'lab:baseline',
+            ('Record the baseline', '跑完并记录基线'),
+            (
+              'Use the same dataset and hardware for both runs.',
+              '固定数据、硬件和批大小，记下吞吐和延迟。'
+            )
           ),
-          done: hasSample,
-        ),
+          (
+            'lab:compared',
+            ('Compare one change', '只改一个因素跑对照'),
+            (
+              'Keep the baseline settings and record the difference.',
+              '用同一套评测条件对照，记录改动前后的差异。'
+            )
+          )
+        ])
+          (
+            id: id,
+            label: label,
+            detail: detail,
+            done: run.memories.contains(id)
+          ),
         (
           id: 'fullRun',
           label: ('Build research momentum', '跑完完整实验，积累科研进度'),
@@ -572,10 +587,21 @@ CampusRouteSummary campusRouteSummary(GameCatalog catalog, CampusRun run) {
             hasResearchStory
                 ? 'Result recorded (SRS presentation / poster / GPU benchmark)'
                 : 'Run an experiment, then show it at a poster session or rehearsal',
-            hasResearchStory ? '已完成实验和成果展示' : '先做实验，再带海报或讲稿去展示',
+            hasResearchStory ? '已完成实验和成果展示' : '跑基线、做同条件对照，再去组会或暑研展示',
           ),
           done: hasResearchStory,
         ),
+      ],
+    'romance' => <CampusMilestone>[
+        for (final step in campusDateSteps.entries)
+          (
+            id: step.key,
+            label: step.value,
+            detail: run.memories.contains('met:${step.key}')
+                ? ('In our diary', '已经写进日记')
+                : ('Upcoming invitation', '等待下一次邀约'),
+            done: run.memories.contains('met:${step.key}')
+          ),
       ],
     'life' => <CampusMilestone>[
         (

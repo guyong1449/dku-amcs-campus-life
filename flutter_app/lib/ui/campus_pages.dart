@@ -9,6 +9,7 @@ import '../domain/engine/campus_expression.dart';
 import '../domain/engine/campus_requirements.dart';
 import '../domain/engine/game_engine.dart';
 import '../domain/models/campus_appearance.dart';
+import '../domain/models/campus_relationship.dart';
 import '../domain/models/campus_run.dart';
 import 'campus_tree.dart';
 import 'game_controller.dart';
@@ -149,6 +150,7 @@ CampusCopy _eventAction(String id) => switch (id) {
     };
 
 const _metrics = {
+  'romance': (('Romance', '恋爱'), Icons.favorite_outline, Color(0xff92445b)),
   'research': (('Research', '科研'), Icons.science_outlined, sky),
   'life': (('Life', '生活'), Icons.celebration_outlined, Color(0xff79527b)),
   'academic': (('Study', '学业'), Icons.school_outlined, seafoam),
@@ -156,6 +158,7 @@ const _metrics = {
   'sanity': (('Sanity', '理智'), Icons.psychology_outlined, Color(0xff5d4b80)),
 };
 const _metricColors = {
+  'romance': _peach,
   'research': _mist,
   'life': _peach,
   'academic': _mint,
@@ -176,6 +179,9 @@ _CampusTone _campusTone(CampusTask task) {
     'online'
   }.contains(task.id)) {
     return (('Game', '小游戏'), const Color(0xff654587), const Color(0xffede3f7));
+  }
+  if (task.contactBond == CampusBond.romance) {
+    return (('Romance', '恋爱'), const Color(0xff92445b), _peach);
   }
   return switch (task.metric) {
     'academic' => (('Coursework', '学业'), seafoam, _mint),
@@ -291,9 +297,8 @@ class _CampusGoalPreview extends StatelessWidget {
     (_mint, Icons.school_outlined, [('academic', campusBalanceStudy)]),
     (
       _mist,
-      Icons.science_outlined,
+      Icons.celebration_outlined,
       [
-        ('research', campusBalanceResearch),
         ('life', campusBalanceLife),
       ]
     ),
@@ -377,21 +382,26 @@ const _goals = {
   'balanced': ('Balanced campus', '平和校园'),
   'gpa': ('Chase GPA', '冲 GPA'),
   'research': ('Chase research', '冲科研'),
+  'romance': ('Fall in love', '谈一场恋爱'),
   'life': ('Free-spirited life', '随性生活'),
 };
 
 const _goalSubtitles = {
   'balanced': (
-    'Keep up with class, make time for campus life and research, and get some rest.',
-    '保课程、做点科研、过好校园生活，也留出休息时间。'
+    'Keep up with class, make time for campus life, and get some rest.',
+    '跟上课程、过好校园生活，也留出休息时间。'
   ),
   'gpa': (
     'Unlock my target major course early and keep GPA at 3.50+.',
     '选定目标专业课，提前解决先修，把 GPA 守在 3.50 以上。'
   ),
   'research': (
-    'Try a sample, finish full runs, and leave a showcaseable result.',
-    '试小样、做完完整实验，靠暑研 SRS 或关键实验留下成果。'
+    'Benchmark a baseline, test one change and explain the results at a lab meeting.',
+    '先跑基线，固定评测条件做对照，再把差异带去组会。'
+  ),
+  'romance': (
+    'Meet someone on campus, make time for dates and decide how you feel.',
+    '在校园里认识对方，留出时间见面，决定要不要正式交往。'
   ),
   'life': (
     'Join events I genuinely like and collect distinct campus stories.',
@@ -1277,8 +1287,6 @@ class _CampusPageState extends State<CampusPage> {
                     title: _performanceTitle,
                     reward: _performanceReward,
                     appearance: appearance,
-                    sampled: (_selected[_performing!.id] ?? _performing!.ap) <
-                        _performing!.ap,
                     index: _performanceIndex,
                     total: _performanceCount,
                     reduced: MediaQuery.disableAnimationsOf(context),
@@ -1389,7 +1397,6 @@ class _CampusPageState extends State<CampusPage> {
       if (event != null)
         'reply': switch (_selected[event.id]) {
           null => 'skip',
-          1 when event.task.ap > 1 => 'sample',
           _ => 'take',
         }
     };
@@ -1402,7 +1409,6 @@ class _CampusPageState extends State<CampusPage> {
     try {
       for (final (index, task) in reached.indexed) {
         if (_skipScenes) break;
-        final sample = _selected[task.id]! < task.ap;
         final metric = task.course == null
             ? _say(context, _metrics[task.metric]!.$1)
             : context.choose('course points', '课程分');
@@ -1415,10 +1421,9 @@ class _CampusPageState extends State<CampusPage> {
               : task.course == null
                   ? _taskLabel(task.id, [task])
                   : '${_shortCode(task.course!)} · ${_say(context, task.title)}';
-          _performanceReward = sample
-              ? context.choose('✓ Sample saved', '✓ 已留样')
-              : context.choose('✓ Handled · +${task.points} $metric',
-                  '✓ 已处理 · $metric +${task.points}');
+          _performanceReward = context.choose(
+              '✓ Handled · +${task.points} $metric',
+              '✓ 已处理 · $metric +${task.points}');
         });
         await _sceneEnd!.future;
         if (!mounted) return;
@@ -1467,8 +1472,6 @@ class _CampusPageState extends State<CampusPage> {
         context.choose('Can roll into next week', '没做可以留到下周'),
       _ => context.choose('Expires this week', '本周结束后消失'),
     };
-    final canSample = event?.canSample == true && task.ap > 1;
-    final boost = event != null && campusSampleBoosted(run, event);
     final (metricEn, metricZh) = task.course == null
         ? _metrics[task.metric]!.$1
         : ('course points', '课程分');
@@ -1567,15 +1570,8 @@ class _CampusPageState extends State<CampusPage> {
                                               context.choose('New', '新'),
                                             _say(context, tone.$1),
                                             context.choose(
-                                                canSample && selected == 1
-                                                    ? '1 slot'
-                                                    : englishCost,
-                                                canSample && selected == 1
-                                                    ? '1 格'
-                                                    : '$cost 格'),
-                                            if (canSample && selected == 1)
-                                              context.choose('Sample', '留个小样')
-                                            else if (checked)
+                                                englishCost, '$cost 格'),
+                                            if (checked)
                                               context.choose(
                                                   '+${task.points} $metricEn',
                                                   '$metricZh +${task.points}')
@@ -1596,15 +1592,6 @@ class _CampusPageState extends State<CampusPage> {
                                                 style: const TextStyle(
                                                     color: softInk,
                                                     fontSize: 12))),
-                                      if (boost)
-                                        Text(
-                                            context.choose(
-                                                'Saved sample: 2 slots → 1 slot',
-                                                '采样脚本生效 · 原需 2 格 → 现在只要 1 格'),
-                                            key: const ValueKey(
-                                                'sample-boost-banner'),
-                                            style: const TextStyle(
-                                                color: seafoam, fontSize: 12)),
                                     ])),
                                 const SizedBox(width: 6),
                                 Icon(
@@ -1616,19 +1603,6 @@ class _CampusPageState extends State<CampusPage> {
                                         : const Color(0xff819286),
                                     size: 22),
                               ])))),
-                  if (canSample)
-                    Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                            key: const ValueKey('timeline-event-sample'),
-                            onPressed: busy ? null : () => _toggleTask(task, 1),
-                            icon: Icon(
-                                selected == 1
-                                    ? Icons.check_circle_rounded
-                                    : Icons.science_outlined,
-                                size: 17),
-                            label: Text(context.choose(
-                                'Save a sample · 1 slot', '留个小样 · 1 格')))),
                 ])));
     final clearing = _clearing?.contains(task.id) == true;
     final motion = !MediaQuery.disableAnimationsOf(context);
@@ -1665,11 +1639,8 @@ class _CampusPageState extends State<CampusPage> {
                               Icon(Icons.auto_awesome, color: tone.$2),
                               const SizedBox(width: 6),
                               Text(
-                                  selected == task.ap
-                                      ? context.choose(
-                                          '✓ +${task.points} $metricEn',
-                                          '✓ $metricZh +${task.points}')
-                                      : context.choose('Sample saved', '已留样'),
+                                  context.choose('✓ +${task.points} $metricEn',
+                                      '✓ $metricZh +${task.points}'),
                                   style: TextStyle(
                                       fontWeight: FontWeight.w900,
                                       fontSize: 20,
@@ -1794,11 +1765,14 @@ class _CampusPageState extends State<CampusPage> {
           'An invitation arrived: come sit in on the next lab meeting.',
           '收到回信了：下次组会，来旁听吧。'),
       'visit' => context.choose(
-          'The lab saved you a desk. Your first pilot is ready to run.',
-          '组里给你留了一个工位。下次可以亲手跑第一份小样。'),
+          'The lab saved you a desk. Set the benchmark conditions for your baseline.',
+          '组里给你留了一个工位。下次定好评测配置，跑基线。'),
       'pilot' => context.choose(
-          'The pilot worked. Bring its first figure to the group.',
-          '小样跑通了。下次把第一张图带去组会。'),
+          'Baseline recorded. Next, run one change under the same conditions.',
+          '基线数据已记录。下次保持配置不变，只改一个因素。'),
+      'compare' => context.choose(
+          'Both timings are in the table. Take them to the meeting.',
+          '两组数据已经填在同一张表里，可以带去组会了。'),
       'share' => context.choose(
           'Your first lab result is in the group notes.', '你的第一份成果写进了组会记录。'),
       'studyBuddy' => context.choose(
@@ -1814,7 +1788,6 @@ class _CampusPageState extends State<CampusPage> {
     final complete =
         event != null && run.ledger.any((row) => row.$1 == event.id);
     final scene = campusPunchlines[event?.id];
-    final usedSample = complete && campusSampleBoosted(run, event);
     final lateWork = run.ledger.any((row) => row.$1.startsWith('late:'));
     final expression =
         campusReceiptExpression(run, character: appearance.character);
@@ -1888,18 +1861,6 @@ class _CampusPageState extends State<CampusPage> {
                 child: Text(context.choose(
                     'Affinity with ${relationship.contact.$1} ${_signed(run.relationshipChange)}',
                     '与${relationship.contact.$2}的好感度 ${_signed(run.relationshipChange)}'))),
-        if (usedSample) ...[
-          const SizedBox(height: 8),
-          _Paper(
-              color: _mint,
-              child: Text(
-                context.choose(
-                    'My earlier sampling script paid off—I finished this research run in just 1 slot instead of 2.',
-                    '上次留下的采样脚本真管用——原本两格的科研任务，我只花 1 格就跑完了。'),
-                style: const TextStyle(
-                    color: gameInk, fontWeight: FontWeight.w800),
-              )),
-        ],
         if (scene != null && complete)
           Align(
             alignment: Alignment.centerLeft,
@@ -2010,8 +1971,8 @@ class _CampusPageState extends State<CampusPage> {
               '我挤出时间，把「$title」做完了。')
           : _say(context, scene.success),
       (_, true, _) => context.choose(
-          'I saved a sampling script. My next 2-slot research task will only take 1 slot.',
-          '我存下了采样脚本，下次两格的科研任务只要花 1 格。'),
+          'My notes from this earlier run are in the diary.',
+          '这次实验的旧记录保存在日记里。'),
       (_, _, 'skip') when run.demo =>
         context.choose('I left the GPU for another week.', '我把显卡和实验留到以后再排。'),
       (_, _, 'skip') => scene == null
@@ -2091,9 +2052,9 @@ class _CampusPageState extends State<CampusPage> {
           '${_taskLabel(id.substring(5), tasks)} · deadline missed',
           '${_taskLabel(id.substring(5), tasks)} · 逾期');
     }
+    if (id.startsWith('affinity:')) return context.choose('Romance', '恋爱');
     if (id.startsWith('sample:')) {
-      return context.choose(
-          'Saved a sample for the next experiment', '保留实验采样脚本');
+      return context.choose('Previous experiment notes', '旧实验记录');
     }
     if (id.startsWith('carry:')) {
       final name = _taskLabel(id.substring(6), tasks);
@@ -2276,15 +2237,9 @@ class _CampusPageState extends State<CampusPage> {
           ]);
 
   List<String> _demoConsequences() {
-    const baseSlots = 2;
-    final nextLabSlots = campusResearchSlots(run, baseSlots);
     final srs = CampusEngine.canTakeSummerPath(run, 'srs');
     final intern = CampusEngine.canTakeSummerPath(run, 'intern');
     return [
-      if (nextLabSlots < baseSlots)
-        context.choose(
-            'My saved script cuts the next lab from $baseSlots slots to $nextLabSlots.',
-            '我存下的脚本能把下一次科研插单从 $baseSlots 格缩到 $nextLabSlots 格。'),
       if (srs)
         context.choose(
             'Research ${run.research} · I met the 8-point threshold for Summer SRS.',
@@ -2293,10 +2248,10 @@ class _CampusPageState extends State<CampusPage> {
         context.choose(
             'Life ${run.life} · I met the 8-point threshold for a summer internship.',
             '生活 ${run.life} · 我达到了暑期实习的 8 点门槛。'),
-      if (!srs && !intern && nextLabSlots == baseSlots)
+      if (!srs && !intern)
         context.choose(
-            'I ended this week without a saved script or a new summer opportunity.',
-            '这周过完了，我还没留下采样脚本，也没解锁新的暑期机会。'),
+            'I ended this week without unlocking a summer opportunity.',
+            '这周过完了，我还没解锁新的暑期机会。'),
     ];
   }
 }
@@ -2499,7 +2454,7 @@ class CampusStatus extends StatelessWidget {
 const _keepsakes = {
   'roommate': ('Roommate game night', '室友桌游夜'),
   'poster': ('Research poster', '研究海报'),
-  'sample': ('Sampling script', '采样脚本'),
+  'sample': ('Previous experiment notes', '旧实验记录'),
   'replicatedSample': ('Replicated lab result', '复跑验证成果'),
   'keepsake:sortRush': ('Garden maze', '花园迷宫'),
   'keepsake:micEncore': ('Backstage arcade', '后台街机'),

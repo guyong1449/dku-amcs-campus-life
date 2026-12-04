@@ -74,7 +74,6 @@ class CampusEventScene extends StatelessWidget {
       required this.title,
       required this.reward,
       required this.appearance,
-      required this.sampled,
       required this.index,
       required this.total,
       required this.reduced,
@@ -83,7 +82,6 @@ class CampusEventScene extends StatelessWidget {
   final CampusTask task;
   final String title, reward;
   final CampusAppearance appearance;
-  final bool sampled;
   final int index, total;
   final bool reduced;
   final VoidCallback onEnd, onSkip;
@@ -154,8 +152,8 @@ class CampusEventScene extends StatelessWidget {
                                           appearance: appearance,
                                           expression: campusActionExpression(
                                               task.id, task.metric,
-                                              character: appearance.character,
-                                              sampled: sampled))),
+                                              character:
+                                                  appearance.character))),
                                 ]))
                             : SizedBox.expand(
                                 child: Semantics(

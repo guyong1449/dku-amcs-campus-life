@@ -43,3 +43,12 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Local Android tooling and private signing material
+/android/local.properties
+/android/.gradle/
+/android/.kotlin/
+/android/key.properties
+*.jks
+*.keystore
+*.p12
