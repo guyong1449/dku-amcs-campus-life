@@ -202,6 +202,10 @@ class _CompletionFlourish extends StatelessWidget {
       CampusSetting.dining ||
       CampusSetting.haunted =>
         Icons.celebration_rounded,
+      CampusSetting.lecture || CampusSetting.tieredHall || CampusSetting.seminarRoom ||
+      CampusSetting.hybridForum => Icons.slideshow_outlined,
+      CampusSetting.mediaClass || CampusSetting.screeningRoom => Icons.movie_outlined,
+      CampusSetting.computerClass || CampusSetting.cubicles || CampusSetting.digitalHub => Icons.save_outlined,
       CampusSetting.lab ||
       CampusSetting.hackathon =>
         Icons.lightbulb_outline_rounded,

@@ -125,28 +125,8 @@ extension _CampusLearningSpaces on _EventPainter {
 
     switch (room) {
       case CampusSetting.tieredHall:
-        indoor(const Color(0xffbfa690));
-        board(111, 42, 100, 30);
-        for (var row = 0; row < 3; row++) {
-          final y = 73.0 + row * 10;
-          rect(0, y + 6, 300, 4, timber);
-          for (var i = 0; i < 14; i++) {
-            if (i == 6 || i == 7) continue;
-            rect(i * 22.0 + 2, y - 4, 14, 9, const Color(0xff839995), 2);
-            rect(i * 22.0, y + 3, 19, 2, edge);
-          }
-          rect(135 - row * 1.2, y + 5, 30 + row * 2.4, 2, linen);
-        }
       case CampusSetting.seminarRoom:
-        indoor();
-        glazing(12, 42, 62, 45, 2);
-        board(98, 46, 92, 34);
-        for (final x in [47.0, 95.0, 145.0, 202.0]) {
-          chair(x, 86, ochre);
-        }
-        desk(35, 96, 99);
-        desk(143, 96, 83);
-        panel(254, 44, 32, 61, edge, linen);
+        _teachingRoom(c, room, progress);
       case CampusSetting.facultyOffice:
         indoor();
         bookcase(13, 45, 64, 60);

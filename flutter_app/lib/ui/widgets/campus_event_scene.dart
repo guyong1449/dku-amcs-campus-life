@@ -12,6 +12,7 @@ import '../../domain/models/campus_relationship.dart';
 part 'campus_npc_style.dart';
 part 'campus_event_sets.dart';
 part 'campus_learning_spaces.dart';
+part 'campus_teaching_rooms.dart';
 part 'campus_event_interaction.dart';
 part 'campus_scene_motion.dart';
 part 'campus_landmarks.dart';
@@ -69,7 +70,7 @@ EventAct eventAct(CampusTask task) => switch (task.id) {
       'hangPrints' ||
       'projectInterview' ||
       'majorMixer' ||
-      'womensDay' ||
+      'readingCircle' ||
       'friendPhoto' =>
         EventAct.talk,
       'source' ||
@@ -237,6 +238,11 @@ class CampusEventScene extends StatelessWidget {
                             progress: value,
                             reduced: reduced)
                     ])),
+                if (task.id.startsWith('classroom:') || campusWorkshopEditions.containsKey(task.id))
+                  Padding(padding: const EdgeInsets.fromLTRB(12, 7, 12, 9),
+                      child: Text(context.choose(task.detail.$1, task.detail.$2),
+                          style: const TextStyle(fontSize: 13, height: 1.35,
+                              color: Color(0xff374d55)))),
                 if (controls != null) controls,
               ]));
         });
@@ -319,7 +325,12 @@ class _SceneResult extends StatelessWidget {
           Icons.laptop_mac_rounded,
           const Color(0xff42736d)
         ),
-      CampusSetting.library || CampusSetting.lecture => (
+      CampusSetting.tieredHall || CampusSetting.seminarRoom || CampusSetting.hybridForum ||
+      CampusSetting.lecture => (Icons.slideshow_outlined, _campusBlue),
+      CampusSetting.computerClass || CampusSetting.cubicles || CampusSetting.digitalHub =>
+        (Icons.desktop_windows_outlined, _campusBlue),
+      CampusSetting.mediaClass || CampusSetting.screeningRoom => (Icons.movie_outlined,_campusGreen),
+      CampusSetting.library => (
           Icons.menu_book_rounded,
           const Color(0xff686385)
         ),
@@ -938,6 +949,17 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
       c.restore();
       return;
     }
+    if (setting == CampusSetting.badmintonHall && id.startsWith('classroom:')) {
+      final beat = (math.sin(t * 12) + 1) / 2;
+      for(final other in [false,true]){
+        final x=other?205.0:95.0, side=other?-1.0:1.0;
+        runner(c,Offset(x,141),other,!other,0,false,character,gesture:beat*3);
+        line(c,x+side*8,123-beat*3,x+side*16,116-beat*3,_ink,1.3);
+        outline(c,Path()..addOval(Rect.fromCenter(center:Offset(x+side*18,113-beat*3),width:8,height:12)),_campusBlue,1.2);
+      }
+      dot(c,111+beat*78,108-19*math.sin(beat*math.pi),1.6,const Color(0xfffff4db));
+      c.restore();return;
+    }
     if (id.startsWith('classroom:')) {
       final phase = (t / _resultStart).clamp(0.0, 1.0);
       final point = 3 + 3 * math.sin(phase * math.pi * 4);
@@ -949,8 +971,20 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
           seated: true);
       runner(c, const Offset(220, 127), true, false, 0, false, character,
           gesture: point);
-      line(c, 211, 113 - point, 192, 96 - point * 1.6, const Color(0xff765844),
-          1.4);
+      if (setting == CampusSetting.teachingLab) {
+        // The demonstration equipment sits on the instructor's bench.
+        box(c,167,114,41,3,1,const Color(0xff5d756f));
+        for(final x in [170.0,202.0]){line(c,x,117,x,132,_ink,1.8);}
+        if(id.endsWith('BIOL110')){
+          line(c,181,112,187,98,_ink,2.7);line(c,184,97,192,101,_ink,3.2);
+          box(c,178,112,15,2,1,_ink);box(c,180,106,10,2,.5,_ink);
+        } else {
+          fill(c,Path()..moveTo(182,101)..lineTo(187,101)..lineTo(187,105)..lineTo(192,113)..lineTo(177,113)..lineTo(182,105)..close(),const Color(0xffc1d9db));
+          box(c,180,110,9,2,1,Color.lerp(const Color(0xffc3d9da),const Color(0xffdf99ab),t)!);
+        }
+      }
+      // A short slide clicker stays in the lecturer's hand.
+      if(setting != CampusSetting.teachingLab) {box(c,208.5,110-point,4,2,1,const Color(0xff3f515e));}
       box(c, 98, 124, 38, 4, 1, const Color(0xffb58a66));
       for (final x in [101.0, 131.0]) {
         line(c, x, 128, x, 149, const Color(0xff856751), 2);

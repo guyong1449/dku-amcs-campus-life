@@ -35,6 +35,14 @@ const campusPeers = <String, CampusPeer>{
 
 typedef PeerMeeting = ({List<String> people, CampusCopy greeting});
 const _meetings = <String, PeerMeeting>{
+  'photoCrit': (people: ['yan','he'], greeting: ('Can I see the other crop?', '刚才另一版照片能发我看看吗？')),
+  'openRehearsal': (people: ['maya','zhou'], greeting: ('Which line got lost in the chorus?', '合唱进来的时候，你也没听清那句吗？')),
+  'posterWalk': (people: ['che','he'], greeting: ('Did you get a picture of that chart?', '你拍到刚才那张图了吗？我还想再看看')),
+  'bookTranslation': (people: ['maya','yan'], greeting: ('Which translation would you keep?', '刚才那两版译文，你更想留下哪版？')),
+  'boardgameTeach': (people: ['zhou','che'], greeting: ('Want to join our next game?', '下次我们再开一局，你要一起来吗？')),
+  'fieldNotebook': (people: ['he','yan'], greeting: ('Want to compare field notes?', '我好奇你记下了什么，能一起看看吗？')),
+  'audioEdit': (people: ['maya','che'], greeting: ('Let me hear your edit?', '你刚才那段脚步声接好了？我想听听')),
+  'mapStories': (people: ['zhou','he'], greeting: ('Where did you mark the old ferry?', '你把老渡口标在哪了？我也去过那附近')),
   "algoRelay": (
     people: ["che", "zhou"],
     greeting: ("How did you get through the last problem? I keep getting stuck on that set of edge cases.", "你最后那题是怎么过的？我一直卡在那组边界上。")
@@ -309,8 +317,12 @@ typedef StudentEncounter = ({
   CampusCopy greeting
 });
 String? campusActivityPeer(CampusRun run, String source) {
-  final meeting = _meetings[source];
+  final meeting = _meetings[source] ?? _workshopEncounter(source);
   if (meeting == null) return null;
+  if (campusWorkshopEditions.containsKey(source)) {
+    final editionSeed = source.codeUnits.fold<int>(run.seed, (hash, c) => (hash * 31 + c) & 0x7fffffff);
+    return meeting.people[Random(editionSeed ^ run.round).nextInt(meeting.people.length)];
+  }
   return meeting.people[(run.seed + run.round ~/ 8) % meeting.people.length];
 }
 
@@ -322,7 +334,7 @@ Iterable<StudentEncounter> campusStudentEncounters(CampusRun run) sync* {
   }
   for (final (source, _, gain) in run.ledger) {
     if (gain <= 0) continue;
-    final meeting = _meetings[source];
+    final meeting = _meetings[source] ?? _workshopEncounter(source);
     if (meeting != null) {
       final who = campusActivityPeer(run, source)!;
       yield (

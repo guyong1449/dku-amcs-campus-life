@@ -184,13 +184,15 @@ extension _DailyActions on _EventPainter {
         line(c, x + 19, 122, x + 28, 126, blue, 1.5);
         dot(c, x + 28, 125, 1.8, orange);
       case 'sportsWatch':
-        box(c, 102, 77, 96, 27, 3, const Color(0xff4d625f));
-        box(c, 107, 81, 86, 19, 2, const Color(0xffdce8cf));
-        glyph(c, Icons.sports_soccer_rounded, 126, 90, 13, green);
-        glyph(c, Icons.sports_score_rounded, 172, 90, 13, orange);
-        line(c, 115, 110, 106, 100, const Color(0xffa95f4e), 2);
-        line(c, 115, 110, 124, 100, const Color(0xffa95f4e), 2);
-        glyph(c, Icons.celebration_rounded, 136, 70 - pulse.abs(), 13, orange);
+        // Spectators see the scoreboard on posts. The game is still in progress.
+        for(final post in [125.0,174.0]) {
+          line(c,post,98,post,114,wood,2);
+        }
+        box(c,119,80,62,20,2,const Color(0xff365565));
+        glyph(c,Icons.sports_soccer_rounded,150,90,8,cream);
+        for(final xx in [132.0,167.0]){
+          outline(c,Path()..addRect(Rect.fromLTWH(xx-2,86,4,8)),cream,1.2);
+        }
       case 'travelPhoto':
         box(c, x + (x < 150 ? 8 : -24), 105, 17, 13, 3,
             const Color(0xff465566));

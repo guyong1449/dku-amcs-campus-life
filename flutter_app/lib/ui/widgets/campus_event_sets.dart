@@ -53,6 +53,12 @@ enum CampusSetting {
   campusGate,
   readingSteps,
   teaRoom,
+  computerClass,
+  hybridForum,
+  mediaClass,
+  screeningRoom,
+  teachingLab,
+  badmintonHall,
 }
 
 const _activitySpaces = <String, CampusSetting>{
@@ -89,19 +95,40 @@ const _activitySpaces = <String, CampusSetting>{
   'soundCheck': CampusSetting.backstage,
   'parkRun': CampusSetting.sportsLawn,
   'shuttle': CampusSetting.campusGate,
-  'womensDay': CampusSetting.readingSteps,
+  'readingCircle': CampusSetting.readingSteps,
+  'bookTranslation': CampusSetting.readingSteps,
+  'podcastLive': CampusSetting.hybridForum,
+  'audioEdit': CampusSetting.mediaClass,
+  'studentFilm': CampusSetting.screeningRoom,
+  'musicListening': CampusSetting.screeningRoom,
+  'dataWalk': CampusSetting.computerClass,
+  'boardgameTeach': CampusSetting.clubroom,
+  'desk': CampusSetting.cubicles,
   'rain': CampusSetting.teaRoom,
 };
 
 CampusSetting eventSetting(CampusTask task) {
+  final edition = campusWorkshopEditions[task.id] ?? campusWorkshopEditions[task.sceneSource];
+  if (edition != null) return CampusSetting.values.byName(edition.id.split('/')[2]);
   if (task.id.startsWith('classroom:')) {
     final course = task.course ?? '';
     if (course.startsWith('EAP') || course.startsWith('WOC')) return CampusSetting.seminarRoom;
     if (course == 'CS101' || course == 'MATH101') return CampusSetting.tieredHall;
+    if (course == 'PE') return CampusSetting.badmintonHall;
+    if (course == 'BIOL110' || course == 'CHEM110') return CampusSetting.teachingLab;
+    if (course == 'ARHU102') return CampusSetting.screeningRoom;
+    if (course == 'ARHU101' || course == 'IS205') return CampusSetting.mediaClass;
+    if (course == 'CCORE202' || course == 'SOSC101') return CampusSetting.hybridForum;
+    if ((course.startsWith('CS') && course != 'CS208') || course.startsWith('STAT')) return CampusSetting.computerClass;
     return CampusSetting.lecture;
   }
   final assigned = _activitySpaces[task.id] ?? _activitySpaces[task.sceneSource];
   if (assigned != null) return assigned;
+  final programme = campusProgrammes[task.id] ?? campusProgrammes[task.sceneSource];
+  if (programme != null) {
+    final source = programme.sceneSource!;
+    return eventSetting(CampusTask(source, programme.title, programme.detail, programme.metric, 0, 0));
+  }
   if (task.id.startsWith('dining:')) return CampusSetting.dining;
   final specific = switch (task.id) {
     'club' => CampusSetting.pianoRoom,
@@ -224,7 +251,6 @@ CampusSetting eventSetting(CampusTask task) {
     'paperSubmit' ||
     'paperReply' ||
     'paperDecision' ||
-    'womensDay' ||
     'studyBuddy' =>
       CampusSetting.library,
     'visit' || 'labUpdate' || 'plannedLab' => CampusSetting.lab,
@@ -922,18 +948,27 @@ extension _EventSets on _EventPainter {
             wood,
             1.1);
         counter(101, hack ? const Color(0xff6a626c) : const Color(0xff94ab9e));
-      case CampusSetting.lecture:
-        room(const Color(0xffc3cbc5), const Color(0xffaa988a));
-        box(c, 51, 41, 182, 61, 1, ink);
-        box(c, 54, 44, 176, 55, 0, paper);
-        for (var i = 0; i < 4; i++) {
-          box(c, 66, 55 + i * 8, 42.0 - i * 5, 2, 1, wood);
-          box(c, 134 + i * 19, 87 - i * 6, 10, 8 + i * 6, 1,
-              const Color(0xff6f9d94));
+      case CampusSetting.badmintonHall:
+        room(const Color(0xffdce3d9),const Color(0xff8aa69c),horizon:90);
+        window(10,42,280,37);
+        for(final y in [102.0,149.0]){line(c,24,y,275,y,paper,1.4);}
+        for(final x in [24.0,65.0,234.0,275.0]){line(c,x,102,x,149,paper,1);}
+        line(c,148,88,148,145,ink,2);
+        for(var i=0;i<7;i++){line(c,148+i*3,89-i*.8,148+i*3,100-i*.8,ink,.6);}
+        for(var i=0;i<3;i++){line(c,148,89+i*4,166,84+i*4,ink,.7);}
+      case CampusSetting.teachingLab:
+        room(const Color(0xffe0e7e4),const Color(0xffc0c8bd));
+        window(12,42,115,43);window(138,42,139,43);
+        counter(97,const Color(0xff83a49d));
+        for(final x in [22.0,62.0,241.0,267.0]){
+          box(c,x,65,8,30,1,paper);box(c,x-1,81,10,11,1,const Color(0xffafcbce));
         }
-        dot(c, 130 + 70 * t, 66 + beat * 8, 2, const Color(0xffd9765e));
-        box(c, 248, 74, 37, 31, 2, wood);
-        line(c, 259, 76, 259, 66, ink, 2);
+      case CampusSetting.lecture:
+      case CampusSetting.computerClass:
+      case CampusSetting.hybridForum:
+      case CampusSetting.mediaClass:
+      case CampusSetting.screeningRoom:
+        _teachingRoom(c, location, t);
       case CampusSetting.cafe:
         room(const Color(0xffccd6c3), const Color(0xffbea389));
         window(16, 45, 84, 47);

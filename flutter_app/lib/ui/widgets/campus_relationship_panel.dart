@@ -292,7 +292,7 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
   void _visitClass(BuildContext context, String course) {
     final instructor = run.instructor(course);
     final title = context.choose('$course with ${instructor.$1}', '$course · ${instructor.$2}上课');
-    final task = CampusTask('classroom:$course', (title, title), ('', ''), 'academic', 0, 0, course: course);
+    final task = campusClassTask(course);
     showDialog<void>(context: context, builder: (dialog) {
       void close() {
         if (ModalRoute.of(dialog)?.isCurrent == true) Navigator.of(dialog).pop();

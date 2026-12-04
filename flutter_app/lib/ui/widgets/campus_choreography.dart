@@ -75,6 +75,14 @@ enum _Activity {
 
 _Activity? _sceneActivity(
     String id, CampusSetting setting, EventAct act, String? source) {
+  final edition = campusWorkshopEditions[id] ?? campusWorkshopEditions[source];
+  if (edition != null) return _sceneActivity(edition.sceneSource!, setting, act, null);
+  final programme = campusProgrammes[id];
+  if (programme != null) {
+    if (id == 'studentFilm' || id == 'musicListening') return _Activity.audience;
+    if (id == 'readingCircle' || id == 'bookTranslation') return _Activity.peerReview;
+    return _sceneActivity(programme.sceneSource!, setting, act, null);
+  }
   if (id.startsWith('dining:')) return _Activity.eat;
   if (id == 'dateMeet') {
     return switch (source) {
@@ -120,10 +128,11 @@ _Activity? _sceneActivity(
     'makeupReview' ||
     'paperDraft' ||
     'studyBuddy' ||
-    'pitch' ||
-    'desk' =>
+    'pitch' =>
       _Activity.write,
     'peer' || 'teammate' || 'swapNotes' => _Activity.peerReview,
+    'desk' ||
+    'gpuAuction' ||
     'data' ||
     'baseline' ||
     'lab' ||
@@ -146,7 +155,7 @@ _Activity? _sceneActivity(
     'visit' ||
     'guestLecture' ||
     'majorMixer' ||
-    'womensDay' =>
+    'readingCircle' =>
       _Activity.listen,
     'help' ||
     'speakerQuestion' ||
@@ -244,6 +253,8 @@ extension _EventChoreography on _EventPainter {
     if (action == null) return false;
     final t = (timeline / _resultStart).clamp(0.0, 1.0);
     final beat = math.sin(t * math.pi * 4);
+    final workstation = {_Activity.compute, _Activity.compare, _Activity.debug, _Activity.model,
+      _Activity.contest, _Activity.submit, _Activity.revision, _Activity.accept, _Activity.mentor}.contains(action);
     final seated = switch (action) {
       _Activity.write ||
       _Activity.peerReview ||
@@ -392,6 +403,7 @@ extension _EventChoreography on _EventPainter {
       final anchor = atRight ? fx : x;
       final waiting = atRight ? rightWaiting : leftWaiting;
       final fixed = outdoor ||
+          workstation ||
           action == _Activity.catMeet ||
           action == _Activity.piano ||
           action == _Activity.riddle;

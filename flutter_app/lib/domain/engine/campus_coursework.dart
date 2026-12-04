@@ -373,3 +373,8 @@ CampusCopy campusAssignment(String course, int round) {
   if (work == null) return ('Revisit a class example', '重做一道课堂例题');
   return round.isOdd ? work.first : work.second;
 }
+
+CampusTask campusClassTask(String course) => CampusTask(
+    'classroom:$course', ('Attend $course', '上 $course'),
+    campusCoursework[course]?.classroom ?? ('Attend class', '去上课'),
+    'academic', 0, 0, course: course);
