@@ -504,7 +504,7 @@ class CampusHome extends StatelessWidget {
           label: Text(run == null
               ? context.choose('Start freshman year', '开始大一生活')
               : run.phase == CampusPhase.finale
-                  ? context.choose('Open my scrapbook', '翻开校园纪念册')
+                  ? context.choose('View campus summary', '查看生涯总结')
                   : context.choose('Continue campus life', '继续校园生活'))),
       if (run != null)
         Padding(
@@ -2484,8 +2484,8 @@ class _CampusPageState extends State<CampusPage> {
                 context.choose(
                     run.demo
                         ? 'One week, three decisions'
-                        : 'Semester Summary',
-                    run.demo ? '一周，三种选择' : '学期总结'),
+                        : 'Campus Summary',
+                    run.demo ? '一周，三种选择' : '生涯总结'),
                 run.demo
                     ? context.choose(
                         'Try the same interruption with a different plan.',
@@ -2684,8 +2684,8 @@ class CampusStatus extends StatelessWidget {
                   '每周有 4–8 格行动时间。学习和科研消耗理智。休息能恢复理智和下周行动格。'))),
           ListTile(
               title: Text(context.choose(
-                  'Research and accumulated campus activity points are divided by 32, Romance by 8, and Study above 75 by 20. A route needs a lead of at least 0.20 and at least 20% of the runner-up’s score. With a smaller lead and all six stats at zero or above, you get the peaceful ending.',
-                  '科研和历次校园活动累计的生活分各除以 32，恋爱除以 8，学业超过 75 的部分除以 20。第一名要同时领先 0.20 和第二名得分的 20%，才会触发专线结局。领先不足且六项数值都在零以上（含零），会得到平和结局。'))),
+                  'Research and accumulated campus activity points are divided by 32, Romance by 8, and Study above 75 by 20. A route needs a lead of at least 0.20 and at least 20% of the runner-up’s score. With a smaller lead and all six stats at zero or above, you get Balanced Development.',
+                  '科研和历次校园活动累计的生活分各除以 32，恋爱除以 8，学业超过 75 的部分除以 20。第一名要同时领先 0.20 和第二名得分的 20%，才会触发专线结局。领先不足且六项数值均非负，结局为“均衡发展”。'))),
           for (final result
               in CampusEnding.values.where((item) => item != CampusEnding.open))
             ListTile(

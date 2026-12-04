@@ -43,7 +43,8 @@ CampusNpcStyle campusPersonStyle(CampusRun? run, String key) {
   // A permutation of the appearance pool keeps roster entries distinct and alternates gender.
   final seed = run?.seed ?? 306;
   return CampusNpcStyle(
-      ((seed % 184320) * 8191 + slot * 19741) % 184320, faculty);
+      ((seed % 184320) * 8191 + (slot + (faculty ? 271 : 0)) * 19741) % 184320,
+      faculty);
 }
 
 CampusNpcStyle campusSceneNpc(CampusRun? run, CampusTask task,
@@ -183,7 +184,17 @@ extension _NpcDrawing on _CampusBrushes {
           const Color(0xffe9e0ca));
       line(c, -8, -21, -4, -12, Color.lerp(shirt, _ink, .3)!, 1.2);
       line(c, 7, -21, 4, -12, Color.lerp(shirt, _ink, .3)!, 1.2);
-      box(c, -2, -13, 4, 1.5, .7, const Color(0xffe8c97d));
+      switch (outfit) {
+        case 0:
+        case 1:
+          line(c, 0, -20, 0, -10, const Color(0xff65505a), 2);
+        case 2:
+        case 3:
+          for (final y in [-16.0, -13.0, -10.0])
+            line(c, -8, y, -4, y + 1, Color.lerp(shirt, _ink, .45)!, 1.1);
+        default:
+          box(c, 4, -16, 5, 3, 1, const Color(0xfff3e6c9));
+      }
       // A few gray temple strands are optional and never define age alone.
       if (hairTone == 7 || hairTone == 6) {
         line(c, -10, -39, -9, -34, const Color(0xffd0cec6), 1.5);
@@ -297,7 +308,6 @@ extension _NpcDrawing on _CampusBrushes {
           _ink,
           1.1);
     } else {
-      oval(c, 3.3, top + 3, 1.7, 2.3, _ink);
       outline(
           c,
           Path()
@@ -319,6 +329,17 @@ extension _NpcDrawing on _CampusBrushes {
 
     // Eight deliberately distinct silhouettes: crop, bob, swept, curls,
     // bun, undercut, long waves and tied-back hair.
+    c.save();
+    // Keep the forehead and eyes clear while preserving long hair at the sides.
+    c.clipPath(Path()
+      ..moveTo(-22, top - 18)
+      ..lineTo(20, top - 18)
+      ..lineTo(20, top - 2)
+      ..quadraticBezierTo(10, top - 2, 6, top)
+      ..quadraticBezierTo(0, top + 1, -5, top - 1)
+      ..quadraticBezierTo(-9, top + 2, -8, top + 20)
+      ..lineTo(-22, top + 20)
+      ..close());
     oval(c, -1, top - 1, 22, 15, hair);
     switch (hairShape) {
       case 0: // cropped side part
@@ -411,6 +432,15 @@ extension _NpcDrawing on _CampusBrushes {
             hair);
     }
 
+    c.restore();
+    if (faculty && (hairTone % 3 == 1 || outfit == 2)) {
+      line(c, -7, top, -6.4, top + 5,
+          Color.lerp(hair, const Color(0xffe2dfd6), .65)!, 1.7);
+    }
+    if (!joyful) {
+      oval(c, 1, top + 4.9, 2.0, 2.6, _ink);
+      oval(c, 7, top + 4.7, 1.6, 2.3, _ink);
+    }
     // Four accessory states: none, glasses, hair clip, or a small earring.
     switch (accessory) {
       case 1:

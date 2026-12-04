@@ -146,7 +146,7 @@ void main() {
     expect(profs.map((s)=>s.isWoman).toSet(),{true,false});
     final copy=CampusRun.fromJson(run.toJson());
     for(final name in names){expect(campusPersonStyle(copy,'professor:$name'),campusPersonStyle(run,'professor:$name'));}
-    final peerMeal=CampusTask('peerMeal:2:zhou:goobne',('',''),('',''),'life',1,1);
+    const peerMeal=CampusTask('peerMeal:2:zhou:goobne',('',''),('',''),'life',1,1);
     expect(campusSceneNpc(run,peerMeal),campusPersonStyle(run,'peer:zhou'));
   });
 
@@ -1078,8 +1078,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(
         find.byKey(const ValueKey('campus-student-name')), '林小满');
-    for(final label in ['Woman','they/them']){
-      await tester.ensureVisible(find.text(label));await tester.tap(find.text(label));await tester.pump();
+    for (final label in ['Woman', 'they/them']) {
+      final chip = find.widgetWithText(ChoiceChip, label);
+      await Scrollable.ensureVisible(tester.element(chip), alignment: 0.5);
+      await tester.pumpAndSettle();
+      await tester.tap(chip.hitTestable());
+      await tester.pumpAndSettle();
     }
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
