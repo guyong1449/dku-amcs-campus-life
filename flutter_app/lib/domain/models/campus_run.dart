@@ -123,6 +123,13 @@ class CampusRun {
   List<(String, String, int)> ledger = [];
   Map<String, int>? lastMetricChange;
 
+  int get romanceScore => (relationships.points(CampusBond.romance) +
+          studentHistory.values
+              .expand((events) => events)
+              .where((e) => e.bond == CampusBond.romance)
+              .fold<int>(0, (n, e) => n + e.affinity))
+      .clamp(0, 99);
+
   Set<String> get visibleMetrics => dailyLife == null
       ? metrics.keys.toSet()
       : {
@@ -134,12 +141,10 @@ class CampusRun {
               phase != CampusPhase.enroll)
             'energy',
           if (research > 0) 'research',
-          if (relationships.points(CampusBond.romance) > 0 ||
-              memories.contains('bond:romance'))
-            'romance'
+          if (romanceScore > 0 || memories.contains('bond:romance')) 'romance'
         };
   Map<String, int> get metrics => {
-        'romance': relationships.points(CampusBond.romance),
+        'romance': romanceScore,
         'research': research,
         'life': dailyLife ?? life,
         'academic': study,

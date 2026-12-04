@@ -551,6 +551,17 @@ CampusRouteSummary campusRouteSummary(GameCatalog catalog, CampusRun run) {
           ),
       ],
     'romance' => <CampusMilestone>[
+        for (final entry in run.studentHistory.entries)
+          if (campusPeerRelationship(run, entry.key) == PeerRelationship.dating)
+            (
+              id: 'relationship:${entry.key}:dating',
+              label: (
+                'Dating ${campusPeers[entry.key]!.name.$1}',
+                '和${campusPeers[entry.key]!.name.$2}在一起'
+              ),
+              detail: ('In our contact history', '记在我们的人物卡里'),
+              done: true
+            ),
         for (final step in campusDateSteps.entries)
           (
             id: step.key,

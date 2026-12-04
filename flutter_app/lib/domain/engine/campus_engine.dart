@@ -260,7 +260,7 @@ class CampusEngine {
   static List<(String, String, int)> outcome(
       CampusRun run, List<CampusTask> tasks, List<String> schedule) {
     final rows = <(String, String, int)>[];
-    var romance = run.relationships.points(CampusBond.romance);
+    var romance = run.romanceScore;
     void addRomance(String id, int amount) {
       final updated = (romance + amount).clamp(0, 99);
       rows.add(('affinity:$id', 'romance', updated - romance));
@@ -283,6 +283,12 @@ class CampusEngine {
       }
       if (count >= task.ap) {
         rows.add((task.id, task.metric, task.points));
+        if ((task.id.startsWith('peerInvite:') ||
+                task.id.startsWith('peerMeal:')) &&
+            campusPeerRelationship(run, task.id.split(':')[2]) ==
+                PeerRelationship.dating) {
+          addRomance(task.id, 1);
+        }
         if (task.contactBond == CampusBond.romance) {
           final date = campusMessage(run).relationship!;
           addRomance(task.id, date.affinity);
@@ -457,6 +463,9 @@ class CampusEngine {
           run.mentorCourse = course as String?;
           run.mentorName = name;
         }
+      case 'peerRelationship':
+        choosePeerRelationship(
+            run, args['person'] as String, args['choice'] as String);
       case 'talkToStudent':
         _expect(run, CampusPhase.receipt);
         final meeting = campusStudentEncounters(run)
@@ -924,8 +933,7 @@ class CampusEngine {
       _remember(run, 'bond:${bond.name}');
       _remember(run, 'met:${task.id}');
     }
-    for (final task in work.where(
-        (t) => t.id.startsWith('peerMeal:') || t.id.startsWith('peerStudy:'))) {
+    for (final task in work.where((t) => isCampusPeerPlan(t.id))) {
       if (run.ledger.any((r) => r.$1 == task.id && r.$3 > 0)) {
         recordPeerPlan(run, task);
       }

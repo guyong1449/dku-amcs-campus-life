@@ -1,0 +1,517 @@
+part of 'campus_event_scene.dart';
+
+enum CampusSetting {
+  courtyard,
+  library,
+  theatre,
+  gallery,
+  pizzeria,
+  chicken,
+  market,
+  lake,
+  garden,
+  lab,
+  hackathon,
+  lecture,
+  cafe,
+  laundry,
+  arcade,
+  lanterns,
+  haunted,
+  dining,
+  dorm,
+  pool,
+  clubroom
+}
+
+CampusSetting eventSetting(CampusTask task) {
+  final id = task.sceneSource ?? task.id;
+  if (id.startsWith('peerStudy:')) {
+    return id.endsWith(':research') ? CampusSetting.lab : CampusSetting.library;
+  }
+  if (id.startsWith('peerMeal:')) {
+    return switch (id.split(':').last) {
+      'mammamia' => CampusSetting.pizzeria,
+      'goobne' => CampusSetting.chicken,
+      _ => CampusSetting.market
+    };
+  }
+  if (id.startsWith('outing:')) {
+    return switch (id.split(':').last) {
+      '0' => CampusSetting.cafe,
+      '1' => CampusSetting.dining,
+      '2' => CampusSetting.lake,
+      '3' => CampusSetting.market,
+      '4' => CampusSetting.theatre,
+      _ => CampusSetting.gallery
+    };
+  }
+  return switch (id) {
+    'theatre' ||
+    'theatreNight' ||
+    'clubMusical' ||
+    'micEncore' ||
+    'band' ||
+    'music' ||
+    'club' =>
+      CampusSetting.theatre,
+    'friendPhoto' || 'exhibit' => CampusSetting.gallery,
+    'mammamia' => CampusSetting.pizzeria,
+    'goobne' => CampusSetting.chicken,
+    'stalls' || 'fair' || 'cultureBooth' => CampusSetting.market,
+    'lake' ||
+    'nationalDay' ||
+    'mayDay' ||
+    'earthDay' ||
+    'dateWalk' ||
+    'lakePicnic' =>
+      CampusSetting.lake,
+    'gardenClub' || 'greenTrail' => CampusSetting.garden,
+    'hackTeam' ||
+    'hackSprint' ||
+    'gcc' ||
+    'help' ||
+    'cloudHold' ||
+    'gpuAuction' =>
+      CampusSetting.hackathon,
+    'guestLecture' ||
+    'majorMixer' ||
+    'conference' ||
+    'poster' ||
+    'share' ||
+    'seminar' ||
+    'posterBlank' ||
+    'pitch' ||
+    'teachBack' ||
+    'clubShowcase' =>
+      CampusSetting.lecture,
+    'dateInvite' ||
+    'friendTea' ||
+    'profCoffee' ||
+    'source' ||
+    'cultureAfterparty' =>
+      CampusSetting.cafe,
+    'washer' || 'dryer' || 'washerUnion' => CampusSetting.laundry,
+    'arcadeDate' || 'arcadeSnake' => CampusSetting.arcade,
+    'diceThesis' ||
+    'clubWelcome' ||
+    'social' ||
+    'farewell' =>
+      CampusSetting.clubroom,
+    'midAutumn' => CampusSetting.lanterns,
+    'halloween' => CampusSetting.haunted,
+    'swim' => CampusSetting.pool,
+    'friendsgiving' ||
+    'dragonBoat' ||
+    'newYearTable' ||
+    'dumplingAlibi' ||
+    'canteen' ||
+    'dinner' ||
+    'profLunch' =>
+      CampusSetting.dining,
+    'group' ||
+    'ac' ||
+    'takeout' ||
+    'online' ||
+    'winterBreak' ||
+    'family' ||
+    'dateTogether' =>
+      CampusSetting.dorm,
+    'paperDraft' ||
+    'paperSubmit' ||
+    'paperReply' ||
+    'paperDecision' ||
+    'womensDay' ||
+    'studyBuddy' =>
+      CampusSetting.library,
+    'visit' || 'labUpdate' || 'plannedLab' => CampusSetting.lab,
+    _ when task.metric == 'research' => CampusSetting.lab,
+    _ when task.metric == 'academic' => CampusSetting.library,
+    _ => CampusSetting.courtyard
+  };
+}
+
+extension _EventSets on _EventPainter {
+  void drawSetting(Canvas c, CampusSetting location, double t) {
+    // All sets share the actors' ground line at y=140; the visible top is y=34.
+    const wood = Color(0xff96654e),
+        paper = Color(0xffffefd4),
+        ink = Color(0xff364958);
+    void room(Color wall, Color floor, {double horizon = 106}) {
+      box(c, 0, 0, 300, 170, 0, wall);
+      box(c, 0, horizon, 300, 170 - horizon, 0, floor);
+      line(c, 0, horizon, 300, horizon, ink.withAlpha(90), 2);
+    }
+
+    void window(double x, double y, double w, double h) {
+      box(c, x, y, w, h, 3, wood);
+      box(c, x + 3, y + 3, w - 6, h - 6, 1, const Color(0xffa6d9db));
+      line(c, x + w / 2, y + 2, x + w / 2, y + h - 2, paper, 2);
+      line(c, x + 2, y + h * .55, x + w - 2, y + h * .55, paper, 2);
+    }
+
+    void light(double x, Color color) {
+      line(c, x, 32, x, 48, ink, 1.4);
+      oval(c, x, 50, 19, 7, color);
+      dot(c, x, 53, 3, const Color(0xffffe7a3));
+    }
+
+    void counter(double y, Color color) {
+      box(c, 8, y, 284, 21, 2, color);
+      box(c, 5, y - 3, 290, 6, 2, wood);
+    }
+
+    void shelves(double x) {
+      box(c, x, 47, 78, 54, 1, wood);
+      for (var row = 0; row < 2; row++) {
+        final yy = 51.0 + row * 24;
+        box(c, x + 3, yy, 72, 20, 1, const Color(0xff5b544a));
+        for (var i = 0; i < 11; i++) {
+          final h = 11.0 + (i * 3 + row) % 8;
+          box(
+              c,
+              x + 5 + i * 6,
+              yy + 19 - h,
+              4,
+              h,
+              .6,
+              [
+                const Color(0xffb56c5e),
+                const Color(0xff81a69c),
+                paper,
+                const Color(0xffd5aa62)
+              ][(row + i) % 4]);
+        }
+      }
+    }
+
+    final beat = math.sin(t * 12);
+    switch (location) {
+      case CampusSetting.courtyard:
+        courtyard(c);
+      case CampusSetting.library:
+        room(const Color(0xffe1cdab), const Color(0xffc1ac8e));
+        shelves(6);
+        window(103, 46, 90, 48);
+        shelves(215);
+        for (final x in [31.0, 233.0]) {
+          box(c, x, 99, 42, 4, 2, wood);
+          line(c, x + 7, 103, x + 5, 114, wood, 2);
+        }
+      case CampusSetting.theatre:
+        room(const Color(0xff302646), const Color(0xff865c68), horizon: 112);
+        for (final x in [12.0, 274.0]) {
+          box(c, x - 16, 32, 30, 83, 7, const Color(0xff934055));
+          for (var i = 0; i < 4; i++) {
+            line(c, x - 13 + i * 7, 35, x - 9 + i * 6, 110,
+                const Color(0xff642c46), 3);
+          }
+        }
+        for (final x in [52.0, 248.0]) {
+          final target = 150 + (x - 150) * .45 + beat * 12;
+          fill(
+              c,
+              Path()
+                ..moveTo(x, 35)
+                ..lineTo(target + 33, 112)
+                ..lineTo(target - 32, 112)
+                ..close(),
+              const Color(0x50ffd894));
+          oval(c, target, 111, 66, 7, const Color(0x47ffd894));
+        }
+        for (var i = 0; i < 3; i++) {
+          final x = 113 + i * 37.0;
+          dot(c, x, 81 + beat * (i.isEven ? 2 : -2), 5, paper);
+          box(c, x - 5, 86, 10, 14, 3, const Color(0xffd8957f));
+          line(c, x, 90, x + 11, 84 + beat * 5, paper, 2);
+          line(c, x - 2, 100, x - 6, 108, ink, 3);
+          line(c, x + 2, 100, x + 6, 108, ink, 3);
+        }
+        for (var i = 0; i < 13; i++) {
+          box(c, i * 26.0 - 12, 150, 22, 17, 5, const Color(0xff6b334b));
+        }
+      case CampusSetting.gallery:
+        room(const Color(0xfff5eee1), const Color(0xffcbbca7));
+        for (var i = 0; i < 4; i++) {
+          final x = 12 + i * 73.0;
+          box(c, x, 48, 57, 39, 1, ink);
+          box(c, x + 3, 51, 51, 33, 0, paper);
+          c.save();
+          c.clipRect(Rect.fromLTWH(x + 6, 54, 45, 26));
+          box(
+              c,
+              x + 6,
+              54,
+              45,
+              26,
+              0,
+              [
+                const Color(0xffebb6a3),
+                const Color(0xff98c5d4),
+                const Color(0xffb6b5cd),
+                const Color(0xffa6bc9f)
+              ][i]);
+          dot(c, x + 15 + i * 5, 61, 4, paper);
+          oval(c, x + 20, 82, 53, 21, wood);
+          oval(c, x + 43, 83, 49, 22, const Color(0xff547978));
+          c.restore();
+          box(c, x + 35, 90, 19, 2, 0, wood);
+        }
+      case CampusSetting.pizzeria:
+        room(const Color(0xffebc09c), const Color(0xffc79674));
+        for (var r = 0; r < 5; r++) {
+          for (var j = 0; j < 8; j++) {
+            line(
+                c,
+                j * 40 + (r % 2) * 20.0,
+                38 + r * 12.0,
+                j * 40 + (r % 2) * 20.0,
+                50 + r * 12.0,
+                const Color(0xffcf977b),
+                1);
+          }
+          line(c, 0, 50 + r * 12.0, 300, 50 + r * 12.0, const Color(0xffcf977b),
+              1);
+        }
+        box(c, 23, 54, 75, 48, 19, wood);
+        box(c, 33, 61, 54, 40, 17, ink);
+        for (var i = 0; i < 4; i++) {
+          oval(c, 42 + i * 11, 89, 10, 15 + beat * (i.isEven ? 5 : -4),
+              const Color(0xffefa353));
+        }
+        window(189, 48, 88, 43);
+        light(148, paper);
+        counter(99, const Color(0xffab795c));
+      case CampusSetting.chicken:
+        room(const Color(0xff545452), const Color(0xffbd9a79));
+        for (var i = 0; i < 13; i++) {
+          box(c, i * 24.0 + 3, 35, 7, 67, 1, const Color(0xff715d50));
+        }
+        box(c, 12, 55, 85, 37, 2, ink);
+        for (var i = 0; i < 5; i++) {
+          line(c, 20, 63 + i * 5.0, 63 + i * 3, 63 + i * 5.0, paper, 1);
+        }
+        box(c, 181, 61, 98, 31, 4, const Color(0xffadaaa0));
+        box(c, 187, 66, 85, 20, 2, ink);
+        for (var i = 0; i < 6; i++) {
+          oval(c, 197 + i * 13, 79 + beat, 9, 6, const Color(0xffd2894e));
+        }
+        light(132, const Color(0xffca795c));
+        counter(98, wood);
+      case CampusSetting.market:
+        room(const Color(0xff61718a), const Color(0xffba9e86));
+        for (var i = 0; i < 3; i++) {
+          final x = 4.0 + i * 102;
+          box(c, x + 3, 65, 85, 37, 1, wood);
+          box(c, x + 6, 69, 79, 28, 0, const Color(0xff556061));
+          for (var j = 0; j < 8; j++) {
+            box(
+                c,
+                x + j * 11,
+                56,
+                11,
+                16,
+                2,
+                j.isEven
+                    ? [
+                        const Color(0xffc96e60),
+                        const Color(0xff66998e),
+                        const Color(0xffe3b958)
+                      ][i]
+                    : paper);
+          }
+          for (var j = 0; j < 6; j++) {
+            oval(c, x + 12 + j * 12, 95, 9, 7, const Color(0xffd68c50));
+          }
+          box(c, x, 98, 90, 8, 1, wood);
+        }
+        for (var i = 0; i < 13; i++) {
+          dot(c, 8 + i * 24.0, 42 + math.sin(i * .45) * 3, 2.5, paper);
+        }
+      case CampusSetting.lake:
+      case CampusSetting.lanterns:
+        final night = location == CampusSetting.lanterns;
+        room(night ? const Color(0xff393e67) : const Color(0xfff3c6b0),
+            const Color(0xffc3ac90),
+            horizon: 117);
+        dot(c, 234, 58, 12, night ? paper : const Color(0xffffdf9f));
+        for (var i = 0; i < 12; i++) {
+          oval(
+              c, i * 28.0, 83, 54, 17 + (i % 3) * 5.0, const Color(0xff788f8c));
+        }
+        box(c, 0, 84, 300, 31, 0,
+            night ? const Color(0xff566689) : const Color(0xff83b2b6));
+        for (var i = 0; i < 20; i++) {
+          final x = (i * 29.0 + t * 17) % 300;
+          line(c, x, 89 + i % 5 * 5, x + 8, 89 + i % 5 * 5,
+              paper.withAlpha(130), 1.2);
+        }
+        for (var i = 0; i < 9; i++) {
+          box(c, i * 40.0, 106, 3, 15, 1, wood);
+        }
+        line(c, 0, 110, 300, 110, wood, 2);
+        if (night) {
+          line(c, 0, 44, 300, 47, ink, 1.5);
+          for (var i = 0; i < 8; i++) {
+            final x = 11 + i * 39 + beat * 2;
+            line(c, x, 45, x, 55, wood, 1);
+            oval(c, x, 61, 14, 15, const Color(0xffe78352));
+            line(c, x, 68, x + beat, 74, paper, 1.5);
+          }
+        }
+      case CampusSetting.garden:
+        room(const Color(0xffcee4d7), const Color(0xffbcac83), horizon: 100);
+        for (var i = 0; i < 6; i++) {
+          line(c, i * 54.0, 34, i * 54.0, 101, const Color(0xff8ba99c), 3);
+        }
+        for (var r = 0; r < 2; r++) {
+          box(c, 9, 89 + r * 17, 282, 11, 3, wood);
+          for (var i = 0; i < 14; i++) {
+            final x = 17 + i * 20.0;
+            final y = 90 + r * 17.0;
+            line(c, x, y, x + beat * 1.4, y - 8, _ink, 1);
+            oval(c, x - 3, y - 7, 7, 4, const Color(0xff6d975c));
+            oval(c, x + 3 + beat, y - 10, 8, 5, const Color(0xff468167));
+          }
+        }
+      case CampusSetting.hackathon:
+      case CampusSetting.lab:
+        final hack = location == CampusSetting.hackathon;
+        room(hack ? const Color(0xff394459) : const Color(0xffd7e1dc),
+            hack ? const Color(0xff7c8590) : const Color(0xffa4b7ad));
+        for (final x in [9.0, 105.0, 203.0]) {
+          box(c, x, 51, 82, 40, 3, ink);
+          box(c, x + 3, 54, 76, 33, 1,
+              hack ? const Color(0xff24334c) : const Color(0xffbad6cb));
+          if (hack) {
+            for (var row = 0; row < 5; row++) {
+              box(
+                  c,
+                  x + 8 + row % 2 * 5,
+                  59 + row * 5.0,
+                  13.0 + (row * 11 + t * 30) % 47,
+                  2,
+                  1,
+                  row.isEven
+                      ? const Color(0xff92d9c7)
+                      : const Color(0xffffc77e));
+            }
+          } else {
+            for (var j = 0; j < 8; j++) {
+              line(
+                  c,
+                  x + 6 + j * 8,
+                  72 + math.sin(j + t * 8) * 7,
+                  x + 14 + j * 8,
+                  72 + math.sin(j + 1 + t * 8) * 7,
+                  const Color(0xff46796c),
+                  1.6);
+            }
+          }
+          box(c, x + 37, 91, 7, 6, 1, ink);
+          box(c, x + 26, 96, 30, 2, 1, ink);
+        }
+        counter(101, hack ? const Color(0xff6a626c) : const Color(0xff94ab9e));
+      case CampusSetting.lecture:
+        room(const Color(0xffc3cbc5), const Color(0xffaa988a));
+        box(c, 51, 41, 182, 61, 1, ink);
+        box(c, 54, 44, 176, 55, 0, paper);
+        for (var i = 0; i < 4; i++) {
+          box(c, 66, 55 + i * 8, 42.0 - i * 5, 2, 1, wood);
+          box(c, 134 + i * 19, 87 - i * 6, 10, 8 + i * 6, 1,
+              const Color(0xff6f9d94));
+        }
+        dot(c, 130 + 70 * t, 66 + beat * 8, 2, const Color(0xffd9765e));
+        box(c, 248, 74, 37, 31, 2, wood);
+        line(c, 259, 76, 259, 66, ink, 2);
+      case CampusSetting.cafe:
+        room(const Color(0xffccd6c3), const Color(0xffbea389));
+        window(16, 45, 84, 47);
+        shelves(202);
+        light(134, paper);
+        counter(99, wood);
+        for (var i = 0; i < 3; i++) {
+          box(c, 123 + i * 15, 88, 9, 8, 2, paper);
+        }
+      case CampusSetting.laundry:
+        room(const Color(0xffbad4d8), const Color(0xffd7d9c7));
+        for (var i = 0; i < 4; i++) {
+          final x = 11.0 + i * 72;
+          box(c, x, 56, 57, 50, 4, paper);
+          box(c, x + 5, 60, 44, 5, 1, ink);
+          dot(c, x + 29, 84, 15, ink);
+          dot(c, x + 29, 84, 11, const Color(0xff83aab8));
+          c.save();
+          c.translate(x + 29, 84);
+          c.rotate(t * 9 + i);
+          oval(c, 0, 4, 16, 6, const Color(0xffd8e8d1));
+          c.restore();
+        }
+      case CampusSetting.arcade:
+        room(const Color(0xff42405d), const Color(0xff847692));
+        for (var i = 0; i < 5; i++) {
+          final x = 12 + i * 59.0;
+          box(c, x, 51, 43, 57, 4, ink);
+          box(c, x + 3, 55, 37, 7, 1, const Color(0xffbc859c));
+          box(c, x + 6, 65, 31, 22, 2, const Color(0xff7eabb2));
+          dot(c, x + 11 + (i * 4 + t * 25) % 19, 77, 2, paper);
+          box(c, x + 3, 91, 37, 5, 1, const Color(0xff9c96b3));
+        }
+      case CampusSetting.haunted:
+        room(const Color(0xff3e384e), const Color(0xff766376));
+        for (var i = 0; i < 3; i++) {
+          final x = 20 + i * 104.0;
+          box(c, x, 47, 52, 64, 21, ink);
+          box(c, x + 5, 54, 42, 58, 18, const Color(0xff2e293a));
+          dot(c, x + 23, 79 + beat, 2.2, paper);
+          dot(c, x + 30, 79 + beat, 2.2, paper);
+        }
+        for (final x in [13.0, 277.0]) {
+          oval(c, x, 103, 21, 16, const Color(0xffdb8751));
+          glyph(c, Icons.sentiment_satisfied, x, 103, 15, ink);
+        }
+      case CampusSetting.dining:
+        room(const Color(0xffe4c5a3), const Color(0xffc9b499));
+        window(14, 45, 77, 47);
+        window(207, 45, 77, 47);
+        light(145, paper);
+        counter(98, const Color(0xffad8065));
+        for (var i = 0; i < 8; i++) {
+          oval(c, 27 + i * 36, 97, 21, 5, paper);
+          oval(c, 27 + i * 36, 95, 14, 5, const Color(0xffb98650));
+        }
+      case CampusSetting.dorm:
+        room(const Color(0xffbfcdd1), const Color(0xffb9a498));
+        window(111, 46, 74, 44);
+        for (final x in [7.0, 211.0]) {
+          box(c, x, 60, 80, 45, 2, wood);
+          for (final y in [65.0, 86.0]) {
+            box(c, x + 3, y, 74, 10, 2, const Color(0xffb9c9af));
+            box(c, x + 5, y, 18, 6, 2, paper);
+          }
+        }
+      case CampusSetting.clubroom:
+        room(const Color(0xffd8cddf), const Color(0xffae9e93));
+        box(c, 17, 45, 90, 43, 2, wood);
+        box(c, 20, 48, 84, 37, 1, const Color(0xffceab83));
+        for (var i = 0; i < 4; i++) {
+          box(c, 24 + i * 18, 52 + i % 2 * 6, 15, 20, 1,
+              i.isEven ? paper : const Color(0xffa4cbc2));
+        }
+        window(182, 46, 92, 47);
+        oval(c, 151, 96, 100, 13, const Color(0xff7c998f));
+        for (var i = 0; i < 4; i++) {
+          box(c, 120 + i * 14, 91 + i % 2 * 3, 9, 6, 1, paper);
+        }
+      case CampusSetting.pool:
+        room(const Color(0xffb7dfdf), const Color(0xff78b8c5), horizon: 79);
+        for (var i = 0; i < 6; i++) {
+          line(c, i * 55.0 - 35, 158, i * 41.0 + 50, 80, paper, 2);
+        }
+        for (var i = 0; i < 9; i++) {
+          line(c, i * 40 + t * 7, 101 + i % 3 * 10, i * 40 + 11 + t * 7,
+              101 + i % 3 * 10, const Color(0xffa6d7da), 1.5);
+        }
+    }
+  }
+}

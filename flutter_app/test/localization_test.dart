@@ -60,6 +60,52 @@ class _SceneController extends GameController {
 
 void main() {
   testWidgets(
+      'the person card lets the player answer a pending relationship question',
+      (tester) async {
+    final run = CampusRun.fresh(1)..phase = CampusPhase.plan;
+    final name = campusPeers['maya']!.name;
+    run.studentHistory['maya'] = [
+      CampusRelationshipEpisode(
+          id: 'peerInvite:4:maya:theatre',
+          bond: CampusBond.club,
+          contact: name,
+          title: ('An evening at the musical', '去看音乐剧'),
+          message: ('', ''),
+          action: ('', ''),
+          success: ('', ''),
+          affinity: 1)
+    ];
+    final controller = _SceneController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(MaterialApp(
+        theme: appTheme,
+        home: Scaffold(
+            body: CampusRelationshipPanel(controller: controller, run: run))));
+    await tester.tap(find.byKey(const ValueKey('peer:maya')));
+    await tester.pumpAndSettle();
+    expect(find.text('I like you too'), findsOneWidget);
+    await tester.tap(find.text('I’d like to stay friends'));
+    await tester.pumpAndSettle();
+    expect(controller.calls.single,
+        {'action': 'peerRelationship', 'person': 'maya', 'choice': 'friends'});
+  });
+  test('chats keep their meeting place and dinners remember their restaurant',
+      () {
+    CampusTask task(String id, {String? from}) =>
+        CampusTask(id, ('', ''), ('', ''), 'life', 1, 1, sceneSource: from);
+    expect(eventSetting(task('peerChat', from: 'clubMusical')),
+        CampusSetting.theatre);
+    expect(eventSetting(task('peerMeal:3:maya:goobne')), CampusSetting.chicken);
+    expect(eventSetting(task('outing:3:friendship:1', from: 'mammamia')),
+        CampusSetting.pizzeria);
+    expect(eventSetting(task('peerChat', from: 'hackTeam')),
+        CampusSetting.hackathon);
+    expect(eventSetting(task('midAutumn')), CampusSetting.lanterns);
+    expect(eventSetting(task('peerInvite:3:maya:lake', from: 'lake')),
+        CampusSetting.lake);
+  });
+
+  testWidgets(
       'chat animation adds a student whose card can schedule a specific dinner',
       (tester) async {
     final run = CampusRun(3)

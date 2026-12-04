@@ -447,6 +447,98 @@ void main() {
   });
 
   test(
+      'a musical acquaintance can initiate an outing and remain a friend or become a partner',
+      () {
+    final original = send(GameSave(), 'start', {'seed': 4});
+    final r = original.campus!
+      ..week = 1
+      ..phase = CampusPhase.plan
+      ..courses = ['CS101']
+      ..progress = {'CS101': 65};
+    void play(GameSave save, String id) {
+      final run = save.campus!;
+      final task = CampusEngine.tasks(run).firstWhere((t) => t.id == id);
+      send(
+          save, 'run', {'strategy': 'fcfs', 'draft': List.filled(task.ap, id)});
+      if (run.phase == CampusPhase.message) {
+        send(save, 'reply',
+            {'reply': 'skip', 'draft': CampusEngine.suggested(run, 'skip')});
+      }
+      expect(run.phase, CampusPhase.receipt);
+    }
+
+    void next(GameSave save) {
+      send(save, 'next', {'quick': true});
+      final run = save.campus!;
+      if (run.phase == CampusPhase.enroll) {
+        final offer = campusOffer(run);
+        final crowded = CampusEngine.fullSection(run, offer);
+        send(save, 'enroll',
+            {'main': offer.choices.firstWhere((id) => id != crowded)});
+      }
+    }
+
+    play(original, 'clubMusical');
+    final encounter = campusStudentEncounters(r).single;
+    send(original, 'talkToStudent', {'id': encounter.id});
+    final who = encounter.person;
+    next(original);
+    expect(campusPeerPlans(r).where((t) => t.id.startsWith('peerInvite:')),
+        isEmpty);
+    play(original,
+        campusPeerPlans(r).firstWhere((t) => t.id.endsWith(':goobne')).id);
+    next(original);
+    final invite =
+        campusPeerPlans(r).firstWhere((t) => t.id.startsWith('peerInvite:'));
+    expect(invite.title.$2, contains(campusPeers[who]!.name.$2));
+    expect(
+        () => send(
+            original, 'peerRelationship', {'person': who, 'choice': 'dating'}),
+        throwsFormatException);
+    play(original, invite.id);
+    expect(r.romanceScore, 0);
+    expect(campusCanChooseRelationship(r, who), isTrue);
+    final postponed = replay(original);
+    next(postponed);
+    expect(campusCanChooseRelationship(postponed.campus!, who), isTrue);
+    final muted = replay(original)
+      ..campus!.relationships.enabled.remove(CampusBond.romance);
+    expect(campusCanChooseRelationship(muted.campus!, who), isFalse);
+    for (final decision in ['friends', 'dating']) {
+      final save = replay(original);
+      for (var i = 0; i < 2; i++) {
+        send(save, 'peerRelationship', {'person': who, 'choice': decision});
+      }
+      final after = replay(save);
+      final run = after.campus!;
+      final dating = decision == 'dating';
+      expect(run.studentHistory[who]!.last.id, 'relationship:$who:$decision');
+      expect(run.metrics['romance'], dating ? 2 : 0);
+      expect(campusCanChooseRelationship(run, who), isFalse);
+      expect(
+          () => send(after, 'peerRelationship',
+              {'person': who, 'choice': dating ? 'friends' : 'dating'}),
+          throwsFormatException);
+      next(after);
+      final dinner =
+          campusPeerPlans(run).firstWhere((t) => t.id.endsWith(':mammamia'));
+      final expected =
+          CampusEngine.outcome(run, CampusEngine.tasks(run), [dinner.id]);
+      expect(
+          expected
+              .where((r) => r.$2 == 'romance')
+              .fold<int>(0, (a, r) => a + r.$3),
+          dating ? 1 : 0);
+      play(after, dinner.id);
+      expect(run.metrics['romance'], dating ? 3 : 0);
+      expect(run.studentHistory[who]!.last.id, dinner.id);
+      expect(campusCanChooseRelationship(run, who), isFalse);
+      send(after, 'rewind');
+      expect(after.campus!.romanceScore, dating ? 2 : 0);
+    }
+  });
+
+  test(
       'festivals fall in the representative month of the real date through year three',
       () {
     final run = CampusRun(5);

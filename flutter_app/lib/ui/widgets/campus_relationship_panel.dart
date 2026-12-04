@@ -23,6 +23,29 @@ String _role(BuildContext context, CampusBond bond) => switch (bond) {
       CampusBond.mentor => context.choose('Research mentor', '科研导师'),
     };
 
+class PeerRelationshipChoice extends StatelessWidget {
+  const PeerRelationshipChoice(
+      {super.key, required this.person, required this.onChoice});
+  final String person;
+  final ValueChanged<String> onChoice;
+  @override
+  Widget build(BuildContext context) {
+    final personName = campusPeers[person]!.name;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(context.choose('${personName.$1}: “I like you. How do you feel?”',
+          '${personName.$2}说：“我挺喜欢跟你待在一起的。你想和我交往吗？”')),
+      Wrap(spacing: 8, children: [
+        TextButton(
+            onPressed: () => onChoice('dating'),
+            child: Text(context.choose('I like you too', '我也喜欢你'))),
+        TextButton(
+            onPressed: () => onChoice('friends'),
+            child: Text(context.choose('I’d like to stay friends', '我想继续当朋友')))
+      ])
+    ]);
+  }
+}
+
 class CampusRelationshipPanel extends StatefulWidget {
   const CampusRelationshipPanel(
       {super.key,
@@ -168,9 +191,18 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
                         width: width,
                         child: _tile(
                             context,
-                            CampusBond.club,
+                            campusPeerRelationship(run, student.key) ==
+                                    PeerRelationship.dating
+                                ? CampusBond.romance
+                                : CampusBond.club,
                             student.value.first.contact,
-                            _sayTitle(context, student.value.first.title),
+                            switch (campusPeerRelationship(run, student.key)) {
+                              PeerRelationship.dating =>
+                                context.choose('Dating', '交往中'),
+                              PeerRelationship.friends =>
+                                context.choose('Friend', '朋友'),
+                              _ => _sayTitle(context, student.value.first.title)
+                            },
                             student.value
                                 .fold<int>(0, (sum, e) => sum + e.affinity),
                             student.value.reversed.toList(),
@@ -290,6 +322,19 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
                                 Navigator.pop(sheet);
                                 onOpenWeek!();
                               }),
+                      if (personKey.startsWith('peer:') &&
+                          campusCanChooseRelationship(
+                              run, personKey.substring(5)))
+                        PeerRelationshipChoice(
+                            person: personKey.substring(5),
+                            onChoice: (choice) {
+                              Navigator.pop(sheet);
+                              controller.dispatch(GameAction.campus, {
+                                'action': 'peerRelationship',
+                                'person': personKey.substring(5),
+                                'choice': choice
+                              });
+                            }),
                       if (episodes.isNotEmpty) ...[
                         const SizedBox(height: 10),
                         Text(sheet.choose('Together', '共同经历'),

@@ -269,7 +269,8 @@ class CampusTask {
       this.until = 8,
       this.course,
       this.contiguous = false,
-      this.contactBond});
+      this.contactBond,
+      this.sceneSource});
   final String id;
   final CampusCopy title;
   final CampusCopy detail;
@@ -281,6 +282,7 @@ class CampusTask {
   final String? course;
   final bool contiguous;
   final CampusBond? contactBond;
+  final String? sceneSource;
 }
 
 class CampusMessage {
@@ -1696,7 +1698,21 @@ CampusMessage campusMessage(CampusRun run) {
         relationship.message,
         CampusTask(chosen, relationship.action, relationship.message, 'life',
             run.messageAp ?? 2, 6,
-            from: 2, until: 7, contactBond: relationship.bond),
+            from: 2,
+            until: 7,
+            contactBond: relationship.bond,
+            sceneSource: chosen == 'dateMeet'
+                ? const [
+                    'guestLecture',
+                    'teachBack',
+                    'fair',
+                    'hackTeam',
+                    'social',
+                    'cultureBooth',
+                    'studyBuddy',
+                    'majorMixer'
+                  ][run.seed % _firstMeetings.length]
+                : null),
         relationship: relationship);
   }
 
@@ -2117,7 +2133,12 @@ Iterable<CampusTask> campusOutings(CampusRun run) sync* {
           'life',
           slots,
           slots,
-          contactBond: bond);
+          contactBond: bond,
+          sceneSource: scene == 1
+              ? _dinnerPlaces.keys.elementAt(
+                  (run.seed + run.round ~/ 2 + bond.index) %
+                      _dinnerPlaces.length)
+              : null);
     }
   }
 }

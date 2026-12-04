@@ -1790,8 +1790,14 @@ class _CampusPageState extends State<CampusPage> {
   }
 
   String _taskLabel(String id, List<CampusTask> tasks) {
+    if (id.startsWith('relationship:')) {
+      final event = run.studentHistory[id.split(':')[1]]
+          ?.where((e) => e.id == id)
+          .firstOrNull;
+      if (event != null) return _say(context, event.title);
+    }
     if (id == restTask.id) return _say(context, restTask.title);
-    if (id.startsWith('peerMeal:') || id.startsWith('peerStudy:')) {
+    if (isCampusPeerPlan(id)) {
       final past = run.studentHistory[id.split(':')[2]]
           ?.where((e) => e.id == id)
           .firstOrNull;
@@ -1832,7 +1838,9 @@ class _CampusPageState extends State<CampusPage> {
                     : () async {
                         final task = CampusTask('peerChat', encounter.title,
                             encounter.greeting, 'life', 0, 0,
-                            contactBond: CampusBond.club);
+                            contactBond: CampusBond.club,
+                            sceneSource:
+                                encounter.id.split(':').skip(2).join(':'));
                         if (await _playSocialScene(task, _say(context, person),
                             context.choose('We stayed to talk', '留下来聊了一会儿'))) {
                           await _send('talkToStudent', {'id': encounter.id});
@@ -1954,6 +1962,16 @@ class _CampusPageState extends State<CampusPage> {
         const SizedBox(height: 8),
         for (final encounter in campusStudentEncounters(run))
           _studentConversation(encounter),
+        for (final who in run.studentHistory.keys)
+          if (campusCanChooseRelationship(run, who) &&
+              run.ledger
+                  .any((r) => r.$1.startsWith('peerInvite:${run.round}:$who:')))
+            _Paper(
+                color: _peach,
+                child: PeerRelationshipChoice(
+                    person: who,
+                    onChoice: (choice) => _send('peerRelationship',
+                        {'person': who, 'choice': choice}))),
         _requiredPanel(),
         if (storyNote != null) _Paper(color: _mint, child: Text(storyNote)),
         if (showMini)

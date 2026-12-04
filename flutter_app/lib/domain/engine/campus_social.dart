@@ -253,6 +253,99 @@ Iterable<StudentEncounter> campusStudentEncounters(CampusRun run) sync* {
   }
 }
 
+enum PeerRelationship { undecided, friends, dating }
+
+PeerRelationship campusPeerRelationship(CampusRun run, String who) {
+  final history = run.studentHistory[who] ?? const [];
+  if (history.any((e) => e.id == 'relationship:$who:dating')) {
+    return PeerRelationship.dating;
+  }
+  if (history.any((e) => e.id == 'relationship:$who:friends')) {
+    return PeerRelationship.friends;
+  }
+  return PeerRelationship.undecided;
+}
+
+bool campusCanChooseRelationship(CampusRun run, String who) =>
+    (run.phase == CampusPhase.receipt || run.phase == CampusPhase.plan) &&
+    run.relationships.enabled.contains(CampusBond.romance) &&
+    campusPeerRelationship(run, who) == PeerRelationship.undecided &&
+    (run.studentHistory[who]?.any((e) => e.id.startsWith('peerInvite:')) ??
+        false);
+
+void choosePeerRelationship(CampusRun run, String who, String choice) {
+  if (!campusPeers.containsKey(who) ||
+      !const {'dating', 'friends'}.contains(choice)) {
+    throw const FormatException('请选择你和这位同学的关系');
+  }
+  final id = 'relationship:$who:$choice';
+  final history = run.studentHistory[who];
+  if (history != null && history.any((e) => e.id == id)) return;
+  if (history == null || !campusCanChooseRelationship(run, who)) {
+    throw const FormatException('等彼此再熟一点吧');
+  }
+  final dating = choice == 'dating';
+  final title = dating
+      ? ('We started dating', '我们在一起了')
+      : ('We decided to stay friends', '我们约好继续当朋友');
+  final before = run.romanceScore;
+  history.add(CampusRelationshipEpisode(
+      id: id,
+      bond: dating ? CampusBond.romance : CampusBond.friendship,
+      contact: campusPeers[who]!.name,
+      title: title,
+      message: title,
+      action: title,
+      success: dating
+          ? (
+              'I said I liked them too. We held hands on the way back.',
+              '我说我也喜欢你。回去的时候，我们牵了一路的手'
+            )
+          : (
+              'We agreed we liked things the way they were. Our dinner plans still stand.',
+              '我说想继续当朋友。对方点点头：“那说好了，上次那家店还得再去”'
+            ),
+      affinity: dating ? 2 : 0));
+  if (run.phase == CampusPhase.receipt && dating) {
+    final delta = run.romanceScore - before;
+    run.ledger.add((id, 'romance', delta));
+    run.lastMetricChange
+        ?.update('romance', (n) => n + delta, ifAbsent: () => delta);
+  }
+}
+
+const _peerHangouts = [
+  (
+    'lake',
+    ('a walk at Dayu Bay', '去大渔湾散步'),
+    (
+      'Want to walk by the lake after class? I still want to hear the rest of that story.',
+      '下课去湖边走走吗？上次吃饭你讲的那件事，后来怎么样了？'
+    )
+  ),
+  (
+    'theatre',
+    ('the student musical', '去看音乐剧'),
+    (
+      'I have two seats for Friday’s show. Want the one next to me?',
+      '周五那场我留了两个座，你要不要坐我旁边？'
+    )
+  ),
+  (
+    'stalls',
+    ('the waterfront stalls', '去大渔湾逛小摊'),
+    (
+      'The stall we passed last time is back. Shall we split something?',
+      '上次路过的那家摊又出摊了，一起去买点东西分着吃？'
+    )
+  ),
+];
+
+bool isCampusPeerPlan(String id) =>
+    id.startsWith('peerMeal:') ||
+    id.startsWith('peerStudy:') ||
+    id.startsWith('peerInvite:');
+
 Iterable<CampusTask> campusPeerPlans(CampusRun run) sync* {
   if (run.demo || run.studentHistory.isEmpty) return;
   bool available(String id) =>
@@ -275,6 +368,32 @@ Iterable<CampusTask> campusPeerPlans(CampusRun run) sync* {
           'life',
           1,
           1);
+    }
+  }
+  final familiar = known
+      .where((who) => run.studentHistory[who]!.any((e) =>
+          e.id.startsWith('peerMeal:') &&
+          !e.id.startsWith('peerMeal:${run.round}:')))
+      .toList();
+  if (familiar.isNotEmpty) {
+    final who = familiar[(run.seed + run.round) % familiar.length];
+    final (venue, activity, line) = _peerHangouts[
+        (run.seed + run.round + campusPeers.keys.toList().indexOf(who)) %
+            _peerHangouts.length];
+    final id = 'peerInvite:${run.round}:$who:$venue';
+    if (available(id)) {
+      final name = campusPeers[who]!.name;
+      yield CampusTask(
+          id,
+          (
+            '${name.$1} invites me for ${activity.$1}',
+            '${name.$2}约我${activity.$2}'
+          ),
+          line,
+          'life',
+          1,
+          2,
+          sceneSource: venue);
     }
   }
   if (known.isEmpty) return;
@@ -336,27 +455,45 @@ void recordPeerPlan(CampusRun run, CampusTask task) {
   final history = run.studentHistory[who];
   if (history == null || history.any((e) => e.id == task.id)) return;
   final dinner = parts.first == 'peerMeal';
-  final success = dinner
-      ? campusDinnerMemory(
-          parts.last,
-          history
-              .where((e) =>
-                  e.id.startsWith('peerMeal:') &&
-                  e.id.endsWith(':${parts.last}'))
-              .length,
-          campusPeers[who]!.name)
-      : parts.last == 'research'
-          ? (
-              'We compared our attempts and wrote down what to try next.',
-              '我们把各自试过的办法放在一起比了比，约好下次接着试'
+  final invite = parts.first == 'peerInvite';
+  final dating = (dinner || invite) &&
+      campusPeerRelationship(run, who) == PeerRelationship.dating;
+  final success = invite
+      ? switch (parts.last) {
+          'lake' => (
+              'We sat by the lake until the lights came on.',
+              '我们沿湖走了一圈，在长椅上聊到岸边的灯都亮了'
+            ),
+          'theatre' => (
+              'We waited until the curtain call to compare favorite songs.',
+              '谢幕的时候我俩还在鼓掌。出了剧场才发现，我们最喜欢的是同一首歌'
+            ),
+          _ => (
+              'We shared a couple of skewers by the water.',
+              '我们挑了两串刚烤好的，找了个靠水的地方坐下来分着吃'
             )
-          : (
-              'We compared notes after class and worked through the question together.',
-              '下课碰面后，我们把笔记摊开，一起把那个问题理顺了'
-            );
+        }
+      : dinner
+          ? campusDinnerMemory(
+              parts.last,
+              history
+                  .where((e) =>
+                      e.id.startsWith('peerMeal:') &&
+                      e.id.endsWith(':${parts.last}'))
+                  .length,
+              campusPeers[who]!.name)
+          : parts.last == 'research'
+              ? (
+                  'We compared our attempts and wrote down what to try next.',
+                  '我们把各自试过的办法放在一起比了比，约好下次接着试'
+                )
+              : (
+                  'We compared notes after class and worked through the question together.',
+                  '下课碰面后，我们把笔记摊开，一起把那个问题理顺了'
+                );
   history.add(CampusRelationshipEpisode(
       id: task.id,
-      bond: CampusBond.club,
+      bond: dating ? CampusBond.romance : CampusBond.club,
       contact: campusPeers[who]!.name,
       title: task.title,
       message: task.detail,
