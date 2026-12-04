@@ -269,7 +269,7 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
             child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 child: Row(children: [
-                  CampusContactAvatar(bond, size: 54,
+                  CampusContactAvatar(bond, size: 54,npc:campusPersonStyle(run,key),
                       character: key.startsWith('peer:') ? campusPeerCharacter(key.substring(5)) : null),
                   const SizedBox(width: 12),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -305,7 +305,7 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
                               borderRadius: BorderRadius.circular(14)),
                           child: Center(
                               child: CampusContactAvatar(bond,
-                                  size: 106,
+                                  size: 106,npc:campusPersonStyle(run,personKey),
                                   character: personKey.startsWith('peer:')
                                       ? campusPeerCharacter(
                                           personKey.substring(5))
@@ -467,7 +467,7 @@ class _RelationshipEditorState extends State<_RelationshipEditor> {
                                             'Professor’s name', '教授姓名')
                                         : context.choose(
                                             'Contact name', '对方的名字'),
-                                    hintText: context.choose(
+                                    hintText: widget.faculty ? null : context.choose(
                                         bond.defaultContact.$1,
                                         bond.defaultContact.$2)),
                                 onChanged: (text) => _contacts[bond] = text,

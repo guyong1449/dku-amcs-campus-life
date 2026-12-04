@@ -97,7 +97,8 @@ extension _PianoRoom on _EventPainter {
     for (var i = 0; i < 13; i++) {
       final x = 44.0 + i * 17.0;
       final sway = math.sin(t * 3 + i * .55) * .55;
-      final shade = i.isEven ? const Color(0xff6f9188) : const Color(0xff789990);
+      final shade =
+          i.isEven ? const Color(0xff6f9188) : const Color(0xff789990);
       fill(
           c,
           Path()

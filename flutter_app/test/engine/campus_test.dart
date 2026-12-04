@@ -232,6 +232,34 @@ void main() {
     expect(run.courses, [major, 'EAP102A', peer]);
   });
 
+  test('faculty names are distinct, mixed and retained with old meetings', () {
+    final run = CampusRun.fresh(35)..courses = ['MATH105', 'EAP101A', 'WRIT'];
+    final names = run.courses.map(run.instructor).toList();
+    expect(names.toSet(), hasLength(3));
+    expect(names.any((n) => RegExp('[A-Za-z]').hasMatch(n.$2)), isTrue);
+    expect(names.any((n) => !RegExp('[A-Za-z]').hasMatch(n.$2)), isTrue);
+    final old = run.toJson()..['professorEncounters'] = {
+      'legacy/profCoffee': ['MATH105 instructor', 'MATH105 任课老师']
+    };
+    final restored = CampusRun.fromJson(old);
+    expect(restored.professorEncounters.values.single, names.first);
+    expect(restored.courses.reversed.map(restored.instructor), names.reversed);
+    expect(CampusRun.fresh(36).instructor('MATH105'), isNot(names.first));
+  });
+
+  test('study spends sanity even in a week with no deadline', () {
+    final run = CampusRun.fresh(1)..courses = ['MATH105', 'EAP101A'];
+    final tasks = CampusEngine.tasks(run);
+    int change(List<String> work) {
+      final plan = [...work, ...List.filled(8 - work.length, 'rest')];
+      final rows = CampusEngine.outcome(run, tasks, plan);
+      return CampusEngine.metricChanges(run, rows)['sanity']!;
+    }
+    expect(change([]), 2);
+    expect(change(['course:MATH105']), 0);
+    expect(change(['course:MATH105', 'course:EAP101A']), -2);
+  });
+
   test('stacked workload costs sanity while a quiet week permits recovery', () {
     final run = CampusRun.fresh(7)
       ..courses = ['CS306', 'MATH105']
@@ -320,6 +348,8 @@ void main() {
     expect(campusEnding(catalog, run), CampusEnding.research);
     run.life = 120;
     expect(campusEnding(catalog, run), CampusEnding.balanced);
+    run.sanity = -1;
+    expect(campusEnding(catalog, run), CampusEnding.open);
   });
 
   for (final topic in ['我的研究问题：Can we do better?', '组合优化']) {
@@ -538,7 +568,10 @@ void main() {
       }
     }
 
+    expect(campusDistinctLifeStories(r), isEmpty);
     play(original, 'clubMusical');
+    expect(campusDistinctLifeStories(r), contains('music'));
+    expect(campusHasLifeFollowUp(r), isFalse);
     final encounter = campusStudentEncounters(r).single;
     send(original, 'talkToStudent', {'id': encounter.id});
     final who = encounter.person;
@@ -555,7 +588,12 @@ void main() {
         () => send(
             original, 'peerRelationship', {'person': who, 'choice': 'dating'}),
         throwsFormatException);
+    expect(campusHasLifeFollowUp(r), isFalse);
     play(original, invite.id);
+    final legacy = replay(original).campus!
+      ..memories.removeWhere((id) => id.startsWith('lifeStory:'));
+    expect(campusHasLifeFollowUp(legacy), isTrue);
+    expect(campusDistinctLifeStories(legacy), unorderedEquals(['music', 'relationships']));
     expect(r.romanceScore, 0);
     expect(campusCanChooseRelationship(r, who), isTrue);
     final postponed = replay(original);
@@ -572,6 +610,8 @@ void main() {
       final after = replay(save);
       final run = after.campus!;
       final dating = decision == 'dating';
+      run.goal = 'romance';
+      expect(campusRouteSummary(catalog, run).reached, dating);
       expect(run.studentHistory[who]!.last.id, 'relationship:$who:$decision');
       expect(run.metrics['romance'], dating ? 2 : 0);
       expect(campusCanChooseRelationship(run, who), isFalse);
@@ -1369,8 +1409,8 @@ void main() {
   test('demo routes reproduce all totals without replacing the campus run', () {
     var save = send(GameSave(), 'start', {'goal': 'research'});
     for (final (reply, expected) in [
-      ('skip', [12, 0, 8, 0, 2]),
-      ('take', [12, 10, 0, 0, 1]),
+      ('skip', [12, 0, 8, 0, 0]),
+      ('take', [12, 10, 0, 0, -2]),
     ]) {
       send(save, 'start', {'demo': true});
       var demo = save.campusDemo!;

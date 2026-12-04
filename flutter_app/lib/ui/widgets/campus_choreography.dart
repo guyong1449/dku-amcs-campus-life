@@ -76,6 +76,7 @@ enum _Activity {
 
 _Activity? _sceneActivity(
     String id, CampusSetting setting, EventAct act, String? source) {
+  if (id.startsWith('dining:')) return _Activity.eat;
   if (id == 'dateMeet') {
     return switch (source) {
       'guestLecture' => _Activity.peerReview,
@@ -442,7 +443,16 @@ extension _EventChoreography on _EventPainter {
       case _ActivityFamily.academic:
         _drawAcademicAction(c, action.name, t, x, fx);
       case _ActivityFamily.social:
-        _drawSocialAction(c, action.name, t, x, fx);
+        if (action == _Activity.chicken || id.startsWith('dining:')) {
+          _drawCampusDish(
+              c,
+              action == _Activity.chicken ? 'chicken' : id.substring(7),
+              t,
+              x,
+              fx);
+        } else {
+          _drawSocialAction(c, action.name, t, x, fx);
+        }
       case _ActivityFamily.daily:
         _drawDailyAction(c, action.name, t, x, fx);
       case _ActivityFamily.special:

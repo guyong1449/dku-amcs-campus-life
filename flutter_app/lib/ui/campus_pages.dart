@@ -322,27 +322,42 @@ const _grading = {
 typedef CampusStart = ({
   String goal,
   String studentName,
+  String gender,
+  String pronouns,
   CampusAppearance appearance
 });
 
+typedef _CampusStudentSetup = ({String name, String gender, String pronouns});
+
 Future<CampusStart?> chooseCampusStart(
     BuildContext context, CampusAppearance current, String goal) async {
-  final name = await _chooseStudentName(context, '');
-  if (name == null || !context.mounted) return null;
+  final student = await _chooseStudentSetup(context, '');
+  if (student == null || !context.mounted) return null;
   final appearance =
       await chooseCampusAppearance(context, current, starting: true);
   return appearance == null
       ? null
-      : (goal: goal, studentName: name, appearance: appearance);
+      : (goal: goal, studentName: student.name, gender: student.gender,
+          pronouns: student.pronouns, appearance: appearance);
 }
 
-Future<String?> _chooseStudentName(BuildContext context, String current) =>
-    showDialog<String>(
-        context: context, builder: (_) => _StudentNameDialog(initial: current));
+Future<_CampusStudentSetup?> _chooseStudentSetup(
+        BuildContext context, String current) =>
+    showDialog<_CampusStudentSetup>(
+        context: context,
+        builder: (_) => _StudentNameDialog(initial: current, preferences: true));
+
+Future<String?> _chooseStudentName(BuildContext context, String current) async {
+  final setup = await showDialog<_CampusStudentSetup>(
+      context: context,
+      builder: (_) => _StudentNameDialog(initial: current, preferences: false));
+  return setup?.name;
+}
 
 class _StudentNameDialog extends StatefulWidget {
-  const _StudentNameDialog({required this.initial});
+  const _StudentNameDialog({required this.initial, this.preferences = false});
   final String initial;
+  final bool preferences;
 
   @override
   State<_StudentNameDialog> createState() => _StudentNameDialogState();
@@ -351,16 +366,24 @@ class _StudentNameDialog extends StatefulWidget {
 class _StudentNameDialogState extends State<_StudentNameDialog> {
   final _form = GlobalKey<FormState>();
   late String _name = widget.initial;
+  String? _gender;
+  String? _pronouns;
 
   void _submit() {
     if (!_form.currentState!.validate()) return;
-    Navigator.pop(context, CampusRun.validStudentName(_name));
+    Navigator.pop(context, (
+      name: CampusRun.validStudentName(_name)!,
+      gender: _gender ?? 'unspecified',
+      pronouns: _pronouns ?? 'name',
+    ));
   }
 
   @override
   Widget build(BuildContext context) => AlertDialog(
         scrollable: true,
-        title: Text(context.choose('Set your name', '修改姓名')),
+        title: Text(widget.preferences
+            ? context.choose('Set up your character', '设置你的角色')
+            : context.choose('Set your name', '修改姓名')),
         content: Form(
           key: _form,
           child: Column(
@@ -369,8 +392,7 @@ class _StudentNameDialogState extends State<_StudentNameDialog> {
               children: [
                 Text(context.choose(
                     'Your name will appear in the campus diary.',
-                    '校园日记会显示你的姓名。')),
-                const SizedBox(height: 8),
+                    '校园日记会显示你的姓名')),
                 TextFormField(
                   key: const ValueKey('campus-student-name'),
                   autofocus: true,
@@ -386,6 +408,38 @@ class _StudentNameDialogState extends State<_StudentNameDialog> {
                               '请输入 1 到 24 个字符的名字')
                           : null,
                 ),
+                if (widget.preferences) ...[
+                  const SizedBox(height: 12),
+                  Text(context.choose('Gender', '性别')),
+                  Wrap(spacing: 8, children: [
+                    for (final option in [
+                      ('man', 'Man', '男'),
+                      ('woman', 'Woman', '女'),
+                      ('other', 'Other', '其他'),
+                    ])
+                      ChoiceChip(
+                        label: Text(context.choose(option.$2, option.$3)),
+                        selected: _gender == option.$1,
+                        onSelected: (_) => setState(() => _gender = option.$1),
+                      ),
+                  ]),
+                  const SizedBox(height: 12),
+                  Text(context.choose('How would you like to be referred to?', '你希望别人怎么称呼你？')),
+                  Wrap(spacing: 8, children: [
+                    for (final option in [
+                      ('she', 'she/her', 'she/her'),
+                      ('he', 'he/him', 'he/him'),
+                      ('they', 'they/them', 'they/them'),
+                      ('name', 'Use my name', '用名字称呼'),
+                    ])
+                      ChoiceChip(
+                        label: Text(context.choose(option.$2, option.$3)),
+                        selected: _pronouns == option.$1,
+                        onSelected: (_) => setState(() => _pronouns = option.$1),
+                      ),
+                  ]),
+                ],
+                const SizedBox(height: 8),
               ]),
         ),
         actions: [
@@ -394,7 +448,9 @@ class _StudentNameDialogState extends State<_StudentNameDialog> {
               child: Text(context.choose('Cancel', '取消'))),
           FilledButton(
               onPressed: _submit,
-              child: Text(context.choose('Confirm name', '确认名字'))),
+              child: Text(widget.preferences
+                  ? context.choose('Continue', '继续')
+                  : context.choose('Confirm name', '确认名字'))),
         ],
       );
 }
@@ -479,6 +535,7 @@ class CampusHome extends StatelessWidget {
               icon: const Icon(Icons.checkroom_outlined),
               label: Text(context.choose('Appearance', '造型')),
             ),
+            if(run!=null && run.pronouns!='name') Text(run.displayedPronouns),
             if (run != null)
               TextButton.icon(
                 icon: const Icon(Icons.edit_outlined),
@@ -1280,7 +1337,7 @@ class _CampusPageState extends State<CampusPage> {
       ...tasks
           .where((task) =>
               task.course == null &&
-              (!task.id.startsWith('peerMeal:') ||
+              (!(task.id.startsWith('peerMeal:') || task.id.startsWith('dining:')) ||
                   _selected.containsKey(task.id)) &&
               task.id != activity.id &&
               task.id != event?.id)
@@ -1302,6 +1359,7 @@ class _CampusPageState extends State<CampusPage> {
             child: _performing != null
                 ? CampusEventScene(
                     key: ValueKey('perform:${_performing!.id}'),
+                    npc: campusSceneNpc(run,_performing!),
                     task: _performing!,
                     title: _performanceTitle,
                     reward: _performanceReward,
@@ -1390,6 +1448,9 @@ class _CampusPageState extends State<CampusPage> {
             leading: const Icon(Icons.apps_rounded),
             title: Text(context.choose('Activity icons', '活动图鉴')),
             onTap: () => showCampusActivityIndex(context)),
+        if (!run.demo) ListTile(
+          leading: const Icon(Icons.restaurant_rounded),title:Text(context.choose('Eat at the dining hall','去食堂吃饭')),
+          trailing:const Icon(Icons.chevron_right),onTap:busy?null:()=>_chooseMeal(campusDiningTasks)),
         if (meals.isNotEmpty)
           ListTile(
               leading: const Icon(Icons.restaurant_outlined),
@@ -1838,7 +1899,7 @@ class _CampusPageState extends State<CampusPage> {
                                 encounter.id.split(':').skip(2).join(':'));
                         if (await _playSocialScene(task, _say(context, person),
                             context.choose('We stayed to talk', '留下来聊了一会儿'),
-                            companion: campusPeerCharacter(encounter.person))) {
+                            person:encounter.person, companion: campusPeerCharacter(encounter.person))) {
                           await _send('talkToStudent', {'id': encounter.id});
                         }
                       },
@@ -1854,6 +1915,8 @@ class _CampusPageState extends State<CampusPage> {
     final life = _total(run.ledger, 'life');
     final grades =
         !run.demo && run.week == 1 ? CampusEngine.sessionGrades(run) : null;
+    final mini=campusMiniGameFor(run);
+    final showMini=mini!=null && !run.memories.contains('activity:${mini.id}:${run.round}');
     final unlocked = grades == null ? const <String>[] : _newRoutes(grades);
     final event = run.messageId == null ? null : campusMessage(run);
     final story = run.ledger
@@ -1967,6 +2030,36 @@ class _CampusPageState extends State<CampusPage> {
                         {'person': who, 'choice': choice}))),
         _requiredPanel(),
         if (storyNote != null) _Paper(color: _mint, child: Text(storyNote)),
+        if (showMini)
+
+          _Paper(
+
+            color: mini.snake ? _lilac : _mint,
+
+            child: ListTile(
+
+              contentPadding: EdgeInsets.zero,
+
+              leading: Icon(mini.snake ? Icons.sports_esports : Icons.vpn_key,
+
+                  color: seafoam),
+
+              title: Text(_say(context, mini.title),
+
+                  style: const TextStyle(fontWeight: FontWeight.w800)),
+
+              subtitle: Text(context.choose(
+
+                  'Tap to play · up to +3 Life', '点开玩一局 · 最多生活 +3')),
+
+              trailing: const Icon(Icons.play_arrow_rounded),
+
+              onTap: busy ? null : () => _playMiniGame(mini),
+
+            ),
+
+          ),
+
         if (event?.relationship case final relationship?)
           if (run.relationshipChange != 0)
             Padding(
@@ -2032,6 +2125,28 @@ class _CampusPageState extends State<CampusPage> {
       ],
     );
   }
+
+  Future<void> _playMiniGame(CampusMiniGame game) async {
+
+    final answers = await showDialog<List<int>>(
+
+      context: context,
+
+      builder: (_) =>
+
+          CampusMiniGameDialog(game: game, variant: run.seed + run.round),
+
+    );
+
+    if (mounted && answers != null) {
+
+      await _send('activity', {'id': game.id, 'moves': answers});
+
+    }
+
+  }
+
+
 
   Widget _rewindButton() => TextButton.icon(
       onPressed: busy
@@ -2243,7 +2358,7 @@ class _CampusPageState extends State<CampusPage> {
   }
 
   Future<bool> _playSocialScene(CampusTask task, String title, String reward,
-      {CampusCharacter? companion}) async {
+      {CampusCharacter? companion,String? person}) async {
     final completed = await showDialog<bool>(
         context: context,
         builder: (dialog) {
@@ -2259,6 +2374,7 @@ class _CampusPageState extends State<CampusPage> {
                   title: title,
                   reward: reward,
                   companion: companion,
+                  npc:campusSceneNpc(run,task,person:person),
                   appearance: appearance,
                   index: 0,
                   total: 1,
@@ -2368,13 +2484,13 @@ class _CampusPageState extends State<CampusPage> {
                 context.choose(
                     run.demo
                         ? 'One week, three decisions'
-                        : 'Junior fall, in the books',
-                    run.demo ? '一周，三种选择' : '大三上，收进纪念册'),
-                context.choose(
-                    run.demo
-                        ? 'Try the same interruption with a different plan.'
-                        : 'My grades, projects, and favorite moments carried me here.',
-                    run.demo ? '用同一个存档换另一种排法' : '我一路攒下的课程、项目和校园经历，都收在这本纪念册里。')),
+                        : 'Semester Summary',
+                    run.demo ? '一周，三种选择' : '学期总结'),
+                run.demo
+                    ? context.choose(
+                        'Try the same interruption with a different plan.',
+                        '用同一个存档换另一种排法')
+                    : null),
             if (!run.demo)
               CampusStatus(controller: controller, run: run, inline: true),
             if (run.checkpoint != null) _rewindButton(),
@@ -2500,8 +2616,6 @@ class CampusStatus extends StatelessWidget {
               style: sectionStyle(context),
             ),
             if (ending != null) ...[
-              const SizedBox(height: 4),
-              Text(_say(context, ending.detail)),
               const SizedBox(height: 9),
               if (summary.milestones.isNotEmpty) Text(
                   summary.reached
@@ -2570,8 +2684,8 @@ class CampusStatus extends StatelessWidget {
                   '每周有 4–8 格行动时间。学习和科研消耗理智。休息能恢复理智和下周行动格。'))),
           ListTile(
               title: Text(context.choose(
-                  'Every route counts. Research and Life are scaled by 32, Romance by 8, and Study above 75 by 20. A lead of at least 0.20 and at least 20% over second place gives a focused ending. Otherwise the ending is peaceful.',
-                  '所有路线都参与比较。科研、生活除以 32，恋爱除以 8，学业超出 75 的部分除以 20。第一名至少领先 0.20，且领先幅度至少为第二名的 20%，才算明显偏向；否则是平和校园。'))),
+                  'Research and accumulated campus activity points are divided by 32, Romance by 8, and Study above 75 by 20. A route needs a lead of at least 0.20 and at least 20% of the runner-up’s score. With a smaller lead and all six stats at zero or above, you get the peaceful ending.',
+                  '科研和历次校园活动累计的生活分各除以 32，恋爱除以 8，学业超过 75 的部分除以 20。第一名要同时领先 0.20 和第二名得分的 20%，才会触发专线结局。领先不足且六项数值都在零以上（含零），会得到平和结局。'))),
           for (final result
               in CampusEnding.values.where((item) => item != CampusEnding.open))
             ListTile(

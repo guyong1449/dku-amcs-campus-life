@@ -91,6 +91,7 @@ class _GameShellState extends State<_GameShell> with WidgetsBindingObserver {
           'goal': setup.goal,
           'appearance': setup.appearance.toJson(),
           'studentName': setup.studentName,
+          'gender':setup.gender,'pronouns':setup.pronouns,
         },
       });
       if (!mounted || !ready) return;

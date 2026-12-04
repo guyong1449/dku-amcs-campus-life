@@ -1,4 +1,5 @@
 import 'campus_portrait.dart';
+import '../../domain/models/campus_run.dart';
 import '../../domain/engine/campus_expression.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -8,11 +9,13 @@ import '../../domain/models/campus_appearance.dart';
 import '../language.dart';
 import '../../domain/models/campus_relationship.dart';
 
+part 'campus_npc_style.dart';
 part 'campus_event_sets.dart';
 part 'campus_event_interaction.dart';
 part 'campus_scene_motion.dart';
 part 'campus_landmarks.dart';
 part 'campus_academic_actions.dart';
+part 'campus_dining_art.dart';
 part 'campus_social_actions.dart';
 part 'campus_daily_actions.dart';
 part 'campus_piano_completion.dart';
@@ -36,6 +39,7 @@ enum EventAct {
 }
 
 EventAct eventAct(CampusTask task) => switch (task.id) {
+      final id when id.startsWith('dining:') => EventAct.meal,
       final id when id.startsWith('peerMeal:') => EventAct.meal,
       final id when id.startsWith('peerInvite:') => switch (task.sceneSource) {
           'theatre' => EventAct.music,
@@ -145,6 +149,7 @@ class CampusEventScene extends StatelessWidget {
       required this.appearance,
       this.companion,
       this.motion,
+      this.npc,
       this.interactive = false,
       required this.index,
       required this.total,
@@ -157,6 +162,7 @@ class CampusEventScene extends StatelessWidget {
   final CampusCharacter? companion;
   final CampusEntrance? motion;
   final int index, total;
+  final CampusNpcStyle? npc;
   final bool reduced, interactive;
   final VoidCallback onEnd, onSkip;
 
@@ -164,7 +170,9 @@ class CampusEventScene extends StatelessWidget {
   Widget build(BuildContext context) {
     return _EventPlayback(
         key: ValueKey((task.id, index)),
-        steps: interactive ? campusInteractionSteps[task.id] ?? const [] : const [],
+        steps: interactive
+            ? campusInteractionSteps[task.id] ?? const []
+            : const [],
         reduced: reduced,
         onEnd: onEnd,
         builder: (value, pending, clue, controls) {
@@ -210,6 +218,7 @@ class CampusEventScene extends StatelessWidget {
                               child: RepaintBoundary(
                                   child: _SceneDrawing(
                                       key: ValueKey((task.id, index)),
+                                      npc: npc ?? campusSceneNpc(null, task),
                                       task: task,
                                       motion: motion,
                                       character: appearance.character,
@@ -406,12 +415,14 @@ class _SceneDrawing extends StatefulWidget {
   const _SceneDrawing(
       {super.key,
       required this.motion,
+      required this.npc,
       required this.task,
       required this.character,
       this.companion,
       required this.progress});
   final CampusTask task;
   final CampusCharacter character;
+  final CampusNpcStyle npc;
   final CampusCharacter? companion;
   final CampusEntrance? motion;
   final double progress;
@@ -438,25 +449,29 @@ class _SceneDrawingState extends State<_SceneDrawing> {
             widget.character,
             widget.companion,
             widget.progress,
+            widget.npc,
             bond));
   }
 }
 
 class CampusContactAvatar extends StatelessWidget {
   const CampusContactAvatar(this.bond,
-      {super.key, this.size = 66, this.character});
+      {super.key, this.size = 66, this.character, this.npc});
+  final CampusNpcStyle? npc;
   final CampusBond bond;
   final double size;
   final CampusCharacter? character;
   @override
   Widget build(BuildContext context) => SizedBox.square(
         dimension: size,
-        child: CustomPaint(painter: _ContactPainter(bond, character)),
+        child: CustomPaint(painter: _ContactPainter(bond, character, npc)),
       );
 }
 
 class _ContactPainter extends CustomPainter with _CampusBrushes {
-  _ContactPainter(this.bond, this.character);
+  _ContactPainter(this.bond, this.character, this.npcStyle);
+  @override
+  final CampusNpcStyle? npcStyle;
   final CampusCharacter? character;
   final CampusBond bond;
   @override
@@ -471,10 +486,13 @@ class _ContactPainter extends CustomPainter with _CampusBrushes {
 
   @override
   bool shouldRepaint(_ContactPainter old) =>
-      old.bond != bond || old.character != character;
+      old.bond != bond ||
+      old.character != character ||
+      old.npcStyle != npcStyle;
 }
 
 mixin _CampusBrushes {
+  CampusNpcStyle? get npcStyle => null;
   final _ink = const Color(0xff354840);
   final _paint = Paint()..isAntiAlias = true;
   void fill(Canvas c, Path path, Color color) => c.drawPath(
@@ -575,6 +593,11 @@ mixin _CampusBrushes {
       box(c, -9 - s, -4, 8, 4, 1.7, const Color(0xfffaf4db));
       box(c, 2 + s, -3, 8, 4, 1.7, const Color(0xfffaf4db));
     }
+    if (friend && npcStyle != null) {
+      npcBody(c, npcStyle!, joyful, stride, gesture);
+      c.restore();
+      return;
+    }
     box(c, -12, -23, 9, 14, 3,
         friend ? const Color(0xff7194a0) : const Color(0xffba744b));
     box(c, -8, -24, 16, 16, 4, _ink);
@@ -656,7 +679,9 @@ mixin _CampusBrushes {
 
 class _EventPainter extends CustomPainter with _CampusBrushes {
   _EventPainter(this.act, this.setting, this.id, this.source, this.entrance,
-      this.character, this.companion, this.progress, this.bond);
+      this.character, this.companion, this.progress, this.npcStyle, this.bond);
+  @override
+  final CampusNpcStyle npcStyle;
   final CampusBond? bond;
   final CampusCharacter? companion;
   final EventAct act;
@@ -862,6 +887,7 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
   bool shouldRepaint(_EventPainter old) =>
       progress != old.progress ||
       entrance != old.entrance ||
+      npcStyle != old.npcStyle ||
       source != old.source ||
       act != old.act ||
       setting != old.setting ||

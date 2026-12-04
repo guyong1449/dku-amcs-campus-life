@@ -84,6 +84,7 @@ class CampusEngine {
             course: id),
       if (run.deferredLab && activity.id != plannedLabTask.id) plannedLabTask,
       activity,
+      if (!run.demo) ...campusDiningTasks,
       ...campusStoryTasks(run),
       ...campusOutings(run),
       ...campusPeerPlans(run),
@@ -223,11 +224,15 @@ class CampusEngine {
         strategy: strategy,
         totalAp: run.energy - prefix.length,
         caps: remaining);
-    return [
+    final candidates = [
       ...order,
       for (final task in tasks.where((task) => task.metric != 'academic'))
         ...List.filled(task.ap, task.id),
     ];
+    return arrange(tasks, candidates, prefix: prefix, capacity: run.energy)
+        .skip(prefix.length)
+        .where((slot) => !isSwitch(slot))
+        .toList();
   }
 
   static List<String> suggested(CampusRun run, String reply) {
@@ -338,8 +343,9 @@ class CampusEngine {
     final heavy =
         percentScale && workSlots >= 3 && workSlots * 2 >= schedule.length;
     final peak = percentScale && campusPeak(run);
-    if (percentScale && workSlots > 0) {
-      rows.add(('sanity:study', 'sanity', -workSlots));
+    if (workSlots > 0) {
+      final cost = percentScale ? workSlots : (workSlots + 1) ~/ 2;
+      rows.add(('sanity:study', 'sanity', -cost));
     }
     if (heavy) rows.add(('sanity:workload', 'sanity', -1));
     if (peak) rows.add(('sanity:peak', 'sanity', -2));
@@ -455,6 +461,9 @@ class CampusEngine {
         if (args.containsKey('studentName')) {
           created.studentName = _studentName(args['studentName']);
         }
+        created
+          ..gender = CampusRun.validGender(args['gender'])
+          ..pronouns = CampusRun.validPronouns(args['pronouns']);
         final goal = args['goal'];
         if (const {'open', 'balanced', 'gpa', 'life', 'research', 'romance'}
             .contains(goal)) {
@@ -762,6 +771,56 @@ class CampusEngine {
             _remember(run, 'lifeFollowUp');
           }
         }
+      case 'activity':
+
+        _expect(run, CampusPhase.receipt);
+
+        final id = args['id'];
+
+        final activity = campusMiniGameFor(run);
+
+        if (activity == null || activity.id != id) {
+
+          throw const FormatException('当前周没有这个活动');
+
+        }
+
+        final reward = 'activity:${activity.id}:${run.round}';
+
+        if (run.memories.contains(reward)) return save;
+
+        final input = args['moves'];
+        if (input is! List || input.any((move) => move is! int)) {
+          throw const FormatException('无效的移动记录');
+        }
+        final moves = input.cast<int>();
+
+        final correct = activity.play(moves, run.seed + run.round).points;
+
+        _remember(run, reward);
+
+        _remember(run, 'keepsake:${activity.id}');
+
+        if (correct > 0) {
+
+          final gained = _extraLife(run, correct);
+
+          run.lastMetricChange?.update('life', (value) => value + gained);
+
+          run.ledger.add(('activity:${activity.id}', 'life', correct));
+
+        }
+
+        if (correct == 3 && run.sanity < run.sanityMax) {
+
+          run.sanity++;
+
+          run.lastMetricChange?.update('sanity', (value) => value + 1);
+
+          run.ledger.add(('activity:${activity.id}', 'sanity', 1));
+
+        }
+
       case 'next':
         if (run.phase == CampusPhase.receipt) {
           if (run.demo) {
@@ -940,6 +999,8 @@ class CampusEngine {
     }
     for (final (id, metric, value) in run.ledger) {
       if (value > 0) {
+        final story = campusActivityStory(id);
+        if (story != null) _remember(run, 'lifeStory:$story');
         if (const {'sortRush', 'micEncore', 'commonsMaze', 'arcadeSnake'}.contains(id)) {
           _remember(run, 'keepsake:$id');
         }

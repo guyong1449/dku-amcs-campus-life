@@ -35,6 +35,7 @@ enum CampusSetting {
 }
 
 CampusSetting eventSetting(CampusTask task) {
+  if (task.id.startsWith('dining:')) return CampusSetting.dining;
   final specific = switch (task.id) {
     'club' => CampusSetting.pianoRoom,
     'rest' || 'cat' => CampusSetting.dorm,
@@ -905,6 +906,30 @@ extension _EventSets on _EventPainter {
         for (var i = 0; i < 8; i++) {
           oval(c, 27 + i * 36, 97, 21, 5, paper);
           oval(c, 27 + i * 36, 95, 14, 5, const Color(0xffb98650));
+        }
+        if (id.startsWith('dining:')) {
+          final (symbol, accent) = switch (id) {
+            'dining:salad' => (Icons.eco_rounded, const Color(0xff4f805a)),
+            'dining:noodles' => (
+                Icons.ramen_dining_rounded,
+                const Color(0xff9e6941)
+              ),
+            'dining:sandwich' => (
+                Icons.bakery_dining_outlined,
+                const Color(0xffad844b)
+              ),
+            'dining:steak' => (
+                Icons.outdoor_grill_rounded,
+                const Color(0xff875449)
+              ),
+            _ => (Icons.dinner_dining_rounded, const Color(0xffa55241))
+          };
+          box(c, 99, 46, 102, 26, 2, accent);
+          box(c, 102, 49, 96, 20, 1, const Color(0xffffeed1));
+          glyph(c, symbol, 150, 59, 17, accent);
+          for (final xx in [113.0, 176.0]) {
+            line(c, xx, 60, xx + 10, 60, accent, 1.5);
+          }
         }
       case CampusSetting.dorm:
         room(const Color(0xffbfcdd1), const Color(0xffb9a498));

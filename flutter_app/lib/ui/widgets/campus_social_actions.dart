@@ -119,7 +119,6 @@ extension _SocialActions on _EventPainter {
         dot(c, right - 11, 119, 4, const Color(0xffbf7653));
         line(c, right - 11, 119, right - 11 - pulse, 112, _ink, 2);
       case 'pizza':
-      case 'chicken':
       case 'eat':
         oval(c, mid, 119, 44, 8, const Color(0xfff2e2c2));
         if (action == 'pizza') {
@@ -136,20 +135,6 @@ extension _SocialActions on _EventPainter {
           }
           line(c, left + 5, 117, mid - 9, 117, const Color(0xffdca27d), 2);
           line(c, right - 5, 117, mid + 6, 118, const Color(0xffdca27d), 2);
-        } else if (action == 'chicken') {
-          for (final dx in [-10.0, 0.0]) {
-            oval(c, mid + dx, 117, 9, 6, const Color(0xffc37b39));
-          }
-          oval(c, mid + 16, 117, 10, 4, paper);
-          oval(c, mid + 16, 116, 8, 3, accent);
-          final phase = math.sin(t * math.pi);
-          final tipX = mid - 5 + phase * 21,
-              tipY = 116 - 5 * math.sin(2 * math.pi * t).abs();
-          line(c, left + 11, 120, tipX, tipY, wood, 1.2);
-          line(c, left + 11, 122, tipX, tipY + 2, wood, 1.2);
-          oval(c, tipX, tipY + 1, 9, 6, const Color(0xffc78844));
-          line(c, tipX + 1, tipY, tipX + 6, tipY - 2, paper, 2);
-          box(c, right - 11 - (1 - phase) * 5, 121, 9, 2, 1, paper);
         } else {
           oval(c, mid, 117, 23, 5, const Color(0xffcf9660));
           line(c, left + 8, 124, mid - 3, 117, const Color(0xfff4e8cf), 1.5);

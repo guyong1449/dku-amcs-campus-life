@@ -5,6 +5,198 @@ import 'package:flutter/material.dart';
 import '../../domain/engine/campus_catalog.dart';
 import '../language.dart';
 
+class CampusMiniGameDialog extends StatefulWidget {
+  const CampusMiniGameDialog(
+      {super.key, required this.game, required this.variant});
+  final CampusMiniGame game;
+  final int variant;
+  @override
+  State<CampusMiniGameDialog> createState() => _CampusMiniGameDialogState();
+}
+
+class _CampusMiniGameDialogState extends State<CampusMiniGameDialog> {
+  final moves = <int>[];
+  Timer? timer;
+  late int direction = widget.variant.isEven ? 1 : 3;
+  Offset drag = Offset.zero;
+  ArcadeBoard get board => widget.game.play(moves, widget.variant);
+  void step(int d) {
+    if (board.over) return;
+    setState(() => moves.add(d));
+    if (board.over) timer?.cancel();
+  }
+
+  void turn(int d) {
+    if (board.over) return;
+    if (!widget.game.snake) {
+      step(d);
+      return;
+    }
+    if (board.body.length > 1 && (direction + 2) % 4 == d) return;
+    direction = d;
+    if (timer == null) {
+      step(direction);
+      if (!board.over) {
+        timer = Timer.periodic(
+            const Duration(milliseconds: 720), (_) => step(direction));
+      }
+    }
+  }
+
+  void restart() {
+    timer?.cancel();
+    timer = null;
+    setState(() {
+      moves.clear();
+      direction = widget.variant.isEven ? 1 : 3;
+    });
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final game = widget.game;
+    final state = board;
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    final instructions = game.snake
+        ? context.choose(
+            'Steer with the arrows. Eat three apples and avoid walls and your tail.',
+            '点方向键开动，吃三颗苹果。别撞墙，也别咬到尾巴。')
+        : context.choose('Move with the arrows or swipe to collect three keys.',
+            '用方向键或滑动移动小人，捡齐三把钥匙');
+    return Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
+        child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Flexible(
+                      child: SingleChildScrollView(
+                          child:
+                              Column(mainAxisSize: MainAxisSize.min, children: [
+                    Text(context.choose(game.title.$1, game.title.$2),
+                        style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 6),
+                    Text(state.over
+                        ? (state.points == 3
+                            ? context.choose('All three collected!', '全收集！')
+                            : context.choose('Round over', '本局结束'))
+                        : instructions),
+                    const SizedBox(height: 6),
+                    Text(
+                        context.choose(
+                            '${state.points}/3 · Life +${state.points}',
+                            '${state.points}/3 · 生活 +${state.points}'),
+                        style: const TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 8),
+                    GestureDetector(
+                        onPanStart: (_) => drag = Offset.zero,
+                        onPanUpdate: (e) => drag += e.delta,
+                        onPanEnd: (_) {
+                          if (drag.distance < 10) return;
+                          turn(drag.dx.abs() > drag.dy.abs()
+                              ? (drag.dx > 0 ? 1 : 3)
+                              : (drag.dy > 0 ? 2 : 0));
+                        },
+                        child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 230),
+                            child: AspectRatio(
+                                aspectRatio: 1,
+                                child: Stack(children: [
+                                  for (var cell = 0; cell < 25; cell++)
+                                    Align(
+                                        alignment: Alignment((cell % 5) / 2 - 1,
+                                            (cell ~/ 5) / 2 - 1),
+                                        child: FractionallySizedBox(
+                                            widthFactor: .2,
+                                            heightFactor: .2,
+                                            child: Container(
+                                                margin: const EdgeInsets.all(1),
+                                                decoration: BoxDecoration(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            6),
+                                                    color: state.walls
+                                                            .contains(cell)
+                                                        ? const Color(
+                                                            0xff42644d)
+                                                        : state.body
+                                                                .skip(1)
+                                                                .contains(cell)
+                                                            ? const Color(
+                                                                0xff66a346)
+                                                            : const Color(
+                                                                0xffe9f2e0)),
+                                                child: state.target == cell
+                                                    ? Icon(
+                                                        game.snake
+                                                            ? Icons.apple
+                                                            : Icons
+                                                                .vpn_key_rounded,
+                                                        color: const Color(
+                                                            0xffb55a20))
+                                                    : null))),
+                                  AnimatedAlign(
+                                      duration: reduced
+                                          ? Duration.zero
+                                          : const Duration(milliseconds: 130),
+                                      alignment: Alignment(
+                                          (state.body.first % 5) / 2 - 1,
+                                          (state.body.first ~/ 5) / 2 - 1),
+                                      child: FractionallySizedBox(
+                                          widthFactor: .2,
+                                          heightFactor: .2,
+                                          child: Icon(
+                                              game.snake
+                                                  ? Icons.pets
+                                                  : Icons
+                                                      .directions_walk_rounded,
+                                              color: const Color(0xff115d47),
+                                              size: 30))),
+                                ])))),
+                  ]))),
+                  Wrap(alignment: WrapAlignment.center, children: [
+                    for (final d in [3, 0, 2, 1])
+                      IconButton(
+                          key: ValueKey('arcade-move-$d'),
+                          constraints:
+                              const BoxConstraints(minWidth: 48, minHeight: 48),
+                          tooltip: context.choose(
+                              ['Up', 'Right', 'Down', 'Left'][d],
+                              ['向上', '向右', '向下', '向左'][d]),
+                          onPressed: state.over ? null : () => turn(d),
+                          icon: Icon([
+                            Icons.arrow_upward,
+                            Icons.arrow_forward,
+                            Icons.arrow_downward,
+                            Icons.arrow_back
+                          ][d])),
+                  ]),
+                  Wrap(alignment: WrapAlignment.center, spacing: 8, children: [
+                    TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(context.choose('Skip', '跳过'))),
+                    if (state.over && state.points < 3)
+                      TextButton(
+                          onPressed: restart,
+                          child: Text(context.choose('Retry', '再来一次'))),
+                    FilledButton(
+                        onPressed: state.points == 0
+                            ? null
+                            : () => Navigator.pop(context, List.of(moves)),
+                        child: Text(context.choose('Keep result', '收下奖励'))),
+                  ]),
+                ]))));
+  }
+}
+
 class CampusSeatSprint extends StatefulWidget {
   const CampusSeatSprint({super.key, required this.courses, this.crowded});
   final List<(String, String)> courses;

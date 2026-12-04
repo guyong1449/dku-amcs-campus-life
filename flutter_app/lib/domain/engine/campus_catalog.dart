@@ -2184,6 +2184,13 @@ CampusRelationshipEpisode campusOutingMemory(
       affinity: gained);
 }
 
+const campusDiningTasks = [
+  CampusTask('dining:salad',('Salad bowl','沙拉'),('Pick greens and toppings at the salad bar','在沙拉窗口挑蔬菜和配料'),'life',1,3),
+  CampusTask('dining:noodles',('Noodle soup','汤面'),('Get a bowl from the noodle counter','去面档端一碗热汤面'),'life',1,3),
+  CampusTask('dining:sandwich',('Sandwich','三明治'),('Pick up a toasted sandwich','去轻食档拿一份烤三明治'),'life',1,3),
+  CampusTask('dining:steak',('Steak','西餐牛排'),('Order steak with vegetables','去西餐窗口点一份牛排配时蔬'),'life',1,3),
+  CampusTask('dining:pasta',('Pasta','意面'),('Order pasta with tomato sauce','去意面档点一盘番茄意面'),'life',1,3),
+];
 const restTask = CampusTask(
     'rest', ('Rest', '补觉'), ('Recover 1 energy.', '恢复 1 点精力'), 'energy', 1, 1);
 const socialTask = CampusTask('social', ('Board game night', '桌游夜'),
@@ -2253,6 +2260,168 @@ CampusTask campusWeeklyActivity(CampusRun run) {
     _ => socialTask,
   };
 }
+
+class CampusMiniGame {
+
+  const CampusMiniGame(this.id, this.title, {this.snake = false});
+
+  final String id;
+
+  final CampusCopy title;
+
+  final bool snake;
+
+
+
+  // Directions are up, right, down and left. The UI and settlement replay
+
+  // the same moves, including wall collisions and snake growth.
+
+  ArcadeBoard play(List<int> moves, int variant) {
+
+    if (moves.length > 160 || moves.any((d) => d < 0 || d > 3)) {
+
+      throw const FormatException('无效的移动记录');
+
+    }
+
+    int mirror(int cell) =>
+
+        variant.isEven ? cell : cell ~/ 5 * 5 + 4 - cell % 5;
+
+    final walls = snake ? <int>{} : {1, 6, 8, 11, 13, 16}.map(mirror).toSet();
+
+    final goals = (snake ? [13, 18, 17] : [10, 22, 4]).map(mirror).toList();
+
+    final body = [mirror(snake ? 12 : 0)];
+
+    var points = 0;
+
+    var over = false;
+
+    for (final move in moves) {
+
+      if (over || points == goals.length) break;
+
+      final x = body.first % 5 + const [0, 1, 0, -1][move];
+
+      final y = body.first ~/ 5 + const [-1, 0, 1, 0][move];
+
+      final next = y * 5 + x;
+
+      final eating = next == goals[points];
+
+      if (x < 0 ||
+
+          y < 0 ||
+
+          x >= 5 ||
+
+          y >= 5 ||
+
+          walls.contains(next) ||
+
+          snake &&
+
+              body
+
+                  .take(eating ? body.length : body.length - 1)
+
+                  .contains(next)) {
+
+        if (snake) over = true;
+
+        continue;
+
+      }
+
+      body.insert(0, next);
+
+      if (!snake || !eating) body.removeLast();
+
+      if (eating) points++;
+
+    }
+
+    return (
+
+      body: body,
+
+      walls: walls,
+
+      target: points < 3 ? goals[points] : null,
+
+      points: points,
+
+      over: over || points == 3 || moves.length == 160
+
+    );
+
+  }
+
+}
+
+
+
+typedef ArcadeBoard = ({
+
+  List<int> body,
+
+  Set<int> walls,
+
+  int? target,
+
+  int points,
+
+  bool over
+
+});
+
+
+
+const campusMiniGames = {
+
+  'sortRush': CampusMiniGame('sortRush', ('Find the lost items', '花园迷宫寻物')),
+
+  'micEncore':
+
+      CampusMiniGame('micEncore', ('Backstage snake', '后台街机：贪吃蛇'), snake: true),
+
+  'commonsMaze':
+
+      CampusMiniGame('commonsMaze', ('Find the garden keys', '在花园里找钥匙')),
+
+  'arcadeSnake':
+
+      CampusMiniGame('arcadeSnake', ('Arcade snake', '街机贪吃蛇'), snake: true),
+
+};
+
+
+
+CampusMiniGame? campusMiniGameFor(CampusRun run) {
+
+  for (final (id, _, points) in run.ledger) {
+
+    if (points <= 0) continue;
+
+    final game = switch (id) {
+
+      'arcadeDate' => 'arcadeSnake',
+
+      _ => id,
+
+    };
+
+    if (campusMiniGames.containsKey(game)) return campusMiniGames[game];
+
+  }
+
+  return null;
+
+}
+
+
 
 // List event types once; a different classmate or week uses the same artwork.
 Iterable<(CampusCopy, CampusTask)> campusActivityIndex() sync* {
@@ -2342,5 +2511,12 @@ Iterable<(CampusCopy, CampusTask)> campusActivityIndex() sync* {
     ('personal', ('A summer of my own', '自主暑假'))
   ]) {
     yield (plans, entry(id, title));
+  }
+  for (final g in campusMiniGames.values) {
+    yield (('Minigames','小游戏'),entry(g.id,g.title));
+  }
+  yield (('Registration','选课'),entry('registration:seats',('Registration queue','抢课排队')));
+  for (final t in campusDiningTasks) {
+    yield (('Dining hall','食堂吃饭'),t);
   }
 }

@@ -282,6 +282,38 @@ double? campusGpa(GameCatalog catalog, CampusRun run) {
   return points / credits;
 }
 
+String? campusActivityStory(String id) => switch (id) {
+      'clubMusical' || 'soundCheck' => 'music',
+      'hangPrints' ||
+      'friendPhoto' ||
+      'theatreNight' ||
+      'gradPhoto' =>
+        'culture',
+      'fridayRun' || 'parkRun' || 'xjtluCup' => 'sports',
+      'algoRelay' ||
+      'mathModel' ||
+      'nyuChallenge' ||
+      'hackTeam' =>
+        'competition',
+      'visitorDay' => 'relationships',
+      'guestLecture' ||
+      'speakerQuestion' ||
+      'courseShowcase' ||
+      'majorMixer' =>
+        'talks',
+      'shanghaiDay' ||
+      'hangzhouDay' ||
+      'wuhanVisit' ||
+      'wuhanExchange' =>
+        'travel',
+      'boothShift' || 'greenTrail' || 'gardenClub' => 'service',
+      'shareTable' => 'food',
+      _ when festivalTasks.containsKey(id) => 'holiday',
+      _ when id.startsWith('peerMeal:') || id.startsWith('peerInvite:') =>
+        'relationships',
+      _ => null,
+    };
+
 List<String> campusDistinctLifeStories(CampusRun run) {
   final stories = <String>{};
   for (final memory in run.memories) {
@@ -301,10 +333,23 @@ List<String> campusDistinctLifeStories(CampusRun run) {
       'keepsake:cultureBooth' || 'keepsake:cultureAfterparty' => 'culture',
       'bond:friendship' || 'bond:romance' => 'relationships',
       'bond:club' => 'clubs',
+      _ when memory.startsWith('lifeStory:') =>
+        memory.substring('lifeStory:'.length),
+      _ when memory.startsWith('summerFestival:') => 'holiday',
       _ when memory.startsWith('board:') => 'tabletop',
       _ => null,
     };
     if (category != null) stories.add(category);
+  }
+  // Older saves recorded introductions and outings in the contact diary.
+  for (final history in run.studentHistory.values) {
+    for (final episode in history) {
+      final id = episode.id;
+      final source =
+          id.startsWith('meet:') ? id.split(':').skip(2).join(':') : id;
+      final category = campusActivityStory(source);
+      if (category != null) stories.add(category);
+    }
   }
   return stories.toList();
 }
@@ -336,44 +381,50 @@ bool campusHasResearchStory(CampusRun run) {
   return evidence && shared;
 }
 
-bool campusHasLifeFollowUp(CampusRun run) => run.memories.any(const {
+bool campusHasLifeFollowUp(CampusRun run) =>
+    run.memories.any(const {
       'lifeFollowUp',
       'keepsake:farewell',
       'keepsake:cultureAfterparty'
-    }.contains);
+    }.contains) ||
+    run.studentHistory.values.any((history) =>
+        history.any((entry) => entry.id.startsWith('peerInvite:')));
 const campusLifeStoryMinimum = 2;
 const campusStudyEndingMinimum = 75;
 const campusRoutePointsMinimum = 24;
 
 enum CampusEnding {
   research(
-    ('One more experiment', '我还想再跑一组实验'),
+    ('Research Focus', '科研专注'),
     ('Research stood out most in my campus record.', '这些周里，我的科研积累最突出'),
   ),
   academic(
-    ('The questions I kept working on', '我最放不下的是那些题'),
+    ('Academic Focus', '学业专注'),
     ('My recent academic effort stood out most.', '这些周里，我在课业上的投入最突出'),
   ),
   life(
-    ('People I’ll keep in touch with', '以后也会联系的人'),
-    ('Campus life stood out most in my record.', '这些周里，校园生活最突出'),
+    ('Campus Activities', '校园活动'),
+    (
+      'Campus activities like club nights, meals and trips earned my highest route score.',
+      '社团、聚餐、出游攒下的活动分，明显领先其他路线。'
+    ),
   ),
   romance(
-    ('The time we made for each other', '我把时间留给了你'),
+    ('Romance', '恋爱'),
     (
       'The time I spent getting closer to someone stood out most.',
       '回头看这段校园生活，我最在意的是和对方相处的时光。'
     ),
   ),
   balanced(
-    ('A week that felt like mine', '这种校园生活刚刚好'),
+    ('Balanced Development', '均衡发展'),
     (
       'My time was spread across campus life, without one clear focus.',
-      '六项数值均非负，几条路线之间没有明显偏向'
+      '回头看这段日子，学业、科研、校园活动和恋爱都没有明显领先。'
     ),
   ),
   open(
-    ('The next page is mine', '下一页由我来写'),
+    ('Open Ending', '开放结局'),
     (
       'My record shows what I built and what I can pick up next.',
       '成绩单和纪念册记录了我的收获，也留下了下次可以继续的事。'
@@ -435,6 +486,11 @@ CampusRouteSummary campusRouteSummary(GameCatalog catalog, CampusRun run) {
   final hasResearchStory = campusHasResearchStory(run);
   final lifeStories = campusDistinctLifeStories(run);
   final gpaOk = gpa != null && gpa >= 3.50;
+  final datingPeers = [
+    for (final peer in campusPeers.entries)
+      if (campusPeerRelationship(run, peer.key) == PeerRelationship.dating)
+        peer,
+  ];
   final milestones = switch (run.goal) {
     'open' => <CampusMilestone>[],
     'gpa' => <CampusMilestone>[
@@ -552,26 +608,26 @@ CampusRouteSummary campusRouteSummary(GameCatalog catalog, CampusRun run) {
           ),
       ],
     'romance' => <CampusMilestone>[
-        for (final entry in run.studentHistory.entries)
-          if (campusPeerRelationship(run, entry.key) == PeerRelationship.dating)
-            (
-              id: 'relationship:${entry.key}:dating',
-              label: (
-                'Dating ${campusPeers[entry.key]!.name.$1}',
-                '和${campusPeers[entry.key]!.name.$2}在一起'
-              ),
-              detail: ('In our contact history', '记在我们的人物卡里'),
-              done: true
-            ),
-        for (final step in campusDateSteps.entries)
+        for (final peer in datingPeers)
           (
-            id: step.key,
-            label: step.value,
-            detail: run.memories.contains('met:${step.key}')
-                ? ('In our diary', '已经写进日记')
-                : ('Upcoming invitation', '等待下一次邀约'),
-            done: run.memories.contains('met:${step.key}')
+            id: 'relationship:${peer.key}:dating',
+            label: (
+              'Dating ${peer.value.name.$1}',
+              '和${peer.value.name.$2}在一起'
+            ),
+            detail: ('In our contact history', '记在我们的人物卡里'),
+            done: true
           ),
+        for (final step in campusDateSteps.entries)
+          if (datingPeers.isEmpty || run.memories.contains('met:${step.key}'))
+            (
+              id: step.key,
+              label: step.value,
+              detail: run.memories.contains('met:${step.key}')
+                  ? ('In our diary', '已经写进日记')
+                  : ('Upcoming invitation', '等待下一次邀约'),
+              done: run.memories.contains('met:${step.key}')
+            ),
       ],
     'life' => <CampusMilestone>[
         (

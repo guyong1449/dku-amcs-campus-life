@@ -32,6 +32,8 @@ class CampusRun {
   final int seed;
   final bool demo;
   String studentName = '';
+  String gender = 'unspecified';
+  String pronouns = 'name';
   String? researchTopic;
   String? mentorCourse;
   String? mentorName;
@@ -39,6 +41,9 @@ class CampusRun {
   final Map<String, RelationshipCopy> professorEncounters = {};
 
   final Map<String, String> _facultyNames = {};
+  // Insertion order is preserved in the saved faculty roster.
+  int facultyAppearanceSlot(String name) => _facultyNames.values.toList().indexOf(name);
+
 
   RelationshipCopy instructor(String course) {
     final custom = course == mentorCourse ? mentorName : null;
@@ -53,8 +58,8 @@ class CampusRun {
 
   RelationshipCopy _assignedFaculty(String id) {
     final name = _facultyNames.putIfAbsent(id, () {
-      const chineseFamily = ['沈', '梁', '许', '周', '林', '顾', '韩', '陆', '姚', '何'];
-      const chineseGiven = ['明远', '知夏', '予安', '清和', '思源', '书宁', '景行', '嘉言', '以南', '言秋'];
+      const chineseFamily = ['陈', '何', '周', '林', '方', '高', '张', '于', '程', '齐'];
+      const chineseGiven = ['明远', '知秋', '以安', '清和', '思源', '书宁', '景行', '晨星', '以南', '言秋'];
       const given = ['Eleanor', 'Daniel', 'Amelia', 'Oliver', 'Priya', 'Leila', 'Sofia', 'Samuel', 'Aisha', 'Mateo'];
       const family = ['Bennett', 'Morgan', 'Clarke', 'Patel', 'Haddad', 'Ortiz', 'Brooks', 'Reed', 'Costa', 'Rahman'];
       final used = {..._facultyNames.values, if (mentorName != null) mentorName!,
@@ -64,7 +69,9 @@ class CampusRun {
         first = (first * 31 + unit) & 0x7fffffff;
       }
       for (var attempt = 0; ; attempt++) {
-        final index = (first + 37 * attempt) % 200;
+        final kind = (seed + _facultyNames.length) % 2;
+        final group = (first + 37 * attempt) % 100;
+        final index = group * 2 + (attempt < 100 ? kind : 1 - kind);
         final row = index ~/ 2;
         final name = index.isEven
             ? '${chineseFamily[row ~/ 10]}${chineseGiven[row % 10]}'
@@ -253,9 +260,42 @@ class CampusRun {
     return relationshipText(value, 24);
   }
 
+  static String validGender(Object? value) =>
+      const {'man', 'woman', 'other', 'unspecified'}.contains(value)
+          ? value as String
+          : 'unspecified';
+
+  static String validPronouns(Object? value) =>
+      const {'she', 'he', 'they', 'name'}.contains(value)
+          ? value as String
+          : 'name';
+
+  String get displayedPronouns => switch (pronouns) {
+        'she' => 'she/her',
+        'he' => 'he/him',
+        'they' => 'they/them',
+        _ => studentName,
+      };
+
+  String get englishSubjectPronoun => switch (pronouns) {
+        'she' => 'she',
+        'he' => 'he',
+        'they' => 'they',
+        _ => studentName,
+      };
+
+  String get englishObjectPronoun => switch (pronouns) {
+        'she' => 'her',
+        'he' => 'him',
+        'they' => 'them',
+        _ => studentName,
+      };
+
   factory CampusRun.fromJson(Map<String, dynamic> json) =>
       CampusRun(json['seed'] as int, demo: json['demo'] == true)
         ..studentName = validStudentName(json['studentName']) ?? ''
+        ..gender = validGender(json['gender'])
+        ..pronouns = validPronouns(json['pronouns'])
         ..researchTopic = relationshipText(json['researchTopic'], 80)
         ..mentorCourse = relationshipText(json['mentorCourse'], 32)
         ..mentorName = relationshipText(json['mentorName'], 24)
@@ -371,6 +411,8 @@ class CampusRun {
         'seed': seed,
         'demo': demo,
         'studentName': studentName,
+        'gender': gender,
+        'pronouns': pronouns,
         'researchTopic': researchTopic,
         'mentorCourse': mentorCourse,
         'mentorName': mentorName,

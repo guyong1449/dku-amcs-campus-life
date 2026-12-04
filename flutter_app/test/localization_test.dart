@@ -134,6 +134,22 @@ void main() {
     expect(campusEventDuration(550).inMicroseconds, 458333);
   });
 
+  test('cast stays distinct across peers and instructors and survives reload',(){
+    final run=CampusRun.fresh(417);
+    final peerLooks=campusPeers.keys.map((id)=>campusPersonStyle(run,'peer:$id')).toSet();
+    expect(peerLooks.length,campusPeers.length);
+    expect(peerLooks.map((s)=>s.isWoman).toSet(),{true,false});
+    final names=[for(var i=0;i<24;i++)run.instructor('COURSE$i').$2];
+    final profs=names.map((n)=>campusPersonStyle(run,'professor:$n')).toSet();
+    expect(profs.length,names.length);
+    expect(profs.every((s)=>s.faculty),isTrue);
+    expect(profs.map((s)=>s.isWoman).toSet(),{true,false});
+    final copy=CampusRun.fromJson(run.toJson());
+    for(final name in names){expect(campusPersonStyle(copy,'professor:$name'),campusPersonStyle(run,'professor:$name'));}
+    final peerMeal=CampusTask('peerMeal:2:zhou:goobne',('',''),('',''),'life',1,1);
+    expect(campusSceneNpc(run,peerMeal),campusPersonStyle(run,'peer:zhou'));
+  });
+
   testWidgets(
       'festival scenery stays inside the design viewport at both aspect ratios',
       (tester) async {
@@ -1062,7 +1078,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(
         find.byKey(const ValueKey('campus-student-name')), '林小满');
-    await tester.tap(find.text('Confirm name'));
+    for(final label in ['Woman','they/them']){
+      await tester.ensureVisible(find.text(label));await tester.tap(find.text(label));await tester.pump();
+    }
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Expressions (36)'));
     await tester.pumpAndSettle();
@@ -1099,6 +1118,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(started.single!.goal, 'open');
     expect(started.single!.studentName, '林小满');
+    expect(started.single!.gender,'woman');
+    expect(started.single!.pronouns,'they');
     expect(started.single!.appearance.character, CampusCharacter.blond);
     expect(started.single!.appearance.hoodie, CampusHoodie.forest);
     expect(started.single!.appearance.scarf, CampusScarf.caramel);
