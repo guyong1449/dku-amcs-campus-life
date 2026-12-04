@@ -9,6 +9,8 @@ import '../language.dart';
 import '../../domain/models/campus_relationship.dart';
 
 part 'campus_event_sets.dart';
+part 'campus_scene_motion.dart';
+part 'campus_landmarks.dart';
 
 enum EventAct {
   homework,
@@ -42,7 +44,8 @@ EventAct eventAct(CampusTask task) => switch (task.id) {
           '5' => EventAct.talk,
           _ => EventAct.walk
         },
-      'algoRelay' || 'mathModel' || 'nyuChallenge' => EventAct.homework,
+      'algoRelay' || 'mathModel' => EventAct.homework,
+      'nyuChallenge' => EventAct.lab,
       'moonCake' || 'thanksKitchen' => EventAct.meal,
       'pumpkinCarve' || 'couplets' => EventAct.repair,
       'courseShowcase' || 'wuhanExchange' => EventAct.talk,
@@ -134,6 +137,7 @@ class CampusEventScene extends StatelessWidget {
       required this.reward,
       required this.appearance,
       this.companion,
+      this.motion,
       required this.index,
       required this.total,
       required this.reduced,
@@ -143,6 +147,7 @@ class CampusEventScene extends StatelessWidget {
   final String title, reward;
   final CampusAppearance appearance;
   final CampusCharacter? companion;
+  final CampusEntrance? motion;
   final int index, total;
   final bool reduced;
   final VoidCallback onEnd, onSkip;
@@ -228,7 +233,9 @@ class CampusEventScene extends StatelessWidget {
                                       ][eventAct(task).index]),
                               child: RepaintBoundary(
                                   child: _SceneDrawing(
+                                      key: ValueKey((task.id, index)),
                                       task: task,
+                                      motion: motion,
                                       character: appearance.character,
                                       companion:
                                           companion ?? _namedCompanion(task),
@@ -420,13 +427,16 @@ CampusCharacter? campusPeerCharacter(String who) {
 
 class _SceneDrawing extends StatefulWidget {
   const _SceneDrawing(
-      {required this.task,
+      {super.key,
+      required this.motion,
+      required this.task,
       required this.character,
       this.companion,
       required this.progress});
   final CampusTask task;
   final CampusCharacter character;
   final CampusCharacter? companion;
+  final CampusEntrance? motion;
   final double progress;
 
   @override
@@ -434,6 +444,7 @@ class _SceneDrawing extends StatefulWidget {
 }
 
 class _SceneDrawingState extends State<_SceneDrawing> {
+  late final entrance = widget.motion ?? _nextCampusEntrance();
   late final _professor = const BoxDecoration(
           image: DecorationImage(
               image: AssetImage(campusProfessorAsset), fit: BoxFit.contain))
@@ -454,6 +465,7 @@ class _SceneDrawingState extends State<_SceneDrawing> {
             eventAct(widget.task),
             eventSetting(widget.task),
             widget.task.id,
+            widget.motion ?? entrance,
             widget.character,
             widget.companion,
             widget.progress,
@@ -656,12 +668,13 @@ mixin _CampusBrushes {
 }
 
 class _EventPainter extends CustomPainter with _CampusBrushes {
-  _EventPainter(this.act, this.setting, this.id, this.character, this.companion,
-      this.progress, this.bond, this.professor);
+  _EventPainter(this.act, this.setting, this.id, this.entrance, this.character,
+      this.companion, this.progress, this.bond, this.professor);
   final CampusBond? bond;
   final BoxPainter? professor;
   final CampusCharacter? companion;
   final EventAct act;
+  final CampusEntrance entrance;
   final CampusSetting setting;
   final String id;
   final CampusCharacter character;
@@ -827,7 +840,7 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
     drawSetting(c, setting, t);
     final ease = Curves.easeInOut.transform((t / .58).clamp(0.0, 1.0));
     final settle = Curves.easeOut.transform(((t - .56) / .16).clamp(0.0, 1.0));
-    double x = 48 + 65 * ease, fx = 258 - 70 * ease;
+    double x = 113, fx = 188;
     double px = 151, py = 104;
     const tone = Color(0xffb85342);
     if (act == EventAct.homework) {
@@ -841,8 +854,9 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
       fx = path(a + 1.55) * (1 - settle) + 171 * settle;
     }
     if (act == EventAct.walk || act == EventAct.hunt || act == EventAct.cat) {
-      x = 54 + 78 * ease;
-      fx = 29 + 77 * ease;
+      final drift = entrance.walkDirection * 36 * (ease - .5);
+      x = 147 + drift;
+      fx = 112 + drift;
     }
     final seated = act == EventAct.meal &&
         {
@@ -860,24 +874,52 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
         line(c, chair + 7, 130, chair + 8, 146, _ink, 2);
       }
     }
-    final stride = seated
+    final lead = entrance.position(t, target: Offset(x, 142), companion: false);
+    final partner =
+        entrance.position(t, target: Offset(fx, 139), companion: true);
+    final walking =
+        act == EventAct.walk || act == EventAct.hunt || act == EventAct.cat;
+    final stride = seated && t >= campusEntranceEnd
         ? wave * .12
-        : t < .6
-            ? wave
-            : (end ? 0.0 : wave * .35);
+        : end
+            ? 0.0
+            : wave;
+    final faceRight = walking ? entrance.walkDirection > 0 : x < px;
+    final friendRight = walking ? entrance.walkDirection > 0 : fx <= px;
+    x = lead.dx;
+    fx = partner.dx;
     if (professor != null) {
       c.save();
-      c.translate(fx, 139 - stride.abs() * 2);
+      c.translate(fx, partner.dy - stride.abs() * 2);
       c.scale(-1, 1);
       professor!.paint(c, const Offset(-28, -43),
           const ImageConfiguration(size: Size(56, 43)));
       c.restore();
     } else {
-      runner(c, Offset(fx, 139), true, fx <= px, -stride, false,
+      runner(
+          c,
+          partner,
+          true,
+          entrance.facing(t, companion: true, atRest: friendRight),
+          -stride,
+          false,
           companion ?? character,
-          bond: bond, castFriend: companion != null);
+          bond: bond,
+          castFriend: companion != null);
     }
-    runner(c, Offset(x, 142), false, x < px, stride, false, character);
+    runner(
+        c,
+        lead,
+        false,
+        entrance.facing(t, companion: false, atRest: faceRight),
+        stride,
+        false,
+        character);
+    // Give actors time to reach their props before the interaction starts.
+    if (t < campusEntranceEnd) {
+      c.restore();
+      return;
+    }
     switch (act) {
       case EventAct.homework:
         if (!end) {
@@ -1112,6 +1154,14 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
         } else if (setting == CampusSetting.wuhanCherryLane) {
           glyph(c, Icons.camera_alt_outlined, x + 12, 117, 12,
               const Color(0xff705763));
+        } else if (setting == CampusSetting.xjtluCentral) {
+          box(c, x + 7, 116, 15, 10, 1.5, const Color(0xff33415a));
+          line(c, x + 12, 119, x + 12, 123, const Color(0xfff8da85), 1.6);
+          line(c, x + 17, 119, x + 17, 123, const Color(0xfffaf4e6), 1.6);
+        } else if (setting == CampusSetting.shanghai ||
+            setting == CampusSetting.hangzhou) {
+          glyph(c, Icons.camera_alt_outlined, x + 10, 116, 13,
+              const Color(0xff514d5e));
         } else if (setting != CampusSetting.lake) {
           glyph(c, Icons.place_rounded, 167, 100 + wave * 2, 21,
               const Color(0xffc1794d));
@@ -1123,6 +1173,7 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
   @override
   bool shouldRepaint(_EventPainter old) =>
       progress != old.progress ||
+      entrance != old.entrance ||
       act != old.act ||
       setting != old.setting ||
       bond != old.bond ||

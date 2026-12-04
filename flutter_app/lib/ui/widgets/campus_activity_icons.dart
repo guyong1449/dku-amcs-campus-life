@@ -102,6 +102,8 @@ IconData campusActivityIcon(CampusTask task) {
       Icons.directions_bike,
     _ => switch (eventSetting(task)) {
         CampusSetting.wuhanCherryLane => Icons.local_florist_outlined,
+        CampusSetting.nyuQiantan => Icons.lightbulb_outline,
+        CampusSetting.xjtluCentral => Icons.sports_soccer,
         CampusSetting.track => Icons.directions_run,
         CampusSetting.shanghai => Icons.train_outlined,
         CampusSetting.hangzhou => Icons.landscape_outlined,

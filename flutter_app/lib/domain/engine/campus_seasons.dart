@@ -81,24 +81,24 @@ const campusVisits = <String, CampusTask>{
       "nyuChallenge",
       ("Join a DKU–NYU Shanghai challenge", "和上纽同学做创新挑战"),
       (
-        "Our mixed team has one afternoon to make the prototype work and explain it in three minutes.",
-        "上纽的队友把原型发过来，我们分头试了一遍，又凑在一起商量三分钟演示先讲哪部分"
+        "Our NYU Shanghai teammates meet us in the Qiantan courtyard. We try the prototype once more before our three-minute demo.",
+        "上纽的队友在前滩校园的庭院等我们。离演示还剩十分钟，正好把原型再试一遍"
       ),
       "academic",
       2,
       5,
-      sceneSource: "hackTeam"),
+      sceneSource: "nyuQiantan"),
   "xjtluCup": CampusTask(
       "xjtluCup",
       ("Cheer at an intercollegiate match", "去西浦看校际比赛"),
       (
-        "Friends saved us seats near the court. Halfway through, the next team asks us to help keep score.",
-        "朋友在场边给我们留了位置。中场休息，对面的同学拿着记分板过来，问下半场能不能帮忙"
+        "We meet in front of the Central Building, then head to the match. A friend hands me the scoreboard at halftime.",
+        "朋友约我在中心楼前碰头，再一起去看比赛。中场休息时，他把记分板递给了我"
       ),
       "life",
       2,
       4,
-      sceneSource: "track"),
+      sceneSource: "xjtluCentral"),
   "shanghaiDay": CampusTask(
       "shanghaiDay",
       ("Spend Saturday in Shanghai", "周六约朋友逛上海"),

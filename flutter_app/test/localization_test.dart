@@ -61,6 +61,38 @@ class _SceneController extends GameController {
 }
 
 void main() {
+  test(
+      'all entrances stay in view and meet their action marks before the result',
+      () {
+    final starts = <(Offset, Offset)>{};
+    for (final route in CampusEntrance.values) {
+      const hero = Offset(113, 142), friend = Offset(188, 139);
+      starts.add((
+        route.position(0, target: hero, companion: false),
+        route.position(0, target: friend, companion: true)
+      ));
+      for (final companion in [false, true]) {
+        final target = companion ? friend : hero;
+        for (var frame = 0; frame <= 70; frame++) {
+          final time = frame / 100;
+          final point =
+              route.position(time, target: target, companion: companion);
+          expect(point.dx, inInclusiveRange(18, 282));
+          expect(point.dy, inInclusiveRange(108, 151));
+          if (time >= campusEntranceEnd) expect(point, target);
+        }
+      }
+    }
+    expect(starts, hasLength(CampusEntrance.values.length));
+    for (final (id, setting) in [
+      ('nyuChallenge', CampusSetting.nyuQiantan),
+      ('xjtluCup', CampusSetting.xjtluCentral),
+      ('shanghaiDay', CampusSetting.shanghai),
+      ('hangzhouDay', CampusSetting.hangzhou)
+    ]) {
+      expect(eventSetting(campusVisits[id]!), setting);
+    }
+  });
   test('both Wuhan visits use Cherry Blossom Avenue and events play at 1.2x',
       () {
     for (final id in ['wuhanVisit', 'wuhanExchange']) {
