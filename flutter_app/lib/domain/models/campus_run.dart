@@ -15,6 +15,17 @@ enum CampusPhase {
 class CampusRun {
   CampusRun(this.seed, {this.demo = false});
 
+  CampusRun.fresh(this.seed) : demo = false {
+    study = 60;
+    dailyLife = 60;
+    sanity = 60;
+  }
+
+  // Old careers retain their original score scales and route progress.
+  int? dailyLife;
+  int get sanityMax => dailyLife == null ? 8 : 100;
+  int get lowSanity => dailyLife == null ? 3 : 38;
+
   static const minEnergy = 4;
   static const maxEnergy = 8;
   final int seed;
@@ -23,6 +34,7 @@ class CampusRun {
   String? researchTopic;
   String? mentorCourse;
   String? mentorName;
+  Map<String, List<CampusRelationshipEpisode>> studentHistory = {};
   final Map<String, RelationshipCopy> professorEncounters = {};
 
   void recordProfessor(CampusRelationshipEpisode? event) {
@@ -71,6 +83,7 @@ class CampusRun {
     return ('Research mentor', '科研导师');
   }
 
+  CampusRelationshipEpisode? facultyRequest;
   CampusRelationships relationships = CampusRelationships();
   CampusRelationshipEpisode? pendingRelationship;
   // Custom invitation titles can change in settings after an invitation is taken.
@@ -110,10 +123,25 @@ class CampusRun {
   List<(String, String, int)> ledger = [];
   Map<String, int>? lastMetricChange;
 
+  Set<String> get visibleMetrics => dailyLife == null
+      ? metrics.keys.toSet()
+      : {
+          'academic',
+          'life',
+          'sanity',
+          if (courses.isNotEmpty ||
+              transcript.isNotEmpty ||
+              phase != CampusPhase.enroll)
+            'energy',
+          if (research > 0) 'research',
+          if (relationships.points(CampusBond.romance) > 0 ||
+              memories.contains('bond:romance'))
+            'romance'
+        };
   Map<String, int> get metrics => {
         'romance': relationships.points(CampusBond.romance),
         'research': research,
-        'life': life,
+        'life': dailyLife ?? life,
         'academic': study,
         'energy': energy,
         'sanity': sanity,
@@ -150,6 +178,16 @@ class CampusRun {
         ..mentorCourse = relationshipText(json['mentorCourse'], 32)
         ..mentorName = relationshipText(json['mentorName'], 24)
         ..relationships = CampusRelationships.fromJson(json['relationships'])
+        ..studentHistory = {
+          for (final entry in (json['studentHistory'] as Map? ?? {}).entries)
+            if (entry.value is List)
+              entry.key as String: [
+                for (final raw in entry.value as List)
+                  if (CampusRelationshipEpisode.fromJson(raw)
+                      case final episode?)
+                    episode
+              ],
+        }
         ..pendingRelationship =
             CampusRelationshipEpisode.fromJson(json['pendingRelationship'])
         ..completedCustomInvites = {
@@ -169,7 +207,11 @@ class CampusRun {
         ..strategy =
             SchedulingStrategy.values.byName(json['strategy'] as String)
         ..energy = _restoredEnergy(json)
-        ..sanity = (json['sanity'] as int? ?? 5).clamp(0, 8)
+        ..dailyLife = (json['dailyLife'] as int?)?.clamp(0, 100)
+        ..sanity = (json['sanity'] as int? ?? 5)
+            .clamp(0, json['dailyLife'] == null ? 8 : 100)
+        ..facultyRequest =
+            CampusRelationshipEpisode.fromJson(json['facultyRequest'])
         ..research = json['research'] as int
         ..life = json['life'] as int
         ..pe = json['pe'] as int
@@ -249,6 +291,13 @@ class CampusRun {
         'researchTopic': researchTopic,
         'mentorCourse': mentorCourse,
         'mentorName': mentorName,
+        if (studentHistory.isNotEmpty)
+          'studentHistory': {
+            for (final e in studentHistory.entries)
+              e.key: [for (final item in e.value) item.toJson()]
+          },
+        if (dailyLife != null) 'dailyLife': dailyLife,
+        if (facultyRequest != null) 'facultyRequest': facultyRequest!.toJson(),
         'professorEncounters': {
           for (final entry in professorEncounters.entries)
             entry.key: [entry.value.$1, entry.value.$2]

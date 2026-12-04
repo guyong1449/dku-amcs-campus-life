@@ -126,6 +126,8 @@ class CampusRelationships {
   Map<CampusBond, int> affinity = {};
   CustomCampusRelationshipEvent? custom;
   int customRevision = 0;
+  CustomCampusRelationshipEvent? facultyCustom;
+  int facultyRevision = 0;
 
   CampusRelationships();
 
@@ -151,6 +153,14 @@ class CampusRelationships {
     }
     result.custom = CustomCampusRelationshipEvent.fromJson(value['custom']);
     result.customRevision = value['customRevision'] as int? ?? 0;
+    result.facultyCustom =
+        CustomCampusRelationshipEvent.fromJson(value['facultyCustom']);
+    result.facultyRevision = value['facultyRevision'] as int? ?? 0;
+    if (result.custom?.bond == CampusBond.mentor) {
+      result.facultyCustom ??= result.custom;
+      result.facultyRevision = result.customRevision;
+      result.custom = null;
+    }
     return result;
   }
 
@@ -176,5 +186,7 @@ class CampusRelationships {
         },
         'custom': custom?.toJson(),
         'customRevision': customRevision,
+        'facultyCustom': facultyCustom?.toJson(),
+        'facultyRevision': facultyRevision,
       };
 }

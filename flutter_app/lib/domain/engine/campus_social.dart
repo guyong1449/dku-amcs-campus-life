@@ -1,0 +1,366 @@
+part of 'campus_catalog.dart';
+
+typedef CampusPeer = ({
+  CampusCopy name,
+  CampusCopy interest,
+  CampusCopy question
+});
+const campusPeers = <String, CampusPeer>{
+  'che': (
+    name: ('Che', '阿澈'),
+    interest: ('compare two prototypes', '一起测原型'),
+    question: (
+      'I changed two things at once. Can we figure out which one helped?',
+      '我昨天一下改了两处，看不出来是哪处有用。你能帮我一起测一下吗？'
+    )
+  ),
+  'maya': (
+    name: ('Maya', '玛雅'),
+    interest: ('read through a script', '一起琢磨台词'),
+    question: (
+      'This joke falls flat in translation. Want to read both versions with me?',
+      '这句台词我一翻译，笑点就没了。你能帮我听听哪个版本好一点吗？'
+    )
+  ),
+  'he': (
+    name: ('Xiao He', '小禾'),
+    interest: ('compare field notes', '一起看观察记录'),
+    question: (
+      'Only one patch of seedlings wilted. Could we compare our notes?',
+      '偏偏就那一块苗蔫了。你有空和我对一下这周的浇水记录吗？'
+    )
+  ),
+  'yan': (
+    name: ('Yan', '阿妍'),
+    interest: ('look through a contact sheet', '一起挑照片'),
+    question: (
+      'I tried two exposures in the same spot. Which one shows the shadows better?',
+      '同一个地方我试了两种曝光。你帮我看看，哪张还能看清暗处的细节？'
+    )
+  ),
+  'zhou': (
+    name: ('Zhou', '小周'),
+    interest: ('compare project ideas', '一起聊选题'),
+    question: (
+      'I have two ideas for the assignment and only time for one. Can I run them by you?',
+      '作业我想了两个题，只来得及做一个。你有空听我讲讲吗？'
+    )
+  ),
+};
+
+typedef PeerMeeting = ({List<String> people, CampusCopy greeting});
+const _meetings = <String, PeerMeeting>{
+  'hackTeam': (
+    people: ['che', 'zhou'],
+    greeting: (
+      'Our teammate pulls up a chair. “Want to see the bit I finally got working?”',
+      '队友把电脑转过来：“刚才演示的时候你站得远，要不要看看我们最后怎么跑通的？”'
+    )
+  ),
+  'clubMusical': (
+    people: ['maya', 'yan'],
+    greeting: (
+      'As the lights come up, the student next to me asks which song I liked best.',
+      '散场时，旁边的同学问：“你最喜欢哪首？我到现在还在哼开场那段”'
+    )
+  ),
+  'guestLecture': (
+    people: ['zhou', 'he'],
+    greeting: (
+      'Someone beside me has circled the same slide. “Did you catch the name of that book?”',
+      '旁边的同学也在记刚才那页：“你听清老师说的书名了吗？”'
+    )
+  ),
+  'friendPhoto': (
+    people: ['yan', 'maya'],
+    greeting: (
+      'A student stops beside the same print. “Have you ever seen the lake look that color?”',
+      '我们在同一张照片前站了好一会儿。旁边的同学问：“你见过湖边这么红的晚霞吗？”'
+    )
+  ),
+  'gardenClub': (
+    people: ['he', 'yan'],
+    greeting: (
+      'We finish labeling the seedlings. “Want to see how these looked a week ago?”',
+      '刚插完最后一块名牌，旁边的同学翻出手机：“你看，上星期这棵还这么小”'
+    )
+  ),
+  'theatreNight': (
+    people: ['maya', 'zhou'],
+    greeting: (
+      'Backstage, someone hands me a script. “How did that last line sound from the audience?”',
+      '后台有人递来一页剧本：“刚才最后那句，坐在台下能听清吗？”'
+    )
+  ),
+  'majorMixer': (
+    people: ['zhou', 'che'],
+    greeting: (
+      'We both stay after the panel to ask the same question about courses.',
+      '散场后我们都没走，原来两个人都想问学长同一门选修课'
+    )
+  ),
+  'greenTrail': (
+    people: ['he', 'che'],
+    greeting: (
+      'At the last stop a teammate shows me a shortcut they marked on the map.',
+      '走完最后一站，队友拿出刚才那张地图：“咱俩开头好像绕了好大一圈”'
+    )
+  ),
+  'midAutumn': (
+    people: ['yan', 'he'],
+    greeting: (
+      'Someone holds up a lantern riddle. “Have you worked this one out?”',
+      '旁边的同学举起一张灯谜：“这张你猜出来没？我卡好久了”'
+    )
+  ),
+  'halloween': (
+    people: ['maya', 'che'],
+    greeting: (
+      'Outside the haunted house we recognize each other from class under the face paint.',
+      '出了鬼屋才发现，一直走在我前面那个画了猫脸的人，居然跟我上同一门课'
+    )
+  ),
+  'friendsgiving': (
+    people: ['zhou', 'maya'],
+    greeting: (
+      'Someone passes me a dish. “It’s a family recipe. Want to try it?”',
+      '隔壁桌的同学端来一盘菜：“按我家里的做法做的，尝尝？”'
+    )
+  ),
+  'newYearTable': (
+    people: ['he', 'zhou'],
+    greeting: (
+      'The student at the next table offers to show me a different dumpling fold.',
+      '隔壁桌的同学看见我捏的饺子漏了馅，笑着过来教我怎么收口'
+    )
+  ),
+  'earthDay': (
+    people: ['he', 'yan'],
+    greeting: (
+      'A teammate shows me the bird they spotted while we were counting litter.',
+      '一路记垃圾数量的同学叫住我：“先别走，你看树上那只鸟”'
+    )
+  ),
+};
+const extraClubs = <String, CampusTask>{
+  'gardenClub': CampusTask(
+      'gardenClub',
+      ('Join the campus garden workshop', '去校园花园帮忙'),
+      (
+        'There are seedlings to label and a watering rota to sort out.',
+        '花圃新种了一批苗，大家正忙着认品种、写名牌和排浇水的班'
+      ),
+      'life',
+      1,
+      3),
+  'theatreNight': CampusTask(
+      'theatreNight',
+      ('Help backstage at Chinese Theater Night', '去中文戏剧之夜帮后台'),
+      (
+        'The crew needs someone to check when the props come on.',
+        '朋友说今晚演短剧，后台还缺个人对道具出场的顺序'
+      ),
+      'life',
+      2,
+      6),
+  'majorMixer': CampusTask(
+      'majorMixer',
+      ('Go to a student major panel', '去听学长学姐聊选课'),
+      (
+        'Students from several majors are bringing their own schedules.',
+        '几位学长学姐带了自己的课表来，想问的那门课正好有人上过'
+      ),
+      'academic',
+      1,
+      3),
+  'greenTrail': CampusTask(
+      'greenTrail',
+      ('Try the Sustainability Day trail', '参加可持续发展日的校园寻宝'),
+      (
+        'Our team has a map and a handful of clues about places around campus.',
+        '我们领到一张地图，要顺着线索在校园里找到几个平时没留意过的地方'
+      ),
+      'life',
+      1,
+      3),
+};
+
+const _dinnerPlaces = {
+  'mammamia': (
+    ('Mammamia!', 'Mammamia!'),
+    (
+      'We split a pizza and kept chatting over the last slice.',
+      '我们点了个披萨分着吃，聊了半天才发现最后一块还在盘子里'
+    )
+  ),
+  'goobne': (
+    ('Goobne', '贡乃'),
+    (
+      'We shared the chicken and stayed to talk after the plates were cleared.',
+      '我们分着吃了一盘烤鸡，盘子都空了还坐着聊了好一会儿'
+    )
+  ),
+  'stalls': (
+    ('the waterfront stalls', '湖边的小摊'),
+    (
+      'We walked between the stalls and each picked something for the other to try.',
+      '我们沿着湖边的小摊慢慢逛，一人挑了一样，换着尝了尝'
+    )
+  ),
+};
+
+typedef StudentEncounter = ({
+  String id,
+  String person,
+  CampusCopy title,
+  CampusCopy greeting
+});
+Iterable<StudentEncounter> campusStudentEncounters(CampusRun run) sync* {
+  if (run.demo ||
+      run.phase != CampusPhase.receipt ||
+      !run.relationships.enabled.contains(CampusBond.club)) {
+    return;
+  }
+  for (final (source, _, gain) in run.ledger) {
+    if (gain <= 0) continue;
+    final meeting = _meetings[source];
+    if (meeting != null) {
+      final who =
+          meeting.people[(run.seed + run.round ~/ 8) % meeting.people.length];
+      yield (
+        id: 'meet:${run.round}:$source',
+        person: who,
+        title: campusRouteTasks[source]!.title,
+        greeting: meeting.greeting
+      );
+    } else if (source.startsWith('peerStudy:')) {
+      final parts = source.split(':');
+      if (parts.last != 'research') continue;
+      final host = parts[2];
+      final group = campusPeers.keys.toList();
+      final who = group[(group.indexOf(host) + 1) % group.length];
+      final name = campusPeers[host]!.name;
+      yield (
+        id: 'meet:${run.round}:$source',
+        person: who,
+        title: ('Introduced by ${name.$1}', '${name.$2}介绍认识的朋友'),
+        greeting: (
+          '${name.$1} brings a classmate who has been wondering about the same thing.',
+          '${name.$2}拉来一位同学：“上次我们聊的那个问题，你俩都试过，正好认识一下”'
+        )
+      );
+    }
+  }
+}
+
+Iterable<CampusTask> campusPeerPlans(CampusRun run) sync* {
+  if (run.demo || run.studentHistory.isEmpty) return;
+  bool available(String id) =>
+      run.relationships.enabled.contains(CampusBond.club) ||
+      run.phase == CampusPhase.message && run.schedule.contains(id);
+  final known = run.studentHistory.keys.where(campusPeers.containsKey).toList();
+  for (final who in known) {
+    final name = campusPeers[who]!.name;
+    for (final entry in _dinnerPlaces.entries) {
+      final id = 'peerMeal:${run.round}:$who:${entry.key}';
+      if (!available(id)) continue;
+      final place = entry.value.$1;
+      yield CampusTask(
+          id,
+          (
+            'Dinner with ${name.$1} at ${place.$1}',
+            '约${name.$2}去${place.$2}吃饭'
+          ),
+          ('Meet at Dayu Bay after class · ♥ +1', '下课在大渔湾碰头 · ♥ +1'),
+          'life',
+          1,
+          1);
+    }
+  }
+  if (known.isEmpty) return;
+  final who = known[(run.seed + run.round) % known.length];
+  final person = campusPeers[who]!;
+  final hasMeal = run.studentHistory[who]!.any((e) =>
+      e.id.startsWith('peerMeal:') &&
+      !e.id.startsWith('peerMeal:${run.round}:'));
+  final kind = hasMeal ? 'research' : 'academic';
+  final id = 'peerStudy:${run.round}:$who:$kind';
+  if (!available(id)) return;
+  final topic = run.researchTopic;
+  yield CampusTask(
+      id,
+      hasMeal
+          ? ('Try an idea with ${person.name.$1}', '${person.name.$2}约我一起试个想法')
+          : (
+              '${person.name.$1} wants to ${person.interest.$1}',
+              '${person.name.$2}约我${person.interest.$2}'
+            ),
+      hasMeal
+          ? (topic == null
+              ? (
+                  'Remember what we talked about over dinner? I found something we can try.',
+                  '上次吃饭聊的那个问题，我找到个办法了。要不要找间讨论室试一下？'
+                )
+              : (
+                  'I found something about “$topic” after dinner. Want to try it together?',
+                  '上次吃饭你提到的「$topic」，我找到点资料。咱们一起试试？'
+                ))
+          : person.question,
+      kind,
+      hasMeal ? 2 : 1,
+      hasMeal ? 4 : 3);
+}
+
+CampusCopy campusDinnerMemory(String venue, int count, CampusCopy name) {
+  final usual = _dinnerPlaces[venue]!.$2;
+  if (count.isEven) return usual;
+  return switch (venue) {
+    'mammamia' => (
+        'We went back to Mammamia! and tried the pizza we almost ordered last time.',
+        '我们在 Mammamia! 坐回上次靠窗的那桌，点了上回犹豫了半天没点的披萨'
+      ),
+    'goobne' => (
+        'We went back to Goobne and let ${name.$1} pick the flavor this time.',
+        '又约在贡乃，这回让${name.$2}挑口味。我俩边吃边把上次没聊完的事接着讲了'
+      ),
+    _ => (
+        'We stopped by our favorite stall again and sat by the water.',
+        '上次那家小摊还在，我们买完吃的，顺路去湖边坐了一会儿'
+      ),
+  };
+}
+
+void recordPeerPlan(CampusRun run, CampusTask task) {
+  final parts = task.id.split(':');
+  final who = parts[2];
+  final history = run.studentHistory[who];
+  if (history == null || history.any((e) => e.id == task.id)) return;
+  final dinner = parts.first == 'peerMeal';
+  final success = dinner
+      ? campusDinnerMemory(
+          parts.last,
+          history
+              .where((e) =>
+                  e.id.startsWith('peerMeal:') &&
+                  e.id.endsWith(':${parts.last}'))
+              .length,
+          campusPeers[who]!.name)
+      : parts.last == 'research'
+          ? (
+              'We compared our attempts and wrote down what to try next.',
+              '我们把各自试过的办法放在一起比了比，约好下次接着试'
+            )
+          : (
+              'We compared notes after class and worked through the question together.',
+              '下课碰面后，我们把笔记摊开，一起把那个问题理顺了'
+            );
+  history.add(CampusRelationshipEpisode(
+      id: task.id,
+      bond: CampusBond.club,
+      contact: campusPeers[who]!.name,
+      title: task.title,
+      message: task.detail,
+      action: task.title,
+      success: success,
+      affinity: 1));
+}

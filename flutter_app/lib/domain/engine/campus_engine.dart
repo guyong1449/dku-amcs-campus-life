@@ -25,6 +25,7 @@ class CampusEngine {
 
   static bool hasInterruption(CampusRun run) =>
       run.demo ||
+      run.facultyRequest != null ||
       run.round % 4 != 0 ||
       (run.round >= 8 && (run.seed + run.round * 31) % 3 == 0);
 
@@ -75,6 +76,7 @@ class CampusEngine {
       activity,
       ...campusStoryTasks(run),
       ...campusOutings(run),
+      ...campusPeerPlans(run),
       if (includeMessage) campusMessage(run).task,
     ];
   }
@@ -356,13 +358,24 @@ class CampusEngine {
       totals['academic'] =
           (scores.reduce((a, b) => a + b) / scores.length).round();
     }
+    if (run.dailyLife != null) {
+      totals['academic'] =
+          run.study + (totals['academic']! - run.study).clamp(-4, 4);
+      final social = totals['life']! - current['life']!;
+      final packed = rows.any((row) => row.$1 == 'sanity:overload');
+      final dailyChange =
+          social > 0 ? (social / 2).ceil().clamp(1, 4) : (packed ? -2 : 0);
+      totals['life'] = (current['life']! + dailyChange).clamp(0, 100);
+      final recovery = totals['sanity']! - run.sanity;
+      totals['sanity'] = run.sanity + (recovery * 2).clamp(-4, 4);
+    }
     return {
       for (final entry in totals.entries)
         entry.key: (switch (entry.key) {
               'academic' => entry.value.clamp(0, 100),
               'energy' =>
                 entry.value.clamp(CampusRun.minEnergy, CampusRun.maxEnergy),
-              'sanity' => entry.value.clamp(0, 8),
+              'sanity' => entry.value.clamp(0, run.sanityMax),
               _ => max(0, entry.value),
             }) -
             current[entry.key]!,
@@ -387,7 +400,9 @@ class CampusEngine {
     final demo = args['demo'] == true;
     final action = args['action'];
     if (action == 'start') {
-      final created = CampusRun(args['seed'] as int? ?? now, demo: demo);
+      final seed = args['seed'] as int? ?? now;
+      final created =
+          demo ? CampusRun(seed, demo: true) : CampusRun.fresh(seed);
       if (demo) {
         save.campusDemo = created
           ..phase = CampusPhase.plan
@@ -442,14 +457,65 @@ class CampusEngine {
           run.mentorCourse = course as String?;
           run.mentorName = name;
         }
+      case 'talkToStudent':
+        _expect(run, CampusPhase.receipt);
+        final meeting = campusStudentEncounters(run)
+            .where((e) => e.id == args['id'])
+            .firstOrNull;
+        if (meeting == null) throw const FormatException('这次活动没有这位同学');
+        final records =
+            run.studentHistory.putIfAbsent(meeting.person, () => []);
+        if (records.any((e) => e.id == meeting.id)) return save;
+        final name = campusPeers[meeting.person]!.name;
+        final first = records.isEmpty;
+        records.add(CampusRelationshipEpisode(
+            id: meeting.id,
+            bond: CampusBond.club,
+            contact: name,
+            title: meeting.title,
+            message: meeting.greeting,
+            action: ('Say hello', '聊两句'),
+            success: first
+                ? ('We chatted and exchanged contacts.', '我们聊了一会儿，走之前加了微信')
+                : (
+                    'We stayed a little longer to catch up.',
+                    '又碰面了，我们留下来多聊了一会儿'
+                  ),
+            affinity: 1));
       case 'nameStudent':
         if (demo) throw const FormatException('请在正式生涯给孩子起名');
         run.studentName = _studentName(args['studentName']);
+      case 'bookFaculty':
+        if (demo ||
+            !(run.phase == CampusPhase.enroll ||
+                run.phase == CampusPhase.plan)) {
+          throw const FormatException('请在选课或安排本周时预约。');
+        }
+        if (run.facultyRequest?.id == args['id'] &&
+            run.facultyRequest != null) {
+          return save;
+        }
+        final visit = campusFacultyVisits(run)
+            .where((v) => v.id == args['id'])
+            .firstOrNull;
+        if (visit == null || run.facultyRequest != null) {
+          throw const FormatException('这项预约不可用。');
+        }
+        run.facultyRequest = visit;
+      case 'cancelFaculty':
+        if (run.facultyRequest != null &&
+            run.messageId != run.facultyRequest!.id) {
+          run.facultyRequest = null;
+        }
       case 'relationships':
         if (demo) throw const FormatException('请在正式生涯设置校园关系');
         final raw = args['settings'] as Map;
         final updated = CampusRelationships.fromJson(raw);
-        if (raw['custom'] != null && updated.custom == null) {
+        if ((raw['custom'] != null &&
+                updated.custom == null &&
+                updated.facultyCustom == null) ||
+            (raw['facultyCustom'] != null &&
+                updated.facultyCustom?.bond != CampusBond.mentor)) {
           throw const FormatException('请填写有效的自定义事件');
         }
         final current = run.relationships;
@@ -462,9 +528,18 @@ class CampusEngine {
               .firstOrNull;
           if (previous != null) run.completedCustomInvites[id] = previous;
         }
+        // Older settings forms only submit the peer event.
+        if (!raw.containsKey('facultyCustom') &&
+            updated.facultyCustom == null) {
+          updated.facultyCustom = current.facultyCustom;
+        }
+        final facultyChanged = jsonEncode(current.facultyCustom?.toJson()) !=
+            jsonEncode(updated.facultyCustom?.toJson());
         run.relationships = updated
           ..affinity = Map.of(current.affinity)
-          ..customRevision = current.customRevision + (changed ? 1 : 0);
+          ..customRevision = current.customRevision + (changed ? 1 : 0)
+          ..facultyRevision =
+              current.facultyRevision + (facultyChanged ? 1 : 0);
       case 'enroll':
         _expect(run, CampusPhase.enroll);
         final offer = campusOffer(run);
@@ -615,6 +690,7 @@ class CampusEngine {
           }
           _remember(run, 'bond:${relationship.bond.name}');
         }
+        if (run.facultyRequest?.id == event.id) run.facultyRequest = null;
         if (event.relationship != null) {
           final completed =
               run.ledger.any((row) => row.$1 == event.id && row.$3 > 0);
@@ -656,11 +732,11 @@ class CampusEngine {
         _remember(run, reward);
         _remember(run, 'keepsake:${activity.id}');
         if (correct > 0) {
-          run.life += correct;
-          run.lastMetricChange?.update('life', (value) => value + correct);
+          final gained = _extraLife(run, correct);
+          run.lastMetricChange?.update('life', (value) => value + gained);
           run.ledger.add(('activity:${activity.id}', 'life', correct));
         }
-        if (correct == 3 && run.sanity < 8) {
+        if (correct == 3 && run.sanity < run.sanityMax) {
           run.sanity++;
           run.lastMetricChange?.update('sanity', (value) => value + 1);
           run.ledger.add(('activity:${activity.id}', 'sanity', 1));
@@ -672,10 +748,10 @@ class CampusEngine {
             !run.memories.contains('board:${run.round}') &&
             args['win'] == true) {
           _remember(run, 'board:${run.round}');
-          run.life += 2;
+          final gained = _extraLife(run, 2);
           run.ledger.add(('board', 'life', 2));
           final change = run.lastMetricChange;
-          if (change != null) change.update('life', (value) => value + 2);
+          if (change != null) change.update('life', (value) => value + gained);
         }
       case 'next':
         if (run.phase == CampusPhase.receipt) {
@@ -707,6 +783,16 @@ class CampusEngine {
         run.track = track;
         run.targetCourse = target as String?;
         run.phase = CampusPhase.summer;
+      case 'summerFestival':
+        _expect(run, CampusPhase.summer);
+        final date = summerDragonBoat[campusCalendarYear(run)];
+        if (date == null || date.$1 != 6) {
+          throw const FormatException('这个暑假没有这场活动');
+        }
+        if (!run.memories.contains('summerFestival:${run.year}')) {
+          _remember(run, 'summerFestival:${run.year}');
+          _extraLife(run, 1);
+        }
       case 'summer':
         _expect(run, CampusPhase.summer);
         final path = args['path'] as String;
@@ -722,11 +808,12 @@ class CampusEngine {
             _remember(run, 'lab:baseline');
             if (showcase) _remember(run, 'poster');
           case 'intern':
-            run.life += 8;
+            _extraLife(run, 8);
             _remember(run, showcase ? 'portfolio' : 'mentor');
           case 'personal':
             run.energy = CampusRun.maxEnergy;
-            run.sanity = min(8, run.sanity + 2);
+            run.sanity = min(
+                run.sanityMax, run.sanity + (run.dailyLife == null ? 2 : 4));
             _remember(run, showcase ? 'project' : 'holiday');
         }
         _newSession(run);
@@ -794,6 +881,14 @@ class CampusEngine {
         jsonDecode(jsonEncode(run.toJson(includeCheckpoint: false))) as Json;
   }
 
+  static int _extraLife(CampusRun run, int points) {
+    run.life += points;
+    final current = run.dailyLife;
+    if (current == null) return points;
+    run.dailyLife = min(100, current + min(4, points));
+    return run.dailyLife! - current;
+  }
+
   static void _settle(CampusRun run, List<CampusTask> work) {
     run.ledger = outcome(run, work, run.schedule);
     run.deferredLab =
@@ -803,9 +898,12 @@ class CampusEngine {
       ..lastMetricChange = change
       ..study += change['academic']!
       ..research += change['research']!
-      ..life += change['life']!
+      ..life += run.ledger
+          .where((row) => row.$2 == 'life')
+          .fold<int>(0, (n, r) => n + r.$3)
       ..energy += change['energy']!
       ..sanity += change['sanity']!;
+    if (run.dailyLife != null) run.dailyLife = run.dailyLife! + change['life']!;
     if (!run.demo) {
       run.recentStudy = _studyWindow(run, run.ledger);
       run.requiredProgress = projectedDeadline(run, run.schedule);
@@ -825,6 +923,12 @@ class CampusEngine {
           campusOutingMemory(run, task, spent, after - before);
       _remember(run, 'bond:${bond.name}');
       _remember(run, 'met:${task.id}');
+    }
+    for (final task in work.where(
+        (t) => t.id.startsWith('peerMeal:') || t.id.startsWith('peerStudy:'))) {
+      if (run.ledger.any((r) => r.$1 == task.id && r.$3 > 0)) {
+        recordPeerPlan(run, task);
+      }
     }
     for (final (id, metric, value) in run.ledger) {
       if (value > 0) {

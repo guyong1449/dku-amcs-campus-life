@@ -25,6 +25,19 @@ enum EventAct {
 }
 
 EventAct eventAct(CampusTask task) => switch (task.id) {
+      final id when id.startsWith('peerMeal:') => EventAct.meal,
+      final id when id.startsWith('peerStudy:') =>
+        id.endsWith(':research') ? EventAct.lab : EventAct.talk,
+      final id when id.startsWith('outing:') => switch (id.split(':').last) {
+          '0' || '1' || '3' => EventAct.meal,
+          '4' => EventAct.music,
+          _ => EventAct.walk
+        },
+      'midAutumn' || 'halloween' || 'greenTrail' => EventAct.hunt,
+      'newYearTable' || 'friendsgiving' || 'dragonBoat' => EventAct.meal,
+      'theatreNight' => EventAct.music,
+      'majorMixer' || 'womensDay' || 'friendPhoto' => EventAct.talk,
+      'peerChat' || 'winterBreak' => EventAct.chat,
       'dateInvite' || 'dateWalk' || 'arcadeDate' => EventAct.date,
       'contact' ||
       'referral' ||
@@ -774,6 +787,27 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
       case EventAct.walk:
         glyph(c, end ? Icons.waving_hand_rounded : Icons.place_rounded, 167,
             100 + wave * 2, 21, const Color(0xffc1794d));
+    }
+    final ornament = switch (id) {
+      'midAutumn' => Icons.nightlight_round,
+      'halloween' => Icons.pets_rounded,
+      'friendsgiving' ||
+      'newYearTable' ||
+      'dragonBoat' =>
+        Icons.rice_bowl_rounded,
+      'winterBreak' => Icons.card_giftcard,
+      'earthDay' || 'gardenClub' || 'greenTrail' => Icons.eco_rounded,
+      'mayDay' || 'nationalDay' => Icons.directions_bike,
+      'friendPhoto' => Icons.camera_alt,
+      'theatreNight' => Icons.theater_comedy,
+      'womensDay' => Icons.menu_book,
+      final x when x.endsWith(':mammamia') => Icons.local_pizza,
+      final x when x.endsWith(':goobne') => Icons.restaurant,
+      _ => null,
+    };
+    if (ornament != null) {
+      glyph(c, ornament, 208 + 5 * math.sin(t * 6), 75 - 6 * settle, 21,
+          const Color(0xff996741));
     }
     if (t >= .69 && t < .9) {
       final burst = (t - .69) / .21;

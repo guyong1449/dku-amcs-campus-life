@@ -60,6 +60,70 @@ class _SceneController extends GameController {
 
 void main() {
   testWidgets(
+      'chat animation adds a student whose card can schedule a specific dinner',
+      (tester) async {
+    final run = CampusRun(3)
+      ..phase = CampusPhase.receipt
+      ..courses = ['CS101']
+      ..progress = {'CS101': 65}
+      ..ledger = [('hackTeam', 'life', 6)];
+    final catalog = GameCatalog(
+        File('assets/curriculum.json').readAsStringSync(),
+        File('assets/events.json').readAsStringSync());
+    final controller = _SceneController()
+      ..catalog = catalog
+      ..save = (GameSave()..campus = run);
+    addTearDown(controller.dispose);
+    Widget week() => MaterialApp(
+        theme: appTheme,
+        home: Scaffold(
+            body: CampusPage(
+                controller: controller,
+                run: run,
+                onHome: () {},
+                onReplay: () {})));
+    await tester.pumpWidget(week());
+    final chat = find.text('Chat and exchange contacts');
+    await revealTimeline(tester, chat);
+    await tester.tap(chat);
+    await tester.pump();
+    expect(
+        tester.widget<CampusEventScene>(find.byType(CampusEventScene)).task.id,
+        'peerChat');
+    await tester.pumpAndSettle();
+    final args = controller.calls.single;
+    expect(args['action'], 'talkToStudent');
+    GameEngine(catalog, 42).apply(controller.save!, GameAction.campus, args);
+    final who = run.studentHistory.keys.single;
+    run.phase = CampusPhase.plan;
+    var opened = false;
+    await tester.pumpWidget(MaterialApp(
+        theme: appTheme,
+        home: Scaffold(
+            body: ListView(children: [
+          CampusRelationshipPanel(
+              controller: controller, run: run, onOpenWeek: () => opened = true)
+        ]))));
+    await tester.tap(find.byKey(ValueKey('peer:$who')));
+    await tester.pumpAndSettle();
+    final meal =
+        campusPeerPlans(run).firstWhere((t) => t.id.endsWith(':goobne'));
+    await tester.tap(find.text(meal.title.$1));
+    await tester.pumpAndSettle();
+    expect(opened, isTrue);
+    expect(controller.requestedMeal, meal.id);
+    await tester.pumpWidget(week());
+    await tester.pumpAndSettle();
+    final card = find.byKey(ValueKey('timeline:${meal.id}'));
+    await revealTimeline(tester, card);
+    final selected = tester.widgetList<Semantics>(
+        find.descendant(of: card, matching: find.byType(Semantics)));
+    expect(selected.any((s) => s.properties.selected == true), isTrue);
+    expect(controller.requestedMeal, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
       'contacts at 360 dp show completed invitations and preserve a full name in both languages',
       (tester) async {
     tester.view.physicalSize = const Size(360, 640);

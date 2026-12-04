@@ -222,7 +222,9 @@ class _GameShellState extends State<_GameShell> with WidgetsBindingObserver {
         StatusPage(_controller)
       else
         CampusStatus(
-            controller: _controller, run: campus?.demo == true ? null : campus),
+            controller: _controller,
+            run: campus?.demo == true ? null : campus,
+            onOpenWeek: () => _campus(demo: false)),
       LibraryPage(
           controller: _controller, open: _open, openKnowledge: _knowledge),
     ];

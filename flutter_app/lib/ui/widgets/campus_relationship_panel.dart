@@ -23,11 +23,24 @@ String _role(BuildContext context, CampusBond bond) => switch (bond) {
       CampusBond.mentor => context.choose('Research mentor', '科研导师'),
     };
 
-class CampusRelationshipPanel extends StatelessWidget {
+class CampusRelationshipPanel extends StatefulWidget {
   const CampusRelationshipPanel(
-      {super.key, required this.run, required this.controller});
+      {super.key,
+      required this.run,
+      required this.controller,
+      this.onOpenWeek});
+  final VoidCallback? onOpenWeek;
   final CampusRun run;
   final GameController controller;
+  @override
+  State<CampusRelationshipPanel> createState() => _DirectoryState();
+}
+
+class _DirectoryState extends State<CampusRelationshipPanel> {
+  bool? _faculty;
+  CampusRun get run => widget.run;
+  GameController get controller => widget.controller;
+  VoidCallback? get onOpenWeek => widget.onOpenWeek;
   bool _met(CampusBond bond) =>
       run.memories.contains('bond:${bond.name}') ||
       campusSharedEpisodes(run, bond).isNotEmpty;
@@ -44,12 +57,13 @@ class CampusRelationshipPanel extends StatelessWidget {
         ])));
   }
 
-  Future<void> _settings(BuildContext context) async {
+  Future<void> _settings(BuildContext context, bool faculty) async {
     final settings = await showModalBottomSheet<Map<String, Object?>>(
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
-        builder: (_) => _RelationshipEditor(relationships: run.relationships));
+        builder: (_) => _RelationshipEditor(
+            relationships: run.relationships, faculty: faculty));
     if (settings != null) {
       await controller.dispatch(
           GameAction.campus, {'action': 'relationships', 'settings': settings});
@@ -78,6 +92,8 @@ class CampusRelationshipPanel extends StatelessWidget {
     for (final contact in run.professorEncounters.values) {
       professors.putIfAbsent(contact, () => null);
     }
+    final faculty = _faculty ??
+        (professors.isNotEmpty && bonds.isEmpty && run.studentHistory.isEmpty);
     final meetings = campusSharedEpisodes(run, CampusBond.mentor).toList();
     return Panel(
         color: Colors.white,
@@ -91,33 +107,93 @@ class CampusRelationshipPanel extends StatelessWidget {
             IconButton(
                 tooltip: context.choose('Set up relationship events', '设置关系事件'),
                 icon: const Icon(Icons.tune_rounded),
-                onPressed: controller.busy ? null : () => _settings(context))
+                onPressed:
+                    controller.busy ? null : () => _settings(context, faculty))
           ]),
+          SegmentedButton<bool>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(
+                    value: false,
+                    label: Text(context.choose('Students', '同学'))),
+                ButtonSegment(
+                    value: true, label: Text(context.choose('Faculty', '教授'))),
+              ],
+              selected: {faculty},
+              onSelectionChanged: (v) => setState(() => _faculty = v.single)),
+          const SizedBox(height: 8),
+          if (faculty) ...[
+            if (run.facultyRequest case final booking?) ...[
+              Text(context.choose(
+                  'Booked · ${booking.title.$1}', '已预约 · ${booking.title.$2}')),
+              if (onOpenWeek != null)
+                TextButton(
+                    onPressed: onOpenWeek,
+                    child: Text(context.choose('Open this week', '进入本周安排'))),
+              if (run.messageId != booking.id)
+                TextButton(
+                    onPressed: controller.busy
+                        ? null
+                        : () => controller.dispatch(
+                            GameAction.campus, {'action': 'cancelFaculty'}),
+                    child: Text(context.choose('Cancel booking', '取消预约'))),
+            ] else if (run.phase == CampusPhase.plan ||
+                run.phase == CampusPhase.enroll)
+              Wrap(spacing: 6, children: [
+                for (final visit in campusFacultyVisits(run))
+                  TextButton(
+                      onPressed: controller.busy
+                          ? null
+                          : () => controller.dispatch(GameAction.campus,
+                              {'action': 'bookFaculty', 'id': visit.id}),
+                      child: Text(context.choose('Book · ${visit.title.$1}',
+                          '预约 · ${visit.title.$2}')))
+              ]),
+          ],
           LayoutBuilder(builder: (context, space) {
             final wide = space.maxWidth >= 255 &&
                 MediaQuery.textScalerOf(context).scale(12) < 19;
             final width = wide ? (space.maxWidth - 8) / 2 : space.maxWidth;
             return Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final prof in professors.entries)
-                SizedBox(
-                    width: width,
-                    child: _professorTile(
-                        context, prof.key, prof.value, meetings)),
-              for (final bond in bonds)
-                SizedBox(
-                    width: width,
-                    child: _tile(
-                        context,
-                        bond,
-                        run.contact(bond),
-                        _role(context, bond),
-                        run.relationships.points(bond),
-                        campusSharedEpisodes(run, bond).toList(),
-                        'contact-${bond.name}')),
+              if (faculty)
+                for (final prof in professors.entries)
+                  SizedBox(
+                      width: width,
+                      child: _professorTile(
+                          context, prof.key, prof.value, meetings)),
+              if (!faculty)
+                for (final student in run.studentHistory.entries)
+                  if (student.value.isNotEmpty)
+                    SizedBox(
+                        width: width,
+                        child: _tile(
+                            context,
+                            CampusBond.club,
+                            student.value.first.contact,
+                            _sayTitle(context, student.value.first.title),
+                            student.value
+                                .fold<int>(0, (sum, e) => sum + e.affinity),
+                            student.value.reversed.toList(),
+                            'peer:${student.key}')),
+              if (!faculty)
+                for (final bond in bonds)
+                  SizedBox(
+                      width: width,
+                      child: _tile(
+                          context,
+                          bond,
+                          run.contact(bond),
+                          _role(context, bond),
+                          run.relationships.points(bond),
+                          campusSharedEpisodes(run, bond).toList(),
+                          'contact-${bond.name}')),
             ]);
           }),
         ]));
   }
+
+  String _sayTitle(BuildContext c, CampusCopy text) =>
+      c.choose(text.$1, text.$2);
 
   Widget _professorTile(BuildContext context, RelationshipCopy contact,
       String? course, List<CampusRelationshipEpisode> meetings) {
@@ -156,7 +232,8 @@ class CampusRelationshipPanel extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
             key: ValueKey(key),
-            onTap: () => _details(context, bond, name, role, points, episodes),
+            onTap: () =>
+                _details(context, bond, name, role, points, episodes, key),
             child: Padding(
                 padding: const EdgeInsets.fromLTRB(7, 6, 7, 8),
                 child: Column(children: [
@@ -174,7 +251,7 @@ class CampusRelationshipPanel extends StatelessWidget {
   }
 
   void _details(BuildContext context, CampusBond bond, String name, String role,
-      int points, List<CampusRelationshipEpisode> episodes) {
+      int points, List<CampusRelationshipEpisode> episodes, String personKey) {
     showModalBottomSheet<void>(
         context: context,
         useSafeArea: true,
@@ -198,6 +275,21 @@ class CampusRelationshipPanel extends StatelessWidget {
                       Text(name, style: sectionStyle(sheet)),
                       Text(role),
                       _hearts(sheet, points),
+                      if (personKey.startsWith('peer:') &&
+                          onOpenWeek != null &&
+                          (run.phase == CampusPhase.plan ||
+                              run.phase == CampusPhase.message))
+                        for (final task in campusPeerPlans(run).where((t) =>
+                            t.id.startsWith(
+                                'peerMeal:${run.round}:${personKey.substring(5)}:')))
+                          TextButton.icon(
+                              icon: const Icon(Icons.restaurant_outlined),
+                              label: Text(_sayTitle(sheet, task.title)),
+                              onPressed: () {
+                                controller.requestedMeal = task.id;
+                                Navigator.pop(sheet);
+                                onOpenWeek!();
+                              }),
                       if (episodes.isNotEmpty) ...[
                         const SizedBox(height: 10),
                         Text(sheet.choose('Together', '共同经历'),
@@ -211,7 +303,8 @@ class CampusRelationshipPanel extends StatelessWidget {
                                   children: [
                                     Text(sheet.choose(
                                         episode.title.$1, episode.title.$2)),
-                                    if (episode.id.startsWith('outing:'))
+                                    if (episode.id.startsWith('outing:') ||
+                                        personKey.startsWith('peer:'))
                                       Text(sheet.choose(episode.success.$1,
                                           episode.success.$2)),
                                   ]))
@@ -221,7 +314,9 @@ class CampusRelationshipPanel extends StatelessWidget {
 }
 
 class _RelationshipEditor extends StatefulWidget {
-  const _RelationshipEditor({required this.relationships});
+  const _RelationshipEditor(
+      {required this.relationships, required this.faculty});
+  final bool faculty;
   final CampusRelationships relationships;
 
   @override
@@ -233,13 +328,18 @@ class _RelationshipEditorState extends State<_RelationshipEditor> {
   late final _enabled = Set<CampusBond>.of(widget.relationships.enabled);
   late final _contacts =
       Map<CampusBond, String>.of(widget.relationships.contacts);
-  late bool _useCustom = widget.relationships.custom != null;
-  late CampusBond _bond =
-      widget.relationships.custom?.bond ?? CampusBond.friendship;
-  late int _affinity = widget.relationships.custom?.affinity ?? 2;
-  late String _title = widget.relationships.custom?.title ?? '';
-  late String _story = widget.relationships.custom?.message ?? '';
-  late String _action = widget.relationships.custom?.action ?? '';
+  CustomCampusRelationshipEvent? get _initialCustom => widget.faculty
+      ? widget.relationships.facultyCustom
+      : widget.relationships.custom;
+  Iterable<CampusBond> get _bonds => CampusBond.values
+      .where((b) => (b == CampusBond.mentor) == widget.faculty);
+  late bool _useCustom = _initialCustom != null;
+  late CampusBond _bond = _initialCustom?.bond ??
+      (widget.faculty ? CampusBond.mentor : CampusBond.friendship);
+  late int _affinity = _initialCustom?.affinity ?? 2;
+  late String _title = _initialCustom?.title ?? '';
+  late String _story = _initialCustom?.message ?? '';
+  late String _action = _initialCustom?.action ?? '';
 
   String? _validate(String? value, int limit, {bool optional = false}) {
     if (optional && (value ?? '').trim().isEmpty) return null;
@@ -256,7 +356,11 @@ class _RelationshipEditorState extends State<_RelationshipEditor> {
         for (final entry in _contacts.entries)
           entry.key.name: entry.value.trim()
       },
-      'custom': _useCustom
+      if (widget.faculty)
+        'custom': widget.relationships.custom?.toJson()
+      else
+        'facultyCustom': widget.relationships.facultyCustom?.toJson(),
+      (widget.faculty ? 'facultyCustom' : 'custom'): _useCustom
           ? CustomCampusRelationshipEvent(
                   bond: _bond,
                   title: _title.trim(),
@@ -277,18 +381,18 @@ class _RelationshipEditorState extends State<_RelationshipEditor> {
               EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
           child: Column(children: [
             ListTile(
-                title: Text(context.choose('Relationship events', '关系事件'),
-                    style: sectionStyle(context)),
-                subtitle: Text(context.choose(
-                    'Choose which stories can appear and who is in them.',
-                    '选择哪些故事可以出现，以及故事里的人'))),
+                title: Text(
+                    widget.faculty
+                        ? context.choose('Faculty settings', '教授设置')
+                        : context.choose('Student settings', '同学设置'),
+                    style: sectionStyle(context))),
             Expanded(
                 child: Form(
                     key: _form,
                     child: ListView(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         children: [
-                          for (final bond in CampusBond.values) ...[
+                          for (final bond in _bonds) ...[
                             SwitchListTile(
                                 contentPadding: EdgeInsets.zero,
                                 title: Text(context.choose(
@@ -305,8 +409,11 @@ class _RelationshipEditorState extends State<_RelationshipEditor> {
                                 initialValue: _contacts[bond],
                                 maxLength: 24,
                                 decoration: InputDecoration(
-                                    labelText:
-                                        context.choose('Contact name', '对方的名字'),
+                                    labelText: widget.faculty
+                                        ? context.choose(
+                                            'Professor’s name', '教授姓名')
+                                        : context.choose(
+                                            'Contact name', '对方的名字'),
                                     hintText: context.choose(
                                         bond.defaultContact.$1,
                                         bond.defaultContact.$2)),
@@ -317,26 +424,30 @@ class _RelationshipEditorState extends State<_RelationshipEditor> {
                           const Divider(),
                           SwitchListTile(
                               contentPadding: EdgeInsets.zero,
-                              title: Text(context.choose(
-                                  'Add a custom event', '自定义一条事件')),
+                              title: Text(widget.faculty
+                                  ? context.choose(
+                                      'Custom meeting topic', '自定请教主题')
+                                  : context.choose(
+                                      'Add a custom event', '自定义一条事件')),
                               value: _useCustom,
                               onChanged: (on) =>
                                   setState(() => _useCustom = on)),
                           if (_useCustom) ...[
-                            DropdownButtonFormField<CampusBond>(
-                                value: _bond,
-                                decoration: InputDecoration(
-                                    labelText: context.choose(
-                                        'Relationship type', '事件类型')),
-                                items: [
-                                  for (final bond in CampusBond.values)
-                                    DropdownMenuItem(
-                                        value: bond,
-                                        child: Text(context.choose(
-                                            bond.label.$1, bond.label.$2)))
-                                ],
-                                onChanged: (bond) =>
-                                    setState(() => _bond = bond!)),
+                            if (!widget.faculty)
+                              DropdownButtonFormField<CampusBond>(
+                                  value: _bond,
+                                  decoration: InputDecoration(
+                                      labelText: context.choose(
+                                          'Relationship type', '事件类型')),
+                                  items: [
+                                    for (final bond in _bonds)
+                                      DropdownMenuItem(
+                                          value: bond,
+                                          child: Text(context.choose(
+                                              bond.label.$1, bond.label.$2)))
+                                  ],
+                                  onChanged: (bond) =>
+                                      setState(() => _bond = bond!)),
                             _customField(context.choose('Event title', '事件标题'),
                                 _title, 32, (text) => _title = text),
                             _customField(
@@ -352,7 +463,12 @@ class _RelationshipEditorState extends State<_RelationshipEditor> {
                             DropdownButtonFormField<int>(
                                 value: _affinity,
                                 decoration: InputDecoration(
-                                    labelText: context.choose('♥', '♥')),
+                                    labelText: widget.faculty
+                                        ? context.choose(
+                                            'Mentoring progress', '指导进度变化')
+                                        : context.choose(
+                                            'Affinity after completion',
+                                            '完成后好感度变化')),
                                 items: [
                                   for (var value = -3; value <= 3; value++)
                                     DropdownMenuItem(

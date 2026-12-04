@@ -11,6 +11,7 @@ import '../workers/scheduler_isolate.dart';
 import '../workers/storage_isolate.dart';
 
 class GameController extends ChangeNotifier {
+  String? requestedMeal;
   static const _storage = MethodChannel('edu.dku.cs306/storage');
   final _irq = ClockIrqIsolate();
   final clock = ValueNotifier(DateTime.now().millisecondsSinceEpoch);

@@ -4,6 +4,9 @@ import '../models/game.dart';
 import 'campus_requirements.dart';
 import 'amcs_courses.dart';
 
+part 'campus_social.dart';
+part 'campus_seasons.dart';
+
 typedef CampusCopy = (String, String);
 typedef CampusOffer = ({
   List<String> choices,
@@ -1398,11 +1401,14 @@ const _relationshipStories = <String,
 CampusRelationshipEpisode? _relationshipEpisode(CampusRun run, String id,
     {RelationshipCopy? savedContact}) {
   if (run.pendingRelationship?.id == id) return run.pendingRelationship;
+  if (run.facultyRequest?.id == id) return run.facultyRequest;
   final story = _relationshipStories[id];
-  final custom = run.relationships.custom;
-  if (story == null &&
-      custom != null &&
-      id == 'relationCustom:${run.relationships.customRevision}') {
+  final custom = id == 'facultyCustom:${run.relationships.facultyRevision}'
+      ? run.relationships.facultyCustom
+      : id == 'relationCustom:${run.relationships.customRevision}'
+          ? run.relationships.custom
+          : null;
+  if (story == null && custom != null) {
     return CampusRelationshipEpisode(
         id: id,
         bond: custom.bond,
@@ -1507,8 +1513,30 @@ String? _nextDate(CampusRun run) {
   return null;
 }
 
+Iterable<CampusRelationshipEpisode> campusFacultyVisits(CampusRun run) sync* {
+  if (run.demo || !run.relationships.enabled.contains(CampusBond.mentor)) {
+    return;
+  }
+  final options = [
+    'profCoffee',
+    if (run.professorEncounters.isNotEmpty || run.courses.isNotEmpty)
+      'profLunch',
+    if (run.relationships.facultyCustom != null)
+      'facultyCustom:${run.relationships.facultyRevision}'
+  ];
+  for (final id in options) {
+    if (!run.memories.contains('met:$id')) yield _relationshipEpisode(run, id)!;
+  }
+}
+
 String? _upcomingRelationship(CampusRun run) {
   if (run.round < 3 || run.round.isEven) return null;
+  final facultyId = 'facultyCustom:${run.relationships.facultyRevision}';
+  if (run.relationships.enabled.contains(CampusBond.mentor) &&
+      run.relationships.facultyCustom != null &&
+      !run.memories.contains('event:$facultyId')) {
+    return facultyId;
+  }
   final custom = run.relationships.custom;
   final customId = 'relationCustom:${run.relationships.customRevision}';
   if (custom != null &&
@@ -1582,7 +1610,8 @@ CampusMessage campusMessage(CampusRun run) {
   final clubFollowup = run.memories.contains('keepsake:expo') &&
       !run.memories.contains('event:farewell');
   final lowStudy = run.study < 55 && !run.memories.contains('event:peer');
-  final lowSanity = run.sanity <= 3 && !run.memories.contains('event:family');
+  final lowSanity =
+      run.sanity <= run.lowSanity && !run.memories.contains('event:family');
   final researchOpportunity =
       run.research >= 8 && !run.memories.contains('event:baseline');
   final lifeOpportunity =
@@ -1633,6 +1662,7 @@ CampusMessage campusMessage(CampusRun run) {
       ? nextDate
       : null;
   final chosen = run.messageId ??
+      run.facultyRequest?.id ??
       date ??
       switch (run.round) {
         1 => ['shuttle', 'washerUnion', 'dumplingAlibi'][run.seed % 3],
@@ -1707,6 +1737,8 @@ bool campusPeak(CampusRun run) =>
     campusExamWeek(run) && campusStackedTerm(run) && campusLabMember(run);
 
 const campusRouteTasks = <String, CampusTask>{
+  ...extraClubs,
+  ...festivalTasks,
   'clubMusical': CampusTask(
       'clubMusical',
       ('See the student musical', '去看音乐剧'),
@@ -1980,6 +2012,10 @@ List<CampusTask> campusStoryTasks(CampusRun run) {
     if (run.round % 3 == 2)
       campusRouteTasks[
           clubActivities[(run.seed + run.round ~/ 3) % clubActivities.length]]!,
+    if (run.round >= 4 && run.round % 3 == 1)
+      extraClubs.values
+          .elementAt((run.seed + run.round ~/ 3) % extraClubs.length),
+    ...campusSeasonPlans(run),
     if (research != null)
       campusRouteTasks[research]!
     else if (campusPeak(run))
@@ -2055,6 +2091,12 @@ Iterable<CampusTask> campusOutings(CampusRun run) sync* {
     final contact = run.contact(bond);
     for (final scene in [index % 2, if (met) 2 + index % 4]) {
       final (activity, _, slots) = _outingScenes[scene];
+      final place = scene == 1
+          ? _dinnerPlaces.values
+              .elementAt((run.seed + run.round ~/ 2 + bond.index) %
+                  _dinnerPlaces.length)
+              .$1
+          : null;
       final id = 'outing:${run.round}:${bond.name}:$scene';
       if (!enabled &&
           !(run.phase == CampusPhase.message && run.schedule.contains(id))) {
@@ -2067,8 +2109,10 @@ Iterable<CampusTask> campusOutings(CampusRun run) sync* {
             '约${contact.$2}一起${activity.$2}'
           ),
           (
-            'Plan: $slots slots together · ♥ +1 per slot.',
-            '相处 $slots 格 · 每格 ♥ +1'
+            place == null
+                ? 'Plan: $slots slots together · ♥ +1 per slot.'
+                : 'Dayu Bay · ${place.$1} · ♥ +1',
+            place == null ? '相处 $slots 格 · 每格 ♥ +1' : '大渔湾 · ${place.$2} · ♥ +1'
           ),
           'life',
           slots,
@@ -2082,8 +2126,12 @@ CampusRelationshipEpisode campusOutingMemory(
     CampusRun run, CampusTask task, int spent, int gained) {
   final bond = task.contactBond!;
   final scene = _outingScenes[int.parse(task.id.split(':').last)];
+  final dinner = task.id.endsWith(':1')
+      ? _dinnerPlaces.values.elementAt(
+          (run.seed + run.round ~/ 2 + bond.index) % _dinnerPlaces.length)
+      : null;
   final detail = spent == task.ap
-      ? scene.$2
+      ? dinner?.$2 ?? scene.$2
       : ('We only had time for part of our plan.', '后来还有事，我们只一起待了一会儿');
   return CampusRelationshipEpisode(
       id: task.id,

@@ -309,7 +309,8 @@ CampusExpression campusReceiptExpression(CampusRun run,
   if (run.ledger.any((row) => row.$1.startsWith('late:'))) {
     return _supportedFace(character, _Face.resignedSmile);
   }
-  if (run.sanity <= 2 && (run.settledChanges['sanity'] ?? 0) < 0) {
+  if (run.sanity <= (run.dailyLife == null ? 2 : run.lowSanity) &&
+      (run.settledChanges['sanity'] ?? 0) < 0) {
     return _supportedFace(character, _Face.worriedSweat);
   }
   for (final action in run.schedule.reversed) {

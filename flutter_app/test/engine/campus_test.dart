@@ -372,6 +372,140 @@ void main() {
     expect(run.metrics['romance'], before + 1);
   });
 
+  test(
+      'chat after a club event, book a named dinner and meet a collaborator through that friend',
+      () {
+    final save = send(GameSave(), 'start', {'seed': 3});
+    final run = save.campus!
+      ..week = 1
+      ..phase = CampusPhase.plan
+      ..courses = ['CS101']
+      ..progress = {'CS101': 65};
+    void play(String id) {
+      final t = CampusEngine.tasks(run).singleWhere((t) => t.id == id);
+      send(save, 'run', {'strategy': 'fcfs', 'draft': List.filled(t.ap, t.id)});
+      if (run.phase == CampusPhase.message) {
+        send(save, 'reply',
+            {'reply': 'skip', 'draft': CampusEngine.suggested(run, 'skip')});
+      }
+      expect(run.phase, CampusPhase.receipt);
+    }
+
+    void next() {
+      send(save, 'next', {'quick': true});
+      if (run.phase == CampusPhase.enroll) {
+        send(save, 'enroll', {'main': campusOffer(run).choices.first});
+      }
+    }
+
+    play('hackTeam');
+    expect(run.studentHistory, isEmpty);
+    final encounter = campusStudentEncounters(run)
+        .singleWhere((e) => e.id.endsWith(':hackTeam'));
+    final ignored = replay(save);
+    send(ignored, 'next', {'quick': true});
+    expect(ignored.campus!.studentHistory, isEmpty);
+    for (var i = 0; i < 2; i++) {
+      send(save, 'talkToStudent', {'id': encounter.id});
+    }
+    expect(run.studentHistory[encounter.person], hasLength(1));
+    next();
+    final lunch =
+        campusPeerPlans(run).firstWhere((t) => t.id.endsWith(':goobne'));
+    expect(lunch.title.$2, contains(campusPeers[encounter.person]!.name.$2));
+    expect(campusPeerPlans(run).where((t) => t.id.startsWith('peerMeal:')),
+        hasLength(3));
+    expect(
+        campusPeerPlans(run)
+            .singleWhere((t) => t.id.startsWith('peerStudy:'))
+            .metric,
+        'academic');
+    play(lunch.id);
+    expect(run.studentHistory[encounter.person]!.last.id, lunch.id);
+    expect(run.relationships.points(CampusBond.romance), 0);
+    next();
+    run.researchTopic = '声音识别';
+    final invite =
+        campusPeerPlans(run).singleWhere((t) => t.id.startsWith('peerStudy:'));
+    expect(invite.metric, 'research');
+    expect(invite.detail.$2, contains('声音识别'));
+    final before = run.research;
+    play(invite.id);
+    expect(run.research, before + invite.points);
+    final referral = campusStudentEncounters(run)
+        .singleWhere((e) => e.id.contains('peerStudy'));
+    expect(referral.person, isNot(encounter.person));
+    send(save, 'talkToStudent', {'id': referral.id});
+    final restored = replay(save).campus!;
+    expect(restored.studentHistory.keys,
+        unorderedEquals([referral.person, encounter.person]));
+    expect(restored.studentHistory[encounter.person]!.map((e) => e.id),
+        [encounter.id, lunch.id, invite.id]);
+    expect(restored.studentHistory[referral.person]!.single.affinity, 1);
+    send(save, 'rewind');
+    expect(save.campus!.studentHistory.containsKey(referral.person), isFalse);
+  });
+
+  test(
+      'festivals fall in the representative month of the real date through year three',
+      () {
+    final run = CampusRun(5);
+    final dates = <String, List<DateTime>>{};
+    for (var r = 0; r < 20; r++) {
+      run.session = r ~/ 2;
+      run.week = r % 2;
+      for (final (id, date) in campusFestivals(run)) {
+        expect(date.year, campusCalendarYear(run));
+        expect(
+            date.month == campusCalendarMonth(run) ||
+                (date.month == 1 && campusCalendarMonth(run) == 2),
+            isTrue);
+        dates.putIfAbsent(id, () => []).add(date);
+      }
+    }
+    expect(dates['midAutumn'],
+        [DateTime(2026, 9, 25), DateTime(2027, 9, 15), DateTime(2028, 10, 3)]);
+    expect(
+        dates['newYearTable'], [DateTime(2027, 2, 6), DateTime(2028, 1, 26)]);
+    expect(dates['friendsgiving'], [
+      DateTime(2026, 11, 26),
+      DateTime(2027, 11, 25),
+      DateTime(2028, 11, 23)
+    ]);
+    expect(dates['dragonBoat'], [DateTime(2028, 5, 28)]);
+    final summer = GameSave()
+      ..campus = (CampusRun.fresh(12)
+        ..session = 3
+        ..week = 1
+        ..phase = CampusPhase.summer);
+    send(summer, 'summerFestival');
+    send(summer, 'summerFestival');
+    expect(replay(summer).campus!.life, 1);
+    expect(campusFestivals(CampusRun(3, demo: true)), isEmpty);
+  });
+
+  test('a saved faculty booking keeps its guest and opens even in a quiet week',
+      () {
+    final run = CampusRun(43)
+      ..session = 1
+      ..week = 1
+      ..courses = ['CS306']
+      ..progress = {'CS306': 65}
+      ..phase = CampusPhase.plan;
+    final save = GameSave()..campus = run;
+    expect(CampusEngine.hasInterruption(run), isFalse);
+    send(save, 'bookFaculty', {'id': 'profCoffee'});
+    final resumed = replay(save);
+    expect(resumed.campus!.facultyRequest!.id, 'profCoffee');
+    send(resumed, 'run', {'strategy': 'fcfs', 'draft': <String>[]});
+    expect(resumed.campus!.messageId, 'profCoffee');
+    send(resumed, 'reply', {
+      'reply': 'take',
+      'draft': ['profCoffee', 'profCoffee']
+    });
+    expect(resumed.campus!.facultyRequest, isNull);
+    expect(resumed.campus!.professorEncounters, isNotEmpty);
+  });
   test('student name survives reload and remains separate from the player', () {
     final save = send(
         GameSave()..nickname = 'Player', 'start', {'studentName': ' 林小满 '});
