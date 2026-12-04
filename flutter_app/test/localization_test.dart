@@ -93,6 +93,38 @@ void main() {
       expect(eventSetting(campusVisits[id]!), setting);
     }
   });
+  test(
+      'shoes and shadows stay on the near side of scenery and dining furniture',
+      () {
+    for (final setting in CampusSetting.values) {
+      final floor = campusFloorFor(setting);
+      for (final route in CampusEntrance.values) {
+        for (final other in [false, true]) {
+          for (var tick = 0; tick <= 70; tick++) {
+            final foot = route.footPosition(tick / 100,
+                target: Offset(other ? 188 : 113, other ? 139 : 142),
+                companion: other,
+                seated: false,
+                floor: floor);
+            expect(foot.dy - 5, greaterThanOrEqualTo(floor.edge));
+            expect(foot.dy + 5, lessThanOrEqualTo(162));
+            if (setting == CampusSetting.hangzhou ||
+                setting == CampusSetting.shanghai) {
+              expect(foot.dy - 5,
+                  greaterThan(125)); // front of the waterfront curb
+              expect((foot.dx - (other ? 188 : 113)).abs(), lessThan(53));
+            }
+            final seated = route.footPosition(tick / 100,
+                target: Offset(other ? 198 : 101, 142),
+                companion: other,
+                seated: true,
+                floor: floor);
+            expect(other ? seated.dx >= 198 : seated.dx <= 101, isTrue);
+          }
+        }
+      }
+    }
+  });
   test('both Wuhan visits use Cherry Blossom Avenue and events play at 1.2x',
       () {
     for (final id in ['wuhanVisit', 'wuhanExchange']) {

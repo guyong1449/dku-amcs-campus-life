@@ -822,6 +822,35 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
     glyph(c, symbol, x, y, 17, tone);
   }
 
+  void _drawSwimmers(Canvas c, double t) {
+    // The waterline occludes the body. Only a head, a stroke and a wake are visible.
+    for (final friend in [true, false]) {
+      final right =
+          friend ? entrance.walkDirection < 0 : entrance.walkDirection > 0;
+      final u = Curves.easeInOut.transform((t / _resultStart).clamp(0.0, 1.0));
+      final x = right ? 58 + 151 * u : 242 - 151 * u;
+      final y = friend ? 99.0 : 119.0;
+      final stroke = math.sin(t * 26 + (friend ? 1.8 : 0));
+      c.save();
+      c.clipRect(Rect.fromLTWH(x - 20, y - 26, 40, 26));
+      runner(c, Offset(x, y + 25 + stroke), friend, right, 0, false,
+          friend ? companion ?? character : character,
+          bond: bond, castFriend: friend && companion != null);
+      c.restore();
+      final sign = right ? 1.0 : -1.0;
+      outline(
+          c,
+          Path()
+            ..moveTo(x - sign * 13, y)
+            ..quadraticBezierTo(
+                x - sign * 5, y - 5 - stroke * 3, x + sign * 5, y),
+          const Color(0xfff0c8a6),
+          2.4);
+      line(c, x - sign * 13, y + 1, x - sign * 23, y + 2,
+          const Color(0xffdcf2ec), 1.4);
+    }
+  }
+
   @override
   void paint(Canvas c, Size size) {
     final t = progress, end = t >= _resultStart;
@@ -838,25 +867,21 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
     // Scenery may bleed past its horizon, but never into the letterbox.
     c.clipRect(const Rect.fromLTWH(0, 34, 300, 128));
     drawSetting(c, setting, t);
+    if (setting == CampusSetting.pool && act == EventAct.walk) {
+      _drawSwimmers(c, t);
+      c.restore();
+      return;
+    }
     final ease = Curves.easeInOut.transform((t / .58).clamp(0.0, 1.0));
     final settle = Curves.easeOut.transform(((t - .56) / .16).clamp(0.0, 1.0));
-    double x = 113, fx = 188;
+    double bookPath(double angle) =>
+        145 + 67 * math.sin(angle - .75) + 12 * math.sin(2 * angle);
     double px = 151, py = 104;
     const tone = Color(0xffb85342);
     if (act == EventAct.homework) {
-      final a = t * math.pi * 3.6;
-      double path(double v) =>
-          145 + 67 * math.sin(v - .75) + 12 * math.sin(2 * v);
-      final chase = path(a);
+      final chase = bookPath(t * math.pi * 3.6);
       px = chase + (155 - chase) * settle;
-      py = 90 + 8 * math.sin(1.5 * a) * (1 - settle) + 16 * settle;
-      x = path(a - .75) * (1 - settle) + 140 * settle;
-      fx = path(a + 1.55) * (1 - settle) + 171 * settle;
-    }
-    if (act == EventAct.walk || act == EventAct.hunt || act == EventAct.cat) {
-      final drift = entrance.walkDirection * 36 * (ease - .5);
-      x = 147 + drift;
-      fx = 112 + drift;
+      py = 90 + 8 * math.sin(t * math.pi * 5.4) * (1 - settle) + 16 * settle;
     }
     final seated = act == EventAct.meal &&
         {
@@ -866,60 +891,79 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
           CampusSetting.cafe
         }.contains(setting);
     if (seated) {
-      x = 101;
-      fx = 198;
-      for (final chair in [x, fx]) {
+      for (final chair in [101.0, 198.0]) {
         box(c, chair - 10, 114, 21, 20, 4, const Color(0xff75504a));
         line(c, chair - 7, 130, chair - 8, 146, _ink, 2);
         line(c, chair + 7, 130, chair + 8, 146, _ink, 2);
       }
     }
-    final lead = entrance.position(t, target: Offset(x, 142), companion: false);
-    final partner =
-        entrance.position(t, target: Offset(fx, 139), companion: true);
+    final floor = campusFloorFor(setting);
     final walking =
         act == EventAct.walk || act == EventAct.hunt || act == EventAct.cat;
-    final stride = seated && t >= campusEntranceEnd
-        ? wave * .12
-        : end
-            ? 0.0
-            : wave;
-    final faceRight = walking ? entrance.walkDirection > 0 : x < px;
-    final friendRight = walking ? entrance.walkDirection > 0 : fx <= px;
-    x = lead.dx;
-    fx = partner.dx;
+    Offset footAt(double time, bool friend) {
+      double targetX;
+      if (walking) {
+        final step = Curves.easeInOut.transform((time / .58).clamp(0.0, 1.0));
+        targetX = (friend ? 112.0 : 147.0) +
+            entrance.walkDirection * 36 * (step - .5);
+      } else if (act == EventAct.homework) {
+        final angle = time * math.pi * 3.6 + (friend ? 1.55 : -.75);
+        final finish =
+            Curves.easeOut.transform(((time - .56) / .16).clamp(0.0, 1.0));
+        targetX =
+            bookPath(angle) * (1 - finish) + (friend ? 171 : 140) * finish;
+      } else if (seated) {
+        targetX = friend ? 198 : 101;
+      } else {
+        targetX = friend ? 188 : 113;
+      }
+      return entrance.footPosition(time,
+          target: Offset(targetX, friend ? 139 : 142),
+          companion: friend,
+          floor: floor,
+          seated: seated);
+    }
+
+    final lead = footAt(t, false), partner = footAt(t, true);
+    final prior = math.max(0.0, t - .012);
+    final leadDelta = lead - footAt(prior, false);
+    final partnerDelta = partner - footAt(prior, true);
+    double gait(Offset delta) {
+      final distance = delta.distance;
+      return end ? 0 : wave * (distance / 1.4).clamp(0.0, 1.0);
+    }
+
+    final stride = gait(leadDelta), friendStride = -gait(partnerDelta);
+    final x = lead.dx, fx = partner.dx;
+    final faceRight = leadDelta.dx.abs() > .15
+        ? leadDelta.dx > 0
+        : walking
+            ? entrance.walkDirection > 0
+            : x < px;
+    final friendRight = partnerDelta.dx.abs() > .15
+        ? partnerDelta.dx > 0
+        : walking
+            ? entrance.walkDirection > 0
+            : fx <= px;
     if (professor != null) {
       c.save();
-      c.translate(fx, partner.dy - stride.abs() * 2);
+      c.translate(fx, partner.dy - friendStride.abs() * 1.7);
       c.scale(-1, 1);
       professor!.paint(c, const Offset(-28, -43),
           const ImageConfiguration(size: Size(56, 43)));
       c.restore();
     } else {
-      runner(
-          c,
-          partner,
-          true,
-          entrance.facing(t, companion: true, atRest: friendRight),
-          -stride,
-          false,
+      runner(c, partner, true, friendRight, friendStride, false,
           companion ?? character,
-          bond: bond,
-          castFriend: companion != null);
+          bond: bond, castFriend: companion != null);
     }
-    runner(
-        c,
-        lead,
-        false,
-        entrance.facing(t, companion: false, atRest: faceRight),
-        stride,
-        false,
-        character);
+    runner(c, lead, false, faceRight, stride, false, character);
     // Give actors time to reach their props before the interaction starts.
     if (t < campusEntranceEnd) {
       c.restore();
       return;
     }
+    c.translate(0, ((lead.dy - 142) + (partner.dy - 139)) / 2);
     switch (act) {
       case EventAct.homework:
         if (!end) {
@@ -1116,13 +1160,7 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
         glyph(c, Icons.pets_rounded, 178 - 32 * ease, 130 - wave * 2, 24,
             const Color(0xffaf7851));
       case EventAct.walk:
-        if (setting == CampusSetting.pool) {
-          box(c, 0, 117, 300, 45, 0, const Color(0xdd7ebfcd));
-          for (var i = 0; i < 6; i++) {
-            oval(c, 96 + i * 17 + t * 10, 123 + i % 2 * 3, 9, 2,
-                const Color(0xffc8e9e4));
-          }
-        } else if (setting == CampusSetting.garden) {
+        if (setting == CampusSetting.garden) {
           glyph(c, Icons.water_drop, x + 13, 116 + math.sin(t * 12) * 5, 13,
               const Color(0xff639da9));
         } else if (id == 'mayDay' ||

@@ -236,11 +236,33 @@ extension _CampusLandmarks on _EventPainter {
       line(c, x, 112.0 + i % 4 * 4, x + 10, 112.0 + i % 4 * 4,
           const Color(0xffb7ced0), 1);
     }
-    box(c, 0, 137, 300, 25, 0, const Color(0xffc8b9a2));
-    line(c, 0, 133, 300, 133, const Color(0xff686f6a), 1.8);
-    for (var i = 0; i < 9; i++) {
-      line(c, i * 38.0, 132, i * 38.0, 141, const Color(0xff686f6a), 1.4);
+    _waterfrontPath(c, CampusSetting.shanghai);
+  }
+
+  void _waterfrontPath(Canvas c, CampusSetting place) {
+    final edge = campusFloorFor(place).edge;
+    final bund = place == CampusSetting.shanghai;
+    final paving = bund ? const Color(0xffd5c3ae) : const Color(0xffcdbda0);
+    final joints = bund ? const Color(0xffb4a38f) : const Color(0xffad9f86);
+    box(c, 0, edge, 300, 162 - edge, 0, paving);
+    for (final y in [edge + 7, edge + 17, edge + 31]) {
+      line(c, 0, y, 300, y, joints, .65);
     }
+    for (var i = 0; i < 9; i++) {
+      final x = 36.0 * i;
+      line(c, x, edge + 7, x + 5, edge + 17, joints, .65);
+      line(c, x + 17, edge + 17, x + 22, edge + 31, joints, .65);
+    }
+    // The railing stands on the waterside curb, behind the full walking lane.
+    box(c, 0, edge, 300, 3, 0, const Color(0xffaba38d));
+    final railing = bund ? const Color(0xff526367) : const Color(0xff81775f);
+    for (var i = 0; i < 9; i++) {
+      final x = i * 37.0 + 3;
+      line(c, x, edge - 11, x, edge + 1, railing, bund ? 1.8 : 2.8);
+      if (!bund) dot(c, x, edge - 11, 1.8, railing);
+    }
+    line(c, 0, edge - 9, 300, edge - 9, railing, bund ? 1.3 : 2);
+    if (bund) line(c, 0, edge - 4, 300, edge - 4, railing, .9);
   }
 
   void _westLake(Canvas c, double t) {
@@ -276,9 +298,9 @@ extension _CampusLandmarks on _EventPainter {
           const Color(0xffbdd4c3), 1);
     }
     for (final (x, y, k) in [
-      (56.0, 120.0, 1.05),
-      (135.0, 105.0, .68),
-      (237.0, 116.0, .89)
+      (48.0, 108.0, .92),
+      (122.0, 101.0, .65),
+      (246.0, 107.0, .82)
     ]) {
       c.save();
       c.translate(x, y);
@@ -293,7 +315,7 @@ extension _CampusLandmarks on _EventPainter {
       dot(c, 0, -16, 1.5, const Color(0xffe4dfc5));
       c.restore();
     }
-    box(c, 0, 139, 300, 23, 0, const Color(0xffc6b99e));
+    _waterfrontPath(c, CampusSetting.hangzhou);
     for (var i = 0; i < 9; i++) {
       final x = i * 4.5;
       outline(

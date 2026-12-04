@@ -894,12 +894,19 @@ extension _EventSets on _EventPainter {
         }
       case CampusSetting.pool:
         room(const Color(0xffb7dfdf), const Color(0xff78b8c5), horizon: 79);
-        for (var i = 0; i < 6; i++) {
-          line(c, i * 55.0 - 35, 158, i * 41.0 + 50, 80, paper, 2);
+        for (final y in [84.0, 108.0, 131.0]) {
+          line(c, 0, y, 300, y, const Color(0xffc4e1db), 1.3);
+          for (var i = 0; i < 18; i++) {
+            box(c, i * 17.0, y - 1, 6, 2, .8,
+                i.isEven ? const Color(0xff578b9c) : paper);
+          }
         }
-        for (var i = 0; i < 9; i++) {
-          line(c, i * 40 + t * 7, 101 + i % 3 * 10, i * 40 + 11 + t * 7,
-              101 + i % 3 * 10, const Color(0xffa6d7da), 1.5);
+        final edge = campusFloorFor(location).edge;
+        box(c, 0, edge, 300, 162 - edge, 0, const Color(0xffc7c3b4));
+        line(c, 0, edge, 300, edge, paper, 2);
+        for (var i = 0; i < 13; i++) {
+          line(c, i * 25.0, edge + 1, i * 25.0, 162, const Color(0xffaba99e),
+              .7);
         }
     }
   }

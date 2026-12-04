@@ -2,6 +2,65 @@ part of 'campus_event_scene.dart';
 
 const campusEntranceEnd = .29;
 
+// Bounds describe foot centres in the 300-unit design viewport. They include
+// clearance for the shoes and shadow, measured from the painted floor edge.
+enum CampusFloor {
+  plaza(114, 125, 152),
+  courtyard(108, 125, 151),
+  track(103, 120, 149),
+  promenade(122, 137, 153),
+  lakeside(117, 129, 151),
+  aisle(124, 132, 150),
+  stage(113, 123, 149),
+  poolDeck(132, 141, 153);
+
+  const CampusFloor(this.edge, this.back, this.front);
+  final double edge, back, front;
+
+  Offset place(Offset mark, {required bool seated, required bool companion}) {
+    final depth = ((mark.dy - 115) / 34).clamp(0.0, 1.0);
+    // A seated pair approaches from its respective side of the table.
+    final x = seated
+        ? (companion ? mark.dx.clamp(198.0, 277.0) : mark.dx.clamp(22.0, 101.0))
+        : mark.dx.clamp(
+            this == courtyard ? 64.0 : 22.0, this == courtyard ? 225.0 : 278.0);
+    return Offset(x, back + (front - back) * depth);
+  }
+}
+
+CampusFloor campusFloorFor(CampusSetting setting) => switch (setting) {
+      CampusSetting.shanghai || CampusSetting.hangzhou => CampusFloor.promenade,
+      CampusSetting.lake => CampusFloor.lakeside,
+      CampusSetting.pool => CampusFloor.poolDeck,
+      CampusSetting.courtyard => CampusFloor.courtyard,
+      CampusSetting.track => CampusFloor.track,
+      CampusSetting.nyuQiantan ||
+      CampusSetting.xjtluCentral ||
+      CampusSetting.wuhanCherryLane ||
+      CampusSetting.garden =>
+        CampusFloor.plaza,
+      CampusSetting.theatre ||
+      CampusSetting.gallery ||
+      CampusSetting.lecture =>
+        CampusFloor.stage,
+      CampusSetting.library ||
+      CampusSetting.pizzeria ||
+      CampusSetting.chicken ||
+      CampusSetting.market ||
+      CampusSetting.foodCart ||
+      CampusSetting.lab ||
+      CampusSetting.hackathon ||
+      CampusSetting.cafe ||
+      CampusSetting.laundry ||
+      CampusSetting.arcade ||
+      CampusSetting.lanterns ||
+      CampusSetting.haunted ||
+      CampusSetting.dining ||
+      CampusSetting.dorm ||
+      CampusSetting.clubroom =>
+        CampusFloor.aisle,
+    };
+
 // Keep one route for the entire playback. A shuffled bag varies consecutive
 // events without using the simulation's RNG or changing their outcomes.
 enum CampusEntrance {
@@ -44,16 +103,19 @@ enum CampusEntrance {
     return Offset.lerp(start, target, u)! + bend * math.sin(math.pi * u);
   }
 
-  bool facing(double time, {required bool companion, required bool atRest}) {
-    if (time >= campusEntranceEnd) return atRest;
-    return switch (this) {
-      leftTogether => true,
-      rightTogether || turnIn => false,
-      meetAcross => !companion,
-      waitForFriend => companion ? false : atRest,
-      joinFriend => companion ? atRest : true,
-      fromBack => atRest
-    };
+  Offset footPosition(double time,
+      {required Offset target,
+      required bool companion,
+      required CampusFloor floor,
+      required bool seated}) {
+    final path = position(time, target: target, companion: companion);
+    // A sightseeing stop calls for a few steps along the rail. Preserve the
+    // chosen entrance direction without sending either visitor across the whole shot.
+    final shore =
+        floor == CampusFloor.promenade || floor == CampusFloor.lakeside;
+    final mark =
+        shore ? Offset(target.dx + (path.dx - target.dx) * .30, path.dy) : path;
+    return floor.place(mark, seated: seated, companion: companion);
   }
 }
 
