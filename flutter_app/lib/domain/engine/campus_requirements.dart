@@ -395,23 +395,23 @@ const campusRoutePointsMinimum = 24;
 
 enum CampusEnding {
   research(
-    ('My Research Got a Second Season?!', '我的课题居然有第二季'),
+    ('I’m Curious', '我很好奇'),
     ('Research was my strongest area.', '科研积累最突出。'),
   ),
   academic(
-    ('Finals Arc: I Know This One!', '期末篇：这题我会！'),
+    ('This War of Mine', '这是我的战争'),
     ('Coursework was my strongest area.', '近期的课业表现最突出。'),
   ),
   life(
-    ('After Class, Assemble!', '放学后，全员集合！'),
+    ('Youth', '青春'),
     ('Campus activities earned the most points.', '社团、聚餐和出游等活动的累计得分最突出。'),
   ),
   romance(
-    ('We Locked Eyes. Cue the Credits.', '刚对上眼，片尾曲就响了'),
+    ('The Moon Is Beautiful', '月色真美'),
     ('Romance was my strongest focus.', '感情线的投入最突出。'),
   ),
   balanced(
-    ('Another Slice-of-Life Episode', '今天也是日常回'),
+    ('Daily Lives of College Students', '大学生的日常'),
     ('No single area stood out.', '各条路线的得分没有明显拉开。'),
   ),
   open(
@@ -419,9 +419,18 @@ enum CampusEnding {
     ('This record falls outside the usual routes.', '这段经历落在常规路线之外。'),
   );
 
-  const CampusEnding(this.title, this.detail);
-  final CampusCopy title;
+  const CampusEnding(this._title, this.detail);
+  final CampusCopy _title;
   final CampusCopy detail;
+
+  CampusCopy titleFor(CampusRun run) {
+    if (this != balanced) return _title;
+    return switch (run.gender) {
+      'man' => ('Daily Lives of College Boys', '男子大学生的日常'),
+      'woman' => ('Daily Lives of College Girls', '女子大学生的日常'),
+      _ => _title,
+    };
+  }
 }
 
 CampusEnding campusEnding(GameCatalog catalog, CampusRun run) {

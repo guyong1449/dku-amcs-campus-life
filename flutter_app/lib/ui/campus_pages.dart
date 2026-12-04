@@ -2550,6 +2550,7 @@ class CampusStatus extends StatelessWidget {
     }
     final transcript = state.transcript;
     final summary = campusRouteSummary(controller.catalog, state);
+    final finalMilestones = summary.milestones.where((item) => item.id != 'balance');
     final ending = state.phase == CampusPhase.finale
         ? campusEnding(controller.catalog, state)
         : null;
@@ -2596,78 +2597,73 @@ class CampusStatus extends StatelessWidget {
                           reached: ending != CampusEnding.open)),
             ],
           )),
-      if (ending != null || summary.milestones.isNotEmpty)
+      if (ending != null) ...[
         const SizedBox(height: 10),
-      if (ending != null || summary.milestones.isNotEmpty)
         Panel(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              ending == null
-                  ? context.choose('My route progress', '我的路线进度')
-                  : _say(context, ending.title),
-              style: sectionStyle(context),
-            ),
-            if (ending != null) ...[
-              const SizedBox(height: 9),
-              if (summary.milestones.isNotEmpty) Text(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(_say(context, ending.titleFor(state)), style: sectionStyle(context)),
+              if (finalMilestones.isNotEmpty) ...[
+                const SizedBox(height: 9),
+                Text(
                   summary.reached
                       ? context.choose('Starting goal reached', '开局目标已达成')
                       : context.choose('Starting goal progress', '开局目标完成进度'),
-                  style: const TextStyle(fontWeight: FontWeight.w800)),
-            ],
-            const SizedBox(height: 6),
-            for (final item in summary.milestones)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 6),
+              ],
+              for (final item in finalMilestones)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Icon(
+                          item.done
+                              ? Icons.check_circle_rounded
+                              : Icons.radio_button_unchecked_rounded,
+                          size: 18,
+                          color: item.done ? seafoam : softInk,
+                        ),
+                      ),
+                      const SizedBox(width: 7),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(_say(context, item.label),
+                                style: campusHeading.copyWith(fontSize: 16)),
+                            const SizedBox(height: 4),
+                            Text(_say(context, item.detail),
+                                style: const TextStyle(color: softInk)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              if (summary.bonus.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Icon(
-                        item.done
-                            ? Icons.check_circle_rounded
-                            : Icons.radio_button_unchecked_rounded,
-                        size: 18,
-                        color: item.done ? seafoam : softInk,
+                    for (final extra in summary.bonus)
+                      Chip(
+                        avatar: const Icon(Icons.star_rounded, size: 16),
+                        label: Text(_say(context, extra)),
                       ),
-                    ),
-                    const SizedBox(width: 7),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(_say(context, item.label),
-                              style: campusHeading.copyWith(fontSize: 16)),
-                          const SizedBox(height: 4),
-                          Text(_say(context, item.detail),
-                              style: const TextStyle(color: softInk)),
-                        ],
-                      ),
-                    ),
                   ],
                 ),
-              ),
-            if (state.phase == CampusPhase.finale &&
-                summary.bonus.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                children: [
-                  for (final extra in summary.bonus)
-                    Chip(
-                      avatar: const Icon(Icons.star_rounded, size: 16),
-                      label: Text(_say(context, extra)),
-                    ),
-                ],
-              ),
+              ],
             ],
-          ],
+          ),
         ),
-      ),
+      ],
       const SizedBox(height: 10),
       ExpansionTile(
         title: Text(context.choose('How scores affect the route', '数值如何影响路线')),
@@ -2678,12 +2674,12 @@ class CampusStatus extends StatelessWidget {
                   '每周有 4–8 格行动时间。学习和科研消耗理智。休息能恢复理智和下周行动格。'))),
           ListTile(
               title: Text(context.choose(
-                  'Research and accumulated campus activity points are divided by 32, Romance by 8, and Study above 75 by 20. A route needs a lead of at least 0.20 and at least 20% of the runner-up’s score. With a smaller lead and all six stats at zero or above, you get ${CampusEnding.balanced.title.$1}.',
-                  '科研和历次校园活动累计的生活分各除以 32，恋爱除以 8，学业超过 75 的部分除以 20。第一名要同时领先 0.20 和第二名得分的 20%，才会触发专线结局。领先不足且六项数值均非负，结局为“${CampusEnding.balanced.title.$2}”。'))),
+                  'Research and accumulated campus activity points are divided by 32, Romance by 8, and Study above 75 by 20. A route needs a lead of at least 0.20 and at least 20% of the runner-up’s score. With a smaller lead and all six stats at zero or above, you get ${CampusEnding.balanced.titleFor(state).$1}.',
+                  '科研和历次校园活动累计的生活分各除以 32，恋爱除以 8，学业超过 75 的部分除以 20。第一名要同时领先 0.20 和第二名得分的 20%，才会触发专线结局。领先不足且六项数值均非负，结局为“${CampusEnding.balanced.titleFor(state).$2}”。'))),
           for (final result
               in CampusEnding.values.where((item) => item != CampusEnding.open))
             ListTile(
-                title: Text(_say(context, result.title)),
+                title: Text(_say(context, result.titleFor(state))),
                 subtitle: Text(_say(context, result.detail))),
         ],
       ),

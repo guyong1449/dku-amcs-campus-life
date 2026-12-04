@@ -346,6 +346,26 @@ void main() {
     expect(restored.sanity, 5);
   });
 
+  test('ending titles follow the saved gender and support older saves', () {
+    final run = CampusRun.fresh(42);
+    for (final (gender, title) in [
+      ('man', '男子大学生的日常'),
+      ('woman', '女子大学生的日常'),
+      ('other', '大学生的日常'),
+      ('unspecified', '大学生的日常'),
+    ]) {
+      run.gender = gender;
+      final restored = CampusRun.fromJson(run.toJson());
+      expect(CampusEnding.balanced.titleFor(restored).$2, title);
+      expect(CampusEnding.academic.titleFor(restored).$2, '这是我的战争');
+      expect(CampusEnding.research.titleFor(restored).$2, '我很好奇');
+      expect(CampusEnding.life.titleFor(restored).$2, '青春');
+      expect(CampusEnding.romance.titleFor(restored).$2, '月色真美');
+    }
+    final legacy = CampusRun.fromJson(run.toJson()..remove('gender'));
+    expect(CampusEnding.balanced.titleFor(legacy).$2, '大学生的日常');
+  });
+
   test(
       'endings follow a clear lead without milestones, tie breaks or a starting goal bias',
       () {
