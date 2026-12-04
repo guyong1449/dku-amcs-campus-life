@@ -97,14 +97,26 @@ class CampusRelationshipEpisode {
       return (pair[0] as String, pair[1] as String);
     }
 
+    final id = value['id'] as String;
+    var success = copy('success');
+    // Version 2.1 saved the generated restaurant sentence in the diary.
+    if ((id.startsWith('peerMeal:') && id.endsWith(':goobne') ||
+            id.startsWith('outing:') && id.endsWith(':1')) &&
+        success.$2.startsWith('我们分着吃了一盘烤鸡，盘子都空了')) {
+      success = (
+        success.$1.replaceFirst(
+            'We shared the chicken', 'We shared a plate of fried chicken'),
+        success.$2.replaceFirst('一盘烤鸡', '一盘炸鸡')
+      );
+    }
     return CampusRelationshipEpisode(
-        id: value['id'] as String,
+        id: id,
         bond: bond,
         contact: copy('contact'),
         title: copy('title'),
         message: copy('message'),
         action: copy('action'),
-        success: copy('success'),
+        success: success,
         affinity: value['affinity'] as int);
   }
 

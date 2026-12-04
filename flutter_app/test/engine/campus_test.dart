@@ -539,6 +539,67 @@ void main() {
   });
 
   test(
+      'new activities rotate onto the timetable and offer an optional introduction',
+      () {
+    final seen = <String>{};
+    final run = CampusRun.fresh(4)..courses = ['CS101'];
+    for (var i = 0; i < 20; i++) {
+      run
+        ..week = i % 2
+        ..session = i ~/ 2
+        ..phase = CampusPhase.plan;
+      final clubs = CampusEngine.tasks(run)
+          .where((t) => extraClubs.containsKey(t.id))
+          .toList();
+      for (final task in clubs) {
+        seen.add(task.id);
+        run
+          ..phase = CampusPhase.receipt
+          ..ledger = [(task.id, task.metric, task.points)];
+        expect(campusStudentEncounters(run).single.title, task.title);
+      }
+    }
+    expect(seen, extraClubs.keys.toSet());
+    expect(run.studentHistory, isEmpty);
+    run
+      ..phase = CampusPhase.message
+      ..schedule = ['gardenClub'];
+    expect(
+        campusStoryTasks(run).where((t) => t.id == 'gardenClub'), hasLength(1));
+    final ids = campusActivityIndex().map((row) => row.$2.id).toSet();
+    expect(
+        ids,
+        containsAll([
+          ...extraClubs.keys,
+          ...campusEventTitles.keys,
+          ...festivalTasks.keys
+        ]));
+  });
+
+  test(
+      'restoring the old generated Goobne dinner keeps the person and corrects the dish',
+      () {
+    const old = CampusRelationshipEpisode(
+        id: 'peerMeal:4:maya:goobne',
+        bond: CampusBond.club,
+        contact: ('Maya', '玛雅'),
+        title: ('Dinner', '吃饭'),
+        message: ('', ''),
+        action: ('', ''),
+        success: (
+          'We shared the chicken and stayed to talk after the plates were cleared.',
+          '我们分着吃了一盘烤鸡，盘子都空了还坐着聊了好一会儿'
+        ),
+        affinity: 1);
+    final updated = CampusRelationshipEpisode.fromJson(old.toJson())!;
+    expect(updated.success.$2, contains('炸鸡'));
+    expect(updated.affinity, 1);
+    expect(updated.contact, old.contact);
+    expect(CampusRelationshipEpisode.fromJson(updated.toJson())!.success,
+        updated.success);
+  });
+
+  test(
       'festivals fall in the representative month of the real date through year three',
       () {
     final run = CampusRun(5);

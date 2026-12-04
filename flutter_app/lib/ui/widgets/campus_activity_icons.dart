@@ -1,0 +1,149 @@
+import 'package:flutter/material.dart';
+import '../../domain/engine/campus_catalog.dart';
+import '../language.dart';
+import 'campus_event_scene.dart';
+
+IconData campusActivityIcon(CampusTask task) {
+  if (identical(task, conTask)) return Icons.confirmation_number_outlined;
+  final id = task.id;
+  return switch (id) {
+    'boothShift' => Icons.storefront,
+    'soundCheck' => Icons.mic_external_on,
+    'speakerQuestion' => Icons.question_answer_outlined,
+    'hangPrints' => Icons.photo_library_outlined,
+    'demoRehearsal' => Icons.slideshow,
+    'swapNotes' => Icons.note_alt_outlined,
+    'projectInterview' => Icons.record_voice_over_outlined,
+    'shareTable' => Icons.table_restaurant,
+    'makeupReview' => Icons.assignment_late_outlined,
+    'lessonOffline' => Icons.wifi_off,
+    'cloudHold' => Icons.cloud_queue,
+    'expo' => Icons.casino_outlined,
+    'peer' => Icons.rate_review_outlined,
+    'teammate' => Icons.edit_document,
+    'group' => Icons.forum_outlined,
+    'innovation' => Icons.lightbulb_outline,
+    'volunteer' => Icons.volunteer_activism,
+    'boardLost' => Icons.skateboarding,
+    'takeout' => Icons.takeout_dining,
+    'mock' => Icons.record_voice_over,
+    'cc3' => Icons.balance,
+    'mentor' => Icons.psychology_outlined,
+    'poster' => Icons.insert_chart_outlined,
+    'gpuAuction' => Icons.developer_board,
+    'farewell' => Icons.waving_hand_outlined,
+    'online' => Icons.sports_esports_outlined,
+    'dateMeet' when task.sceneSource == null => Icons.person_add_alt,
+    'clubShowcase' => Icons.campaign_outlined,
+    'pitch' => Icons.lightbulb_outline,
+    'labUpdate' => Icons.fact_check_outlined,
+    'srs' => Icons.biotech,
+    'intern' => Icons.work_outline,
+    'personal' => Icons.weekend_outlined,
+    'rest' => Icons.bedtime_outlined,
+    'cat' => Icons.pets,
+    'work' => Icons.folder_off_outlined,
+    'posterBlank' => Icons.print,
+    'ac' => Icons.ac_unit,
+    'travel' || 'shuttle' => Icons.directions_bus,
+    'rain' => Icons.umbrella,
+    'swim' => Icons.pool,
+    'data' => Icons.dataset_outlined,
+    'archive' => Icons.inventory_2_outlined,
+    'family' => Icons.call_outlined,
+    'desk' => Icons.desktop_windows,
+    'contact' => Icons.mail_outline,
+    'referral' => Icons.people_outline,
+    'paperDraft' => Icons.edit_note,
+    'paperSubmit' => Icons.outbox_outlined,
+    'paperReply' => Icons.mark_chat_read_outlined,
+    'paperDecision' => Icons.task_alt,
+    'compare' => Icons.compare_arrows,
+    'pilot' || 'topicExperiment' => Icons.science_outlined,
+    'mentorJunior' => Icons.school_outlined,
+    'hackTeam' || 'hackSprint' => Icons.code,
+    'studyBuddy' => Icons.group_outlined,
+    'teachBack' => Icons.co_present,
+    'mayDay' => Icons.directions_bike,
+    'earthDay' => Icons.public,
+    'winterBreak' => Icons.mail_outline,
+    'newYearTable' => Icons.rice_bowl,
+    'halloween' => Icons.flashlight_on,
+    'dragonBoat' => Icons.sailing,
+    'womensDay' => Icons.menu_book_outlined,
+    'dateTogether' => Icons.favorite_outline,
+    'peerChat' => Icons.forum_outlined,
+    'sortRush' || 'commonsMaze' => Icons.key,
+    'arcadeSnake' => Icons.sports_esports,
+    final s when s.startsWith('facultyCustom:') => Icons.school_outlined,
+    final s when s.startsWith('relationCustom:') => Icons.edit_calendar,
+    final s when s.startsWith('relationship:') =>
+      s.endsWith(':dating') ? Icons.favorite_outline : Icons.handshake_outlined,
+    final s when s.startsWith('makeup:') => Icons.assignment_return_outlined,
+    final s when s.startsWith('outing:') && s.endsWith(':2') =>
+      Icons.directions_bike,
+    _ => switch (eventSetting(task)) {
+        CampusSetting.theatre => Icons.theater_comedy_outlined,
+        CampusSetting.gallery => Icons.photo_camera_outlined,
+        CampusSetting.pizzeria => Icons.local_pizza_outlined,
+        CampusSetting.chicken => Icons.fastfood_outlined,
+        CampusSetting.market => Icons.storefront_outlined,
+        CampusSetting.lake => Icons.water,
+        CampusSetting.pool => Icons.pool,
+        CampusSetting.lanterns => Icons.nightlight_round,
+        CampusSetting.garden => Icons.eco_outlined,
+        CampusSetting.haunted => Icons.flashlight_on,
+        CampusSetting.lab => Icons.science_outlined,
+        CampusSetting.hackathon => Icons.laptop_mac,
+        CampusSetting.lecture => Icons.co_present,
+        CampusSetting.cafe => Icons.local_cafe_outlined,
+        CampusSetting.laundry => Icons.local_laundry_service_outlined,
+        CampusSetting.arcade => Icons.sports_esports_outlined,
+        CampusSetting.dining => Icons.restaurant,
+        CampusSetting.dorm => Icons.weekend_outlined,
+        CampusSetting.library => Icons.menu_book_outlined,
+        CampusSetting.clubroom => Icons.casino_outlined,
+        CampusSetting.courtyard => Icons.park_outlined
+      }
+  };
+}
+
+void showCampusActivityIndex(BuildContext context) {
+  final groups = <CampusCopy, List<CampusTask>>{};
+  for (final (group, task) in campusActivityIndex()) {
+    groups.putIfAbsent(group, () => []).add(task);
+  }
+  showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheet) => FractionallySizedBox(
+          heightFactor: .82,
+          child: Column(children: [
+            Text(sheet.choose('Activity icons', '活动图鉴'),
+                style: Theme.of(sheet).textTheme.titleLarge),
+            Expanded(
+                child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    children: [
+                  for (final group in groups.entries) ...[
+                    Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Text(sheet.choose(group.key.$1, group.key.$2),
+                            style: Theme.of(sheet).textTheme.titleMedium)),
+                    for (final task in group.value)
+                      Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 5),
+                          child: Row(children: [
+                            Icon(campusActivityIcon(task),
+                                size: 20, color: const Color(0xff536f62)),
+                            const SizedBox(width: 12),
+                            Expanded(
+                                child: Text(
+                                    sheet.choose(task.title.$1, task.title.$2)))
+                          ]))
+                  ]
+                ]))
+          ])));
+}

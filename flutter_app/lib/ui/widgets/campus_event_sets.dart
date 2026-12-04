@@ -25,7 +25,8 @@ enum CampusSetting {
 }
 
 CampusSetting eventSetting(CampusTask task) {
-  final id = task.sceneSource ?? task.id;
+  final source = task.sceneSource ?? task.id;
+  final id = extraClubs[source]?.sceneSource ?? source;
   if (id.startsWith('peerStudy:')) {
     return id.endsWith(':research') ? CampusSetting.lab : CampusSetting.library;
   }
@@ -219,6 +220,11 @@ extension _EventSets on _EventPainter {
               const Color(0x50ffd894));
           oval(c, target, 111, 66, 7, const Color(0x47ffd894));
         }
+        for (final x in [30.0, 255.0]) {
+          box(c, x, 84, 16, 26, 2, ink);
+          dot(c, x + 8, 101, 5, const Color(0xff675969));
+          dot(c, x + 8, 90, 2, paper);
+        }
         for (var i = 0; i < 3; i++) {
           final x = 113 + i * 37.0;
           dot(c, x, 81 + beat * (i.isEven ? 2 : -2), 5, paper);
@@ -258,7 +264,7 @@ extension _EventSets on _EventPainter {
           box(c, x + 35, 90, 19, 2, 0, wood);
         }
       case CampusSetting.pizzeria:
-        room(const Color(0xffebc09c), const Color(0xffc79674));
+        room(const Color(0xffe6c7a8), const Color(0xffbc9984));
         for (var r = 0; r < 5; r++) {
           for (var j = 0; j < 8; j++) {
             line(
@@ -279,25 +285,75 @@ extension _EventSets on _EventPainter {
           oval(c, 42 + i * 11, 89, 10, 15 + beat * (i.isEven ? 5 : -4),
               const Color(0xffefa353));
         }
+        // The peel rests beside the brick oven; the middle is the prep station.
+        line(c, 89, 92, 109, 50, wood, 3);
+        oval(c, 108, 55, 10, 16, const Color(0xffe0b886));
+        box(c, 117, 85, 55, 9, 2, const Color(0xfff4dfb1));
+        for (var i = 0; i < 3; i++) {
+          oval(c, 125 + i * 14, 85, 11, 5, paper);
+        }
+        box(c, 118, 65, 51, 3, 1, wood);
+        for (var i = 0; i < 4; i++) {
+          box(c, 121 + i * 11, 56, 8, 9, 2,
+              i.isEven ? const Color(0xff799483) : const Color(0xffbf795c));
+          box(c, 121 + i * 11, 55, 8, 2, 1, paper);
+        }
         window(189, 48, 88, 43);
         light(148, paper);
         counter(99, const Color(0xffab795c));
       case CampusSetting.chicken:
-        room(const Color(0xff545452), const Color(0xffbd9a79));
-        for (var i = 0; i < 13; i++) {
-          box(c, i * 24.0 + 3, 35, 7, 67, 1, const Color(0xff715d50));
+        const steel = Color(0xff92a8a0),
+            darkSteel = Color(0xff526c65),
+            honey = Color(0xffdca255);
+        room(const Color(0xffd4dbcb), const Color(0xffb9a28a));
+        for (var i = 0; i < 9; i++) {
+          line(c, i * 37.0, 35, i * 37.0, 97, const Color(0xffc3cdbf), 1);
         }
-        box(c, 12, 55, 85, 37, 2, ink);
+        // Extractor hood, two fryer baskets and a slotted draining rack.
+        box(c, 32, 34, 26, 12, 0, steel);
+        fill(
+            c,
+            Path()
+              ..moveTo(20, 44)
+              ..lineTo(78, 44)
+              ..lineTo(89, 55)
+              ..lineTo(11, 55)
+              ..close(),
+            darkSteel);
+        for (var i = 0; i < 2; i++) {
+          final x = 10.0 + i * 42;
+          box(c, x, 78, 42, 21, 2, steel);
+          oval(c, x + 21, 80, 35, 9, darkSteel);
+          box(c, x + 5, 74, 24, 9, 1, honey);
+          for (var j = 0; j < 5; j++) {
+            line(c, x + 7 + j * 4, 74, x + 7 + j * 4, 82, darkSteel, .8);
+          }
+          line(c, x + 27, 76, x + 37, 67, darkSteel, 2);
+          box(c, x + 33, 65, 7, 3, 1, wood);
+          for (var j = 0; j < 3; j++) {
+            final phase = (t * .8 + j / 3) % 1;
+            oval(c, x + 12 + j * 6, 75 - phase * 10, 2, 1.5,
+                paper.withAlpha(((1 - phase) * 150).round()));
+          }
+        }
+        box(c, 103, 82, 60, 14, 2, steel);
+        for (var i = 0; i < 9; i++) {
+          line(c, 107 + i * 6, 83, 107 + i * 6, 91, darkSteel, 1);
+        }
         for (var i = 0; i < 5; i++) {
-          line(c, 20, 63 + i * 5.0, 63 + i * 3, 63 + i * 5.0, paper, 1);
+          oval(c, 112 + i * 9, 82 - i % 2 * 2, 9, 6, honey);
         }
-        box(c, 181, 61, 98, 31, 4, const Color(0xffadaaa0));
-        box(c, 187, 66, 85, 20, 2, ink);
-        for (var i = 0; i < 6; i++) {
-          oval(c, 197 + i * 13, 79 + beat, 9, 6, const Color(0xffd2894e));
+        box(c, 191, 48, 83, 31, 2, darkSteel);
+        for (var i = 0; i < 3; i++) {
+          oval(c, 207 + i * 23, 62, 11, 8, honey);
+          box(c, 201 + i * 23, 71, 12, 1, 0, paper);
         }
-        light(132, const Color(0xffca795c));
-        counter(98, wood);
+        for (var i = 0; i < 3; i++) {
+          box(c, 221 + i * 10, 86, 6, 11, 2, i.isEven ? wood : honey);
+          box(c, 222 + i * 10, 83, 4, 4, 1, paper);
+        }
+        light(179, paper);
+        counter(100, const Color(0xff869b89));
       case CampusSetting.market:
         room(const Color(0xff61718a), const Color(0xffba9e86));
         for (var i = 0; i < 3; i++) {
@@ -411,6 +467,20 @@ extension _EventSets on _EventPainter {
           box(c, x + 37, 91, 7, 6, 1, ink);
           box(c, x + 26, 96, 30, 2, 1, ink);
         }
+        // A benchtop controller and patch leads sit in front of the monitors.
+        box(c, 14, 91, 23, 8, 1, ink);
+        box(c, 16, 93, 11, 4, 1, paper);
+        for (var i = 0; i < 3; i++) {
+          dot(c, 30 + i * 2, 95, 1, const Color(0xffbca070));
+        }
+        outline(
+            c,
+            Path()
+              ..moveTo(38, 96)
+              ..quadraticBezierTo(46, 101, 54, 96)
+              ..lineTo(61, 94),
+            wood,
+            1.1);
         counter(101, hack ? const Color(0xff6a626c) : const Color(0xff94ab9e));
       case CampusSetting.lecture:
         room(const Color(0xffc3cbc5), const Color(0xffaa988a));
@@ -427,7 +497,13 @@ extension _EventSets on _EventPainter {
       case CampusSetting.cafe:
         room(const Color(0xffccd6c3), const Color(0xffbea389));
         window(16, 45, 84, 47);
-        shelves(202);
+        box(c, 205, 68, 40, 30, 3, const Color(0xff58746b));
+        box(c, 209, 72, 32, 6, 1, paper);
+        line(c, 222, 79, 222, 85, ink, 2);
+        box(c, 215, 88, 13, 7, 2, paper);
+        box(c, 209, 95, 31, 2, 1, ink);
+        box(c, 251, 83, 16, 15, 2, wood);
+        oval(c, 259, 78, 14, 13, const Color(0xffa78568));
         light(134, paper);
         counter(99, wood);
         for (var i = 0; i < 3; i++) {

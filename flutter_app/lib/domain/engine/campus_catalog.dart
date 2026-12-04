@@ -1167,6 +1167,16 @@ const _demoMessage = CampusMessage(
         from: 3, until: 6));
 
 // A run keeps its encounter so a reload or the diary shows the same scene.
+const _firstMeetingScenes = [
+  'guestLecture',
+  'teachBack',
+  'fair',
+  'hackTeam',
+  'social',
+  'cultureBooth',
+  'studyBuddy',
+  'majorMixer'
+];
 const _firstMeetings = <(CampusCopy, CampusCopy, CampusCopy)>[
   (
     ('After class', '下课以后'),
@@ -1702,16 +1712,7 @@ CampusMessage campusMessage(CampusRun run) {
             until: 7,
             contactBond: relationship.bond,
             sceneSource: chosen == 'dateMeet'
-                ? const [
-                    'guestLecture',
-                    'teachBack',
-                    'fair',
-                    'hackTeam',
-                    'social',
-                    'cultureBooth',
-                    'studyBuddy',
-                    'majorMixer'
-                  ][run.seed % _firstMeetings.length]
+                ? _firstMeetingScenes[run.seed % _firstMeetings.length]
                 : null),
         relationship: relationship);
   }
@@ -2028,9 +2029,14 @@ List<CampusTask> campusStoryTasks(CampusRun run) {
     if (run.round % 3 == 2)
       campusRouteTasks[
           clubActivities[(run.seed + run.round ~/ 3) % clubActivities.length]]!,
-    if (run.round >= 4 && run.round % 3 == 1)
-      extraClubs.values
-          .elementAt((run.seed + run.round ~/ 3) % extraClubs.length),
+    for (final id in {
+      if (run.round >= 3)
+        extraClubs.keys
+            .elementAt((run.seed + run.round - 3) % extraClubs.length),
+      if (run.phase == CampusPhase.message)
+        ...run.schedule.where(extraClubs.containsKey),
+    })
+      extraClubs[id]!,
     ...campusSeasonPlans(run),
     if (research != null)
       campusRouteTasks[research]!
@@ -2317,4 +2323,99 @@ CampusMiniGame? campusMiniGameFor(CampusRun run) {
     if (campusMiniGames.containsKey(game)) return campusMiniGames[game];
   }
   return null;
+}
+
+// List event types once; a different classmate or week uses the same artwork.
+Iterable<(CampusCopy, CampusTask)> campusActivityIndex() sync* {
+  const offers = ('Campus invitations', '校园邀约'),
+      plans = ('Weekly activities', '每周行动'),
+      relationships = ('People and outings', '相识与出游'),
+      seasons = ('Festivals', '节日'),
+      games = ('Minigames', '小游戏');
+  CampusTask entry(String id, CampusCopy title,
+          {String metric = 'life', String? source}) =>
+      CampusTask(id, title, ('', ''), metric, 1, 0, sceneSource: source);
+  for (final (id, title, _, metric) in _messageSeeds) {
+    yield (offers, entry(id, title, metric: metric));
+  }
+  yield (offers, _demoMessage.task);
+  for (final e in _relationshipStories.entries) {
+    yield (relationships, entry(e.key, e.value.$2));
+  }
+  for (final t in campusRouteTasks.values) {
+    yield (festivalTasks.containsKey(t.id) ? seasons : plans, t);
+  }
+  final weekly = <String, CampusTask>{};
+  for (var i = 0; i < 20; i++) {
+    final r = CampusRun(0)
+      ..session = i ~/ 2
+      ..week = i % 2;
+    final t = campusWeeklyActivity(r);
+    weekly[t.id] = t;
+  }
+  for (final t in [restTask, ...weekly.values, plannedLabTask, conTask]) {
+    yield (plans, t);
+  }
+  for (final (i, (activity, _, _)) in _outingScenes.indexed) {
+    yield (relationships, entry('outing:1:friendship:$i', activity));
+  }
+  for (final (place, info)
+      in _dinnerPlaces.entries.map((e) => (e.key, e.value))) {
+    yield (
+      relationships,
+      entry('peerMeal:1:zhou:$place',
+          ('Dinner at ${info.$1.$1}', '约人去${info.$1.$2}吃饭'))
+    );
+  }
+  for (final (place, activity, _) in _peerHangouts) {
+    yield (
+      relationships,
+      entry('peerInvite:1:zhou:$place',
+          ('A friend invites me for ${activity.$1}', '同学约我${activity.$2}'),
+          source: place)
+    );
+  }
+  for (final (i, (title, _, _)) in _firstMeetings.indexed) {
+    yield (
+      relationships,
+      entry('dateMeet', title, source: _firstMeetingScenes[i])
+    );
+  }
+  for (final (id, title, metric) in const [
+    ('peerChat', ('Exchange contacts', '聊两句，加个微信'), 'life'),
+    (
+      'peerStudy:1:zhou:academic',
+      ('Study with a friend', '和朋友讨论功课'),
+      'academic'
+    ),
+    (
+      'peerStudy:1:zhou:research',
+      ('Try a research idea together', '和朋友一起试个想法'),
+      'research'
+    ),
+    ('relationCustom:1', ('Custom invitation', '自定义同学邀约'), 'life'),
+    ('facultyCustom:1', ('Custom faculty meeting', '自定义教授邀约'), 'life'),
+    ('relationship:zhou:dating', ('Start dating', '我们在一起了'), 'romance'),
+    ('relationship:zhou:friends', ('Stay friends', '我们约好继续当朋友'), 'life'),
+    ('course:example', ('After-class practice', '课后加练'), 'academic'),
+    ('course:midterm', ('Midterm review', '期中备考'), 'academic'),
+    ('makeup:1', ('Makeup submission', '补交作业'), 'academic')
+  ]) {
+    yield (
+      id.startsWith('course:') || id.startsWith('makeup:')
+          ? plans
+          : relationships,
+      entry(id, title, metric: metric)
+    );
+  }
+  for (final (id, title) in const [
+    ('srs', ('Summer research', 'SRS 暑研')),
+    ('intern', ('Summer internship', '暑期实习')),
+    ('personal', ('A summer of my own', '自主暑假'))
+  ]) {
+    yield (plans, entry(id, title));
+  }
+  for (final g in campusMiniGames.values) {
+    yield (games, entry(g.id, g.title));
+  }
 }

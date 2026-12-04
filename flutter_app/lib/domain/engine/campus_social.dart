@@ -50,6 +50,62 @@ const campusPeers = <String, CampusPeer>{
 
 typedef PeerMeeting = ({List<String> people, CampusCopy greeting});
 const _meetings = <String, PeerMeeting>{
+  'boothShift': (
+    people: ['che', 'zhou'],
+    greeting: (
+      "A student saves me the last club sticker and asks when I will be back.",
+      "隔壁摊的同学给我留了张贴纸：“你下次值班是哪天？”"
+    )
+  ),
+  'soundCheck': (
+    people: ['maya', 'zhou'],
+    greeting: (
+      "A singer asks which line got lost when the band came in.",
+      "台上的同学跑下来问：“乐队一进来，你还能听清我最后那句吗？”"
+    )
+  ),
+  'speakerQuestion': (
+    people: ['zhou', 'he'],
+    greeting: (
+      "Someone opens their notes to the same page. We go up together.",
+      "旁边的同学翻到同一页：“我也想问这个，要不一起去？”"
+    )
+  ),
+  'hangPrints': (
+    people: ['yan', 'maya'],
+    greeting: (
+      "The student holding the level asks me to step back and check the frame.",
+      "扶着画框的同学朝我招手：“你退两步看看，右边是不是还低一点？”"
+    )
+  ),
+  'demoRehearsal': (
+    people: ['che', 'zhou'],
+    greeting: (
+      "My teammate hands me the clicker and offers to time the next run.",
+      "队友把翻页笔递给我：“这回你先讲，我坐下面给你掐时间”"
+    )
+  ),
+  'swapNotes': (
+    people: ['he', 'zhou'],
+    greeting: (
+      "My neighbor got the missing line but wants a photo of my diagram.",
+      "旁边的同学把本子推过来：“我记了那行。你的图能借我拍一下吗？”"
+    )
+  ),
+  'projectInterview': (
+    people: ['che', 'he'],
+    greeting: (
+      "The student tries it a different way and asks to see our next version.",
+      "来试用的同学反过来教了我们一种用法，还问下回改好了能不能叫上他"
+    )
+  ),
+  'shareTable': (
+    people: ['yan', 'he'],
+    greeting: (
+      "The student across the table asks which stall sold those skewers.",
+      "对面的同学看了看我手里的烤串：“你是在哪家买的？我刚才绕了一圈都没找到”"
+    )
+  ),
   'hackTeam': (
     people: ['che', 'zhou'],
     greeting: (
@@ -143,6 +199,94 @@ const _meetings = <String, PeerMeeting>{
   ),
 };
 const extraClubs = <String, CampusTask>{
+  'boothShift': CampusTask(
+      'boothShift',
+      ("Help run the club booth", "去社团招新摊值班"),
+      (
+        "The demo table is already full. We need a second person to explain the game.",
+        "摊位前排起了队，朋友把一叠卡片递给我，让我先带排头的两个人玩一轮"
+      ),
+      'life',
+      1,
+      3,
+      sceneSource: 'cultureBooth'),
+  'soundCheck': CampusTask(
+      'soundCheck',
+      ("Help with the musical sound check", "去剧场帮忙试麦"),
+      (
+        "The crew needs someone in the back row to listen for the singers.",
+        "音响台想找个人坐到最后一排，听听合唱的时候能不能听清主唱"
+      ),
+      'life',
+      1,
+      3,
+      sceneSource: 'theatre'),
+  'speakerQuestion': CampusTask(
+      'speakerQuestion',
+      ("Stay for a question after the talk", "讲座散场后去问个问题"),
+      (
+        "I circled a question in the margin. The speaker is still by the lectern.",
+        "笔记边上还圈着个问号。主讲人还在收电脑，我决定过去问问"
+      ),
+      'academic',
+      1,
+      3,
+      sceneSource: 'guestLecture'),
+  'hangPrints': CampusTask(
+      'hangPrints',
+      ("Help hang the photo prints", "去帮朋友布摄影展"),
+      (
+        "There is one empty frame and two prints left to choose from.",
+        "墙上还剩一个空位，朋友带来了两张备选照片，让我站远一点帮忙挑"
+      ),
+      'life',
+      1,
+      3,
+      sceneSource: 'friendPhoto'),
+  'demoRehearsal': CampusTask(
+      'demoRehearsal',
+      ("Rehearse the hackathon demo", "和黑客松队友彩排演示"),
+      (
+        "Our first run took four minutes. We have three on stage.",
+        "第一次讲完用了四分钟，上台只有三分钟。我们决定删掉一页，从真正能跑的地方开始讲"
+      ),
+      'academic',
+      1,
+      3,
+      sceneSource: 'hackTeam'),
+  'swapNotes': CampusTask(
+      'swapNotes',
+      ("Compare class notes", "下课和同学对笔记"),
+      (
+        "I copied the diagram but missed a condition on the board.",
+        "图倒是画全了，老师擦黑板前补的那个条件我没抄到"
+      ),
+      'academic',
+      1,
+      3,
+      sceneSource: 'studyBuddy'),
+  'projectInterview': CampusTask(
+      'projectInterview',
+      ("Interview someone for the innovation project", "给大创项目做第一次访谈"),
+      (
+        "We have three questions and a classmate willing to try our idea.",
+        "我们列了三个问题，请一位同学试了试刚画出来的方案"
+      ),
+      'research',
+      1,
+      3,
+      sceneSource: 'pitch'),
+  'shareTable': CampusTask(
+      'shareTable',
+      ("Share a table at Dayu Bay", "去大渔湾和同学拼桌"),
+      (
+        "Only one table by the water has any room left.",
+        "湖边只剩一桌还有空位，我端着刚买的小吃过去问能不能坐"
+      ),
+      'life',
+      1,
+      3,
+      sceneSource: 'stalls'),
   'gardenClub': CampusTask(
       'gardenClub',
       ('Join the campus garden workshop', '去校园花园帮忙'),
@@ -196,8 +340,8 @@ const _dinnerPlaces = {
   'goobne': (
     ('Goobne', '贡乃'),
     (
-      'We shared the chicken and stayed to talk after the plates were cleared.',
-      '我们分着吃了一盘烤鸡，盘子都空了还坐着聊了好一会儿'
+      'We shared a plate of fried chicken and stayed to talk after the plates were cleared.',
+      '我们分着吃了一盘炸鸡，盘子都空了还坐着聊了好一会儿'
     )
   ),
   'stalls': (
@@ -440,7 +584,7 @@ CampusCopy campusDinnerMemory(String venue, int count, CampusCopy name) {
       ),
     'goobne' => (
         'We went back to Goobne and let ${name.$1} pick the flavor this time.',
-        '又约在贡乃，这回让${name.$2}挑口味。我俩边吃边把上次没聊完的事接着讲了'
+        '又约在贡乃，这回让${name.$2}挑炸鸡的口味。我俩边吃边把上次没聊完的事接着讲了'
       ),
     _ => (
         'We stopped by our favorite stall again and sat by the water.',

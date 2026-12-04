@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:dku_amcs_os_simulator/domain/engine/campus_expression.dart';
 import 'dart:io';
 import 'package:dku_amcs_os_simulator/domain/models/campus_relationship.dart';
@@ -59,6 +61,52 @@ class _SceneController extends GameController {
 }
 
 void main() {
+  testWidgets(
+      'festival scenery stays inside the design viewport at both aspect ratios',
+      (tester) async {
+    for (final width in [220.0, 530.0]) {
+      final key = GlobalKey();
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+              body: Center(
+                  child: SizedBox(
+                      width: width,
+                      child: RepaintBoundary(
+                          key: key,
+                          child: CampusEventScene(
+                              task: festivalTasks['midAutumn']!,
+                              title: 'Festival',
+                              reward: 'Done',
+                              appearance: const CampusAppearance(),
+                              index: 0,
+                              total: 1,
+                              reduced: false,
+                              onEnd: () {},
+                              onSkip: () {})))))));
+      await tester.pump(const Duration(milliseconds: 500));
+      final boundary =
+          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      await tester.runAsync(() async {
+        final image = await boundary.toImage();
+        final data =
+            (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+        final scale = width < 300 ? width / 300 : 1.0;
+        final top = image.height - 128 + (128 - 128 * scale) / 2;
+        final left = (width - 300 * scale) / 2;
+        final y = width > 300 ? (top + 50).round() : (top - 2).round();
+        for (final x in (width > 300
+            ? [left.floor() - 2, (width - left).ceil() + 2]
+            : [90, 130])) {
+          final p = (y * image.width + x) * 4;
+          expect([data.getUint8(p), data.getUint8(p + 1), data.getUint8(p + 2)],
+              [221, 233, 215]);
+        }
+        image.dispose();
+      });
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets(
       'the person card lets the player answer a pending relationship question',
       (tester) async {
@@ -354,7 +402,9 @@ void main() {
         await tester.tap(find.byTooltip('Skip animations'));
         await tester.pumpAndSettle();
       } else {
-        await tester.pump(const Duration(milliseconds: 2100));
+        await tester.pump(const Duration(milliseconds: 2700));
+        expect(find.byKey(const ValueKey('event-completion')), findsNothing);
+        await tester.pump(const Duration(milliseconds: 800));
         expect(find.textContaining('✓ Handled'), findsOneWidget);
         final shot =
             tester.widget<CampusEventScene>(find.byType(CampusEventScene));
@@ -366,7 +416,7 @@ void main() {
             portrait.expression,
             campusActionExpression(shot.task.id, shot.task.metric,
                 character: shot.appearance.character));
-        await tester.pump(const Duration(milliseconds: 650));
+        await tester.pump(const Duration(milliseconds: 950));
         await tester.pump();
         expect(
             tester
@@ -374,7 +424,7 @@ void main() {
                 .task
                 .id,
             order.last);
-        await tester.pump(const Duration(milliseconds: 2700));
+        await tester.pump(const Duration(milliseconds: 4450));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 310));
         await tester.pumpAndSettle();

@@ -281,6 +281,13 @@ CampusExpression campusActionExpression(String id, String metric,
   final tagged = _eventFace(character, id, _Moment.completed);
   if (tagged != null) return tagged;
   final fallback = switch ((id, metric)) {
+    ('clubMusical' || 'soundCheck' || 'theatreNight' || 'micEncore', _) =>
+      _Face.happyLaugh,
+    ('hangPrints' || 'friendPhoto' || 'speakerQuestion', _) =>
+      _Face.surprisedSmile,
+    ('demoRehearsal' || 'hackTeam', _) => _Face.resignedSmile,
+    (final key, _) when key.startsWith('peerMeal:') => _Face.happySmile,
+    (final key, _) when key.startsWith('peerInvite:') => _Face.laugh,
     ('pilot' || 'visit' || 'share', 'research') => _Face.surprisedSmile,
     (_, 'research') => _Face.challengingSmile,
     _ => _Face.smile,

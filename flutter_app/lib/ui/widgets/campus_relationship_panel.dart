@@ -269,7 +269,10 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
             child: Padding(
                 padding: const EdgeInsets.fromLTRB(7, 6, 7, 8),
                 child: Column(children: [
-                  CampusContactAvatar(bond),
+                  CampusContactAvatar(bond,
+                      character: key.startsWith('peer:')
+                          ? campusPeerCharacter(key.substring(5))
+                          : null),
                   Text(name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -302,7 +305,12 @@ class _DirectoryState extends State<CampusRelationshipPanel> {
                               color: _contactColors[bond],
                               borderRadius: BorderRadius.circular(14)),
                           child: Center(
-                              child: CampusContactAvatar(bond, size: 106))),
+                              child: CampusContactAvatar(bond,
+                                  size: 106,
+                                  character: personKey.startsWith('peer:')
+                                      ? campusPeerCharacter(
+                                          personKey.substring(5))
+                                      : null))),
                       const SizedBox(height: 10),
                       Text(name, style: sectionStyle(sheet)),
                       Text(role),

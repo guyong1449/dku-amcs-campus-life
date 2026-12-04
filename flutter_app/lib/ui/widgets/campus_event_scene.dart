@@ -44,8 +44,20 @@ EventAct eventAct(CampusTask task) => switch (task.id) {
       'midAutumn' || 'halloween' || 'greenTrail' => EventAct.hunt,
       'newYearTable' || 'friendsgiving' || 'dragonBoat' => EventAct.meal,
       'theatreNight' => EventAct.music,
-      'majorMixer' || 'womensDay' || 'friendPhoto' => EventAct.talk,
-      'source' || 'dateMeet' || 'peerChat' || 'winterBreak' => EventAct.chat,
+      'speakerQuestion' ||
+      'hangPrints' ||
+      'projectInterview' ||
+      'majorMixer' ||
+      'womensDay' ||
+      'friendPhoto' =>
+        EventAct.talk,
+      'source' ||
+      'dateMeet' ||
+      'swapNotes' ||
+      'boothShift' ||
+      'peerChat' ||
+      'winterBreak' =>
+        EventAct.chat,
       'dateInvite' ||
       'dateWalk' ||
       'dateTogether' ||
@@ -71,6 +83,7 @@ EventAct eventAct(CampusTask task) => switch (task.id) {
       'teachBack' ||
       'innovation' =>
         EventAct.talk,
+      'soundCheck' ||
       'club' ||
       'clubMusical' ||
       'micEncore' ||
@@ -78,12 +91,14 @@ EventAct eventAct(CampusTask task) => switch (task.id) {
       'band' =>
         EventAct.music,
       'social' || 'online' || 'arcadeSnake' || 'diceThesis' => EventAct.game,
+      'shareTable' ||
       'lakePicnic' ||
       'dumplingAlibi' ||
       'dinner' ||
       'canteen' ||
       'takeout' =>
         EventAct.meal,
+      'demoRehearsal' ||
       'hackTeam' ||
       'cloudHold' ||
       'lessonOffline' ||
@@ -99,6 +114,8 @@ EventAct eventAct(CampusTask task) => switch (task.id) {
       _ => EventAct.walk,
     };
 
+const _resultStart = .70;
+
 class CampusEventScene extends StatelessWidget {
   const CampusEventScene(
       {super.key,
@@ -106,6 +123,7 @@ class CampusEventScene extends StatelessWidget {
       required this.title,
       required this.reward,
       required this.appearance,
+      this.companion,
       required this.index,
       required this.total,
       required this.reduced,
@@ -114,6 +132,7 @@ class CampusEventScene extends StatelessWidget {
   final CampusTask task;
   final String title, reward;
   final CampusAppearance appearance;
+  final CampusCharacter? companion;
   final int index, total;
   final bool reduced;
   final VoidCallback onEnd, onSkip;
@@ -122,10 +141,10 @@ class CampusEventScene extends StatelessWidget {
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
-        duration: Duration(milliseconds: reduced ? 550 : 2650),
+        duration: Duration(milliseconds: reduced ? 550 : 4400),
         onEnd: onEnd,
         builder: (context, value, _) {
-          final finished = reduced || value >= .73;
+          final finished = reduced || value >= _resultStart;
           return Material(
               color: const Color(0xfffaf8ef),
               shape: RoundedRectangleBorder(
@@ -157,55 +176,62 @@ class CampusEventScene extends StatelessWidget {
                 SizedBox(
                     height: 128,
                     width: double.infinity,
-                    child: AnimatedSwitcher(
-                        duration: Duration(milliseconds: reduced ? 0 : 150),
-                        child: finished
-                            ? _SceneResult(
-                                key: const ValueKey('event-completion'),
-                                task: task,
-                                appearance: appearance,
-                                reward: reward,
-                                progress: value,
-                                reduced: reduced)
-                            : SizedBox.expand(
-                                child: Semantics(
-                                    image: true,
-                                    label: context.choose(
-                                        const [
-                                          'Two students catch a runaway textbook',
-                                          'Two people meet and chat',
-                                          'A small experiment finishes',
-                                          'The pair share a heart',
-                                          'The musicians play',
-                                          'The players finish a round',
-                                          'Two bowls arrive',
-                                          'The connection comes back',
-                                          'Two friends head out',
-                                          'The laundry cycle ends',
-                                          'The team presents a chart',
-                                          'A student meets a cat',
-                                          'The lost item is found'
-                                        ][eventAct(task).index],
-                                        const [
-                                          '两个同学追上飞跑的课本',
-                                          '两人见面，轮流说话',
-                                          '实验跑完，屏幕上出现结果',
-                                          '两人靠近，爱心冒出来',
-                                          '两人一起演奏',
-                                          '一局游戏打完',
-                                          '两碗热饭端上桌',
-                                          '重新连上网络',
-                                          '两个同学出发了',
-                                          '洗衣机转完了',
-                                          '两人在白板前讲解',
-                                          '学生遇见小猫',
-                                          '找到了遗失的物品'
-                                        ][eventAct(task).index]),
-                                    child: RepaintBoundary(
-                                        child: _SceneDrawing(
-                                            task: task,
-                                            character: appearance.character,
-                                            progress: value)))))),
+                    child: Stack(fit: StackFit.expand, children: [
+                      ExcludeSemantics(
+                          excluding: finished,
+                          child: Semantics(
+                              image: true,
+                              label: eventAct(task) == EventAct.meal
+                                  ? context.choose(task.title.$1, task.title.$2)
+                                  : context.choose(
+                                      const [
+                                        'Two students catch a runaway textbook',
+                                        'Two people meet and chat',
+                                        'A small experiment finishes',
+                                        'The pair share a heart',
+                                        'The musicians play',
+                                        'The players finish a round',
+                                        'Two bowls arrive',
+                                        'The connection comes back',
+                                        'Two friends head out',
+                                        'The laundry cycle ends',
+                                        'The team presents a chart',
+                                        'A student meets a cat',
+                                        'The lost item is found'
+                                      ][eventAct(task).index],
+                                      const [
+                                        '两个同学追上飞跑的课本',
+                                        '两人见面，轮流说话',
+                                        '实验跑完，屏幕上出现结果',
+                                        '两人靠近，爱心冒出来',
+                                        '两人一起演奏',
+                                        '一局游戏打完',
+                                        '两碗热饭端上桌',
+                                        '重新连上网络',
+                                        '两个同学出发了',
+                                        '洗衣机转完了',
+                                        '两人在白板前讲解',
+                                        '学生遇见小猫',
+                                        '找到了遗失的物品'
+                                      ][eventAct(task).index]),
+                              child: RepaintBoundary(
+                                  child: _SceneDrawing(
+                                      task: task,
+                                      character: appearance.character,
+                                      companion:
+                                          companion ?? _namedCompanion(task),
+                                      progress: reduced
+                                          ? _resultStart
+                                          : math.min(value, _resultStart))))),
+                      if (finished)
+                        _SceneResult(
+                            key: const ValueKey('event-completion'),
+                            task: task,
+                            appearance: appearance,
+                            reward: reward,
+                            progress: value,
+                            reduced: reduced)
+                    ])),
               ]));
         });
   }
@@ -279,86 +305,112 @@ class _SceneResult extends StatelessWidget {
           Icons.local_laundry_service_outlined,
           const Color(0xff557e84)
         ),
-      _ => (Icons.auto_awesome_outlined, const Color(0xff5d806d))
+      _ => (Icons.bookmark_outline_rounded, const Color(0xff5d806d))
     };
-    final reveal = reduced ? 1.0 : ((progress - .73) / .17).clamp(0.0, 1.0);
-    final ease = Curves.easeOutCubic.transform(reveal);
-    final linger = reduced
-        ? 0.0
-        : math.sin(((progress - .73) / .27).clamp(0.0, 1.0) * math.pi);
-    return Stack(fit: StackFit.expand, children: [
-      ExcludeSemantics(
-          child: _SceneDrawing(
-              task: task, character: appearance.character, progress: .75)),
-      const ColoredBox(color: Color(0xa5f7f3e5)),
-      Positioned(
-          left: 12,
-          right: 89,
-          top: 10,
-          bottom: 10,
-          child: Align(
-              alignment: Alignment.centerLeft,
-              child: Transform.translate(
-                  offset: Offset(0, 7 * (1 - ease)),
-                  child: DecoratedBox(
-                      decoration: BoxDecoration(
-                          color: const Color(0xfffdf9eb),
-                          border:
-                              Border(left: BorderSide(color: accent, width: 3)),
-                          boxShadow: const [
-                            BoxShadow(
-                                color: Color(0x33776248),
-                                blurRadius: 4,
-                                offset: Offset(1, 2))
-                          ]),
-                      child: Padding(
-                          padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
-                          child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            ExcludeSemantics(
-                                child: Transform.rotate(
-                                    angle: -.12 * linger,
-                                    child: Transform.scale(
-                                        scale: .85 + .15 * ease + .12 * linger,
+    final reveal =
+        reduced ? 1.0 : ((progress - _resultStart) / .13).clamp(0.0, 1.0);
+    final ease = Curves.easeInOut.transform(reveal);
+    final paper = Color.lerp(const Color(0xfffffbef), accent, .045)!;
+    return Opacity(
+        opacity: ease,
+        child: Stack(fit: StackFit.expand, children: [
+          ColoredBox(color: paper.withAlpha(116)),
+          Positioned(
+              left: 12,
+              right: 111,
+              top: 10,
+              bottom: 10,
+              child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Transform.translate(
+                      offset: Offset(0, 4 * (1 - ease)),
+                      child: DecoratedBox(
+                          decoration: BoxDecoration(
+                              color: paper,
+                              border: Border(
+                                  left: BorderSide(color: accent, width: 3)),
+                              boxShadow: const [
+                                BoxShadow(
+                                    color: Color(0x33776248),
+                                    blurRadius: 4,
+                                    offset: Offset(1, 2))
+                              ]),
+                          child: Padding(
+                              padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+                              child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    ExcludeSemantics(
                                         child: Icon(icon,
-                                            size: 19, color: accent)))),
-                            const SizedBox(width: 7),
-                            Flexible(
-                                child: Semantics(
-                                    liveRegion: true,
-                                    child: Text(reward,
-                                        style: const TextStyle(
-                                            fontSize: 15,
-                                            height: 1.22,
-                                            fontWeight: FontWeight.w700,
-                                            color: Color(0xff304b40)))))
-                          ])))))),
-      Positioned(
-          right: 0,
-          bottom: 0,
-          child: Transform.translate(
-              offset: Offset(4 * (1 - ease), 0),
-              child: CampusPortrait(
-                  size: 103,
-                  appearance: appearance,
-                  expression: campusActionExpression(task.id, task.metric,
-                      character: appearance.character)))),
-      if (!reduced)
-        Positioned(
-            right: 78,
-            top: 17 - 4 * linger,
-            child: ExcludeSemantics(
-                child: Opacity(
-                    opacity: linger,
-                    child: Icon(Icons.auto_awesome, size: 14, color: accent))))
-    ]);
+                                            size: 18, color: accent)),
+                                    const SizedBox(width: 7),
+                                    Flexible(
+                                        child: Semantics(
+                                            liveRegion: true,
+                                            child: Text(reward,
+                                                style: const TextStyle(
+                                                    fontSize: 15,
+                                                    height: 1.22,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: Color(0xff304b40)))))
+                                  ])))))),
+          Positioned(
+              right: 0,
+              bottom: 0,
+              child: Transform.translate(
+                  offset: Offset(4 * (1 - ease), 0),
+                  child: CampusPortrait(
+                      size: 103,
+                      appearance: appearance,
+                      expression: campusActionExpression(task.id, task.metric,
+                          character: appearance.character)))),
+          Positioned(
+              right: 93,
+              bottom: 88,
+              child: IgnorePointer(
+                  child: ExcludeSemantics(
+                      child: Opacity(
+                          opacity: reduced
+                              ? 0.85
+                              : (.45 +
+                                  .5 *
+                                      math.sin(math.pi *
+                                          ((progress - _resultStart) /
+                                                  (1 - _resultStart))
+                                              .clamp(0.0, 1.0))),
+                          child: Icon(Icons.auto_awesome,
+                              key: const ValueKey('completion-star'),
+                              size: 15,
+                              color: accent))))),
+        ]));
   }
+}
+
+CampusCharacter? _namedCompanion(CampusTask task) {
+  if (!isCampusPeerPlan(task.id)) return null;
+  return campusPeerCharacter(task.id.split(':')[2]);
+}
+
+CampusCharacter? campusPeerCharacter(String who) {
+  return switch (who) {
+    'maya' => CampusCharacter.bubblegum,
+    'he' => CampusCharacter.tan,
+    'zhou' => CampusCharacter.brunet,
+    'yan' => CampusCharacter.black,
+    'che' => CampusCharacter.blond,
+    _ => null,
+  };
 }
 
 class _SceneDrawing extends StatefulWidget {
   const _SceneDrawing(
-      {required this.task, required this.character, required this.progress});
+      {required this.task,
+      required this.character,
+      this.companion,
+      required this.progress});
   final CampusTask task;
   final CampusCharacter character;
+  final CampusCharacter? companion;
   final double progress;
 
   @override
@@ -387,6 +439,7 @@ class _SceneDrawingState extends State<_SceneDrawing> {
             eventSetting(widget.task),
             widget.task.id,
             widget.character,
+            widget.companion,
             widget.progress,
             bond,
             bond == CampusBond.mentor || widget.task.id == 'contact'
@@ -398,33 +451,37 @@ class _SceneDrawingState extends State<_SceneDrawing> {
 const campusProfessorAsset = 'assets/ui/campus_cat.png';
 
 class CampusContactAvatar extends StatelessWidget {
-  const CampusContactAvatar(this.bond, {super.key, this.size = 66});
+  const CampusContactAvatar(this.bond,
+      {super.key, this.size = 66, this.character});
   final CampusBond bond;
   final double size;
+  final CampusCharacter? character;
   @override
   Widget build(BuildContext context) => SizedBox.square(
         dimension: size,
         child: bond == CampusBond.mentor
             ? Image.asset(campusProfessorAsset, excludeFromSemantics: true)
-            : CustomPaint(painter: _ContactPainter(bond)),
+            : CustomPaint(painter: _ContactPainter(bond, character)),
       );
 }
 
 class _ContactPainter extends CustomPainter with _CampusBrushes {
-  _ContactPainter(this.bond);
+  _ContactPainter(this.bond, this.character);
+  final CampusCharacter? character;
   final CampusBond bond;
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
     canvas.scale(size.width / 56, size.height / 56);
     runner(canvas, const Offset(28, 51), true, true, .28, false,
-        CampusCharacter.blond,
-        bond: bond);
+        character ?? CampusCharacter.blond,
+        bond: bond, castFriend: character != null);
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_ContactPainter old) => old.bond != bond;
+  bool shouldRepaint(_ContactPainter old) =>
+      old.bond != bond || old.character != character;
 }
 
 mixin _CampusBrushes {
@@ -475,8 +532,8 @@ mixin _CampusBrushes {
 
   void runner(Canvas c, Offset at, bool friend, bool right, double stride,
       bool joyful, CampusCharacter character,
-      {CampusBond? bond}) {
-    final hair = friend
+      {CampusBond? bond, bool castFriend = false}) {
+    final hair = friend && !castFriend
         ? switch (bond) {
             CampusBond.friendship => const Color(0xff805a43),
             CampusBond.romance => const Color(0xff965445),
@@ -490,7 +547,7 @@ mixin _CampusBrushes {
               const Color(0xff393438),
             _ => const Color(0xff765343)
           };
-    final skin = friend
+    final skin = friend && !castFriend
         ? const Color(0xffdca37d)
         : switch (character.skinTone) {
             CampusSkinTone.light => const Color(0xffffd9b6),
@@ -583,10 +640,11 @@ mixin _CampusBrushes {
 }
 
 class _EventPainter extends CustomPainter with _CampusBrushes {
-  _EventPainter(this.act, this.setting, this.id, this.character, this.progress,
-      this.bond, this.professor);
+  _EventPainter(this.act, this.setting, this.id, this.character, this.companion,
+      this.progress, this.bond, this.professor);
   final CampusBond? bond;
   final BoxPainter? professor;
+  final CampusCharacter? companion;
   final EventAct act;
   final CampusSetting setting;
   final String id;
@@ -737,8 +795,8 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
 
   @override
   void paint(Canvas c, Size size) {
-    final t = progress, end = t >= .73;
-    final wave = math.sin(t * math.pi * 12);
+    final t = progress, end = t >= _resultStart;
+    final wave = math.sin(t * math.pi * 8);
     // Keep heads, props and the catch in view on narrow and wide layouts.
     c.save();
     c.clipRect(Offset.zero & size);
@@ -748,8 +806,10 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
         (size.width - 300 * scale) / 2, (size.height - 128 * scale) / 2);
     c.scale(scale);
     c.translate(0, -34);
+    // Scenery may bleed past its horizon, but never into the letterbox.
+    c.clipRect(const Rect.fromLTWH(0, 34, 300, 128));
     drawSetting(c, setting, t);
-    final ease = Curves.easeOutCubic.transform((t / .58).clamp(0.0, 1.0));
+    final ease = Curves.easeInOut.transform((t / .58).clamp(0.0, 1.0));
     final settle = Curves.easeOut.transform(((t - .56) / .16).clamp(0.0, 1.0));
     double x = 48 + 65 * ease, fx = 258 - 70 * ease;
     double px = 151, py = 104;
@@ -797,10 +857,11 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
           const ImageConfiguration(size: Size(56, 43)));
       c.restore();
     } else {
-      runner(c, Offset(fx, 139), true, fx <= px, -stride, end, character,
-          bond: bond);
+      runner(c, Offset(fx, 139), true, fx <= px, -stride, false,
+          companion ?? character,
+          bond: bond, castFriend: companion != null);
     }
-    runner(c, Offset(x, 142), false, x < px, stride, end, character);
+    runner(c, Offset(x, 142), false, x < px, stride, false, character);
     switch (act) {
       case EventAct.homework:
         if (!end) {
@@ -811,16 +872,9 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
           }
         }
         textbook(c, Offset(px, py), t * 18, end);
-        if (end) {
-          balloon(c, 157, 75, Icons.check_rounded, const Color(0xff438c68));
-        }
       case EventAct.chat:
         final side = t < .33 ? x : fx;
-        balloon(
-            c,
-            end ? (x + fx) / 2 : side,
-            74 + (end ? 0 : wave * 1.5),
-            end ? Icons.handshake_rounded : Icons.more_horiz_rounded,
+        balloon(c, side, 74 + (end ? 0 : wave * 1.5), Icons.more_horiz_rounded,
             const Color(0xff637e89));
         if (id == 'profCoffee' || id == 'friendTea' || id == 'profLunch') {
           glyph(c, Icons.local_cafe_rounded, x + 11, 118, 16,
@@ -848,11 +902,8 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
             box(c, 132 + i * 7, 126 - h, 4, h, 1, const Color(0xff4f9984));
           }
         }
-        if (end) {
-          balloon(c, 147, 78, Icons.check_rounded, const Color(0xff458767));
-        }
       case EventAct.date:
-        final hearts = end ? 3 : 1;
+        const hearts = 1;
         for (var i = 0; i < hearts; i++) {
           glyph(
               c,
@@ -875,9 +926,6 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
         final width = (t / .7).clamp(0.0, 1.0);
         line(c, 135, 111, 135 + 28 * width, 111 - 16 * width,
             const Color(0xff4c927a), 2.4);
-        if (end) {
-          glyph(c, Icons.star_rounded, 163, 92, 11, const Color(0xffeab554));
-        }
       case EventAct.game:
         if (setting == CampusSetting.clubroom) {
           oval(c, 149, 124, 82, 15, const Color(0xff6e9685));
@@ -892,12 +940,7 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
         box(c, 131, 111, 34, 17, 4, const Color(0xff746185));
         glyph(c, Icons.videogame_asset_rounded, 148, 119, 26,
             const Color(0xfff5e6cd));
-        balloon(
-            c,
-            150,
-            85,
-            end ? Icons.emoji_events_rounded : Icons.casino_rounded,
-            const Color(0xffbd8948));
+        balloon(c, 150, 85, Icons.casino_rounded, const Color(0xffbd8948));
       case EventAct.meal:
         if (seated) {
           box(c, 95, 121, 110, 8, 3, const Color(0xff955e48));
@@ -911,10 +954,36 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
           for (var i = 0; i < 5; i++) {
             oval(c, 136 + i * 6, 116 + i % 2 * 2, 4, 2.5, tone);
           }
-          glyph(c, Icons.local_pizza, 115 + 4 * wave, 113 - 3 * wave, 16,
-              const Color(0xffcf7d48));
-        } else if (setting == CampusSetting.chicken ||
-            setting == CampusSetting.market) {
+          final lift = (1 - math.cos(t * math.pi * 2)) * .5;
+          final xx = 136 - 20 * lift, yy = 116 - 4 * lift;
+          fill(
+              c,
+              Path()
+                ..moveTo(xx - 5, yy - 2)
+                ..quadraticBezierTo(xx, yy - 5, xx + 5, yy - 2)
+                ..lineTo(xx + 1, yy + 4)
+                ..close(),
+              const Color(0xffe6b96e));
+          dot(c, xx, yy, 1.1, tone);
+        } else if (setting == CampusSetting.chicken) {
+          oval(c, 149, 120, 49, 8, const Color(0xff7b6650));
+          oval(c, 149, 118, 47, 8, const Color(0xfff5e5c2));
+          for (final (xx, yy) in [
+            (140.0, 114.0),
+            (149.0, 112.0),
+            (153.0, 116.0)
+          ]) {
+            line(c, xx + 2, yy, xx + 8, yy - 3, const Color(0xfff7e9cb), 2.1);
+            dot(c, xx + 8, yy - 4, 1.5, const Color(0xfff7e9cb));
+            oval(c, xx, yy, 12, 8, const Color(0xff986031));
+            oval(c, xx - .6, yy - .8, 10, 7, const Color(0xffd79446));
+            for (final dx in [-2.0, 1.5]) {
+              dot(c, xx + dx, yy - 1, 1, const Color(0xffedb863));
+            }
+          }
+          box(c, 165, 116, 8, 4, 1, const Color(0xffe8dabd));
+          oval(c, 169, 116, 7, 2, tone);
+        } else if (setting == CampusSetting.market) {
           for (var i = 0; i < 3; i++) {
             final xx = 136 + i * 10.0;
             line(c, xx - 4, 122, xx + 8, 108 + wave, _ink, 1.3);
@@ -922,9 +991,6 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
               oval(c, xx + j * 2.4, 117 - j * 2.7 + wave, 6, 4,
                   const Color(0xffb56c3a));
             }
-          }
-          if (setting == CampusSetting.chicken) {
-            oval(c, 150, 122, 43, 3, const Color(0xfff4dfb6));
           }
         } else if (setting == CampusSetting.cafe) {
           for (final xx in [129.0, 164.0]) {
@@ -953,7 +1019,6 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
           glyph(c, Icons.ramen_dining_rounded, 164, 116 - wave, 23,
               const Color(0xffb5704a));
         }
-        if (end) balloon(c, 149, 80, Icons.favorite_rounded, tone);
       case EventAct.music:
         for (var i = 0; i < 3; i++) {
           glyph(
@@ -973,9 +1038,6 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
         c.rotate(t * 12);
         oval(c, 1, 1, 12, 5, const Color(0xfff8dead));
         c.restore();
-        if (end) {
-          balloon(c, 149, 82, Icons.check_rounded, const Color(0xff41816a));
-        }
       case EventAct.hunt:
         final found = id == 'midAutumn'
             ? Icons.article_outlined
@@ -985,13 +1047,9 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
                     ? Icons.skateboarding_rounded
                     : Icons.vpn_key_rounded;
         glyph(c, found, 165, 127 - 12 * settle, 22, const Color(0xffd59d38));
-        if (end) {
-          balloon(c, 145, 82, found, const Color(0xffb98b32));
-        }
       case EventAct.cat:
         glyph(c, Icons.pets_rounded, 178 - 32 * ease, 130 - wave * 2, 24,
             const Color(0xffaf7851));
-        if (end) balloon(c, 140, 84, Icons.favorite_rounded, tone);
       case EventAct.walk:
         if (setting == CampusSetting.pool) {
           box(c, 0, 117, 300, 45, 0, const Color(0xdd7ebfcd));
@@ -1029,42 +1087,9 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
         } else if (setting == CampusSetting.gallery) {
           glyph(c, Icons.camera_alt, x + 7, 114, 16, const Color(0xff425867));
         } else if (setting != CampusSetting.lake) {
-          glyph(c, end ? Icons.waving_hand_rounded : Icons.place_rounded, 167,
-              100 + wave * 2, 21, const Color(0xffc1794d));
+          glyph(c, Icons.place_rounded, 167, 100 + wave * 2, 21,
+              const Color(0xffc1794d));
         }
-    }
-    final ornament = switch (id) {
-      'midAutumn' => Icons.nightlight_round,
-      'halloween' => Icons.pets_rounded,
-      'friendsgiving' ||
-      'newYearTable' ||
-      'dragonBoat' =>
-        Icons.rice_bowl_rounded,
-      'winterBreak' => Icons.card_giftcard,
-      'earthDay' || 'gardenClub' || 'greenTrail' => Icons.eco_rounded,
-      'mayDay' || 'nationalDay' => Icons.directions_bike,
-      'friendPhoto' => Icons.camera_alt,
-      'theatreNight' => Icons.theater_comedy,
-      'womensDay' => Icons.menu_book,
-      final x when x.endsWith(':mammamia') => Icons.local_pizza,
-      final x when x.endsWith(':goobne') => Icons.restaurant,
-      _ => null,
-    };
-    if (ornament != null) {
-      glyph(c, ornament, 208 + 5 * math.sin(t * 6), 75 - 6 * settle, 21,
-          const Color(0xff996741));
-    }
-    if (t >= .69 && t < .9) {
-      final burst = (t - .69) / .21;
-      for (var i = 0; i < 6; i++) {
-        final a = i * math.pi / 3;
-        dot(
-            c,
-            147 + math.cos(a) * (13 + 24 * burst),
-            99 + math.sin(a) * (8 + 12 * burst),
-            2.5 * (1 - burst),
-            const Color(0xffeab54c));
-      }
     }
     c.restore();
   }
@@ -1077,5 +1102,6 @@ class _EventPainter extends CustomPainter with _CampusBrushes {
       bond != old.bond ||
       professor != old.professor ||
       character != old.character ||
+      companion != old.companion ||
       id != old.id;
 }

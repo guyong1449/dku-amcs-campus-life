@@ -22,6 +22,7 @@ import 'widgets/campus_relationship_panel.dart';
 import 'widgets/campus_scene_card.dart';
 import 'widgets/campus_title_mark.dart';
 import 'widgets/campus_event_scene.dart';
+import 'widgets/campus_activity_icons.dart';
 
 String _say(BuildContext context, CampusCopy copy) =>
     context.choose(copy.$1, copy.$2);
@@ -78,32 +79,6 @@ class ChipSticker extends StatelessWidget {
         child: Icon(icon, size: size * .59, color: gameInk),
       );
 }
-
-IconData _messageIcon(CampusMessage event) => switch (event.id) {
-      'cat' => Icons.pets_rounded,
-      'music' || 'club' || 'band' => Icons.music_note_rounded,
-      'work' => Icons.folder_off_outlined,
-      'desk' || 'demoLab' || 'lab' || 'gpuAuction' => Icons.science_outlined,
-      'dinner' ||
-      'canteen' ||
-      'takeout' ||
-      'dumplingAlibi' =>
-        Icons.restaurant_rounded,
-      'washer' ||
-      'dryer' ||
-      'washerUnion' =>
-        Icons.local_laundry_service_outlined,
-      'online' ||
-      'expo' ||
-      'farewell' ||
-      'diceThesis' =>
-        Icons.sports_esports_outlined,
-      'posterBlank' => Icons.print_outlined,
-      'exhibit' => Icons.palette_outlined,
-      'shuttle' || 'travel' => Icons.directions_bus_rounded,
-      'ac' => Icons.ac_unit_rounded,
-      _ => _metrics[event.task.metric]!.$2,
-    };
 
 CampusCopy _eventAction(String id) => switch (id) {
       'cat' => ('Find the care team', '联系照护组'),
@@ -1324,7 +1299,7 @@ class _CampusPageState extends State<CampusPage> {
                 : CampusSceneCard(
                     icon: event == null
                         ? Icons.calendar_today_outlined
-                        : _messageIcon(event),
+                        : campusActivityIcon(event.task),
                     eventId: event?.id,
                     eyebrow: _weekWhen(context, run),
                     title: event == null
@@ -1392,6 +1367,10 @@ class _CampusPageState extends State<CampusPage> {
               onTap: busy || run.memories.contains('work:topicExperiment')
                   ? null
                   : _researchSetup),
+        ListTile(
+            leading: const Icon(Icons.apps_rounded),
+            title: Text(context.choose('Activity icons', '活动图鉴')),
+            onTap: () => showCampusActivityIndex(context)),
         if (meals.isNotEmpty)
           ListTile(
               leading: const Icon(Icons.restaurant_outlined),
@@ -1597,12 +1576,8 @@ class _CampusPageState extends State<CampusPage> {
                                     decoration: BoxDecoration(
                                         color: tone.$3,
                                         borderRadius: BorderRadius.circular(9)),
-                                    child: Icon(
-                                        tone.$1.$1 == 'Game'
-                                            ? Icons.sports_esports_outlined
-                                            : _metrics[task.metric]!.$2,
-                                        color: tone.$2,
-                                        size: 18)),
+                                    child: Icon(campusActivityIcon(task),
+                                        color: tone.$2, size: 18)),
                                 const SizedBox(width: 10),
                                 Expanded(
                                     child: Column(
@@ -1842,7 +1817,8 @@ class _CampusPageState extends State<CampusPage> {
                             sceneSource:
                                 encounter.id.split(':').skip(2).join(':'));
                         if (await _playSocialScene(task, _say(context, person),
-                            context.choose('We stayed to talk', '留下来聊了一会儿'))) {
+                            context.choose('We stayed to talk', '留下来聊了一会儿'),
+                            companion: campusPeerCharacter(encounter.person))) {
                           await _send('talkToStudent', {'id': encounter.id});
                         }
                       },
@@ -2271,8 +2247,8 @@ class _CampusPageState extends State<CampusPage> {
     }
   }
 
-  Future<bool> _playSocialScene(
-      CampusTask task, String title, String reward) async {
+  Future<bool> _playSocialScene(CampusTask task, String title, String reward,
+      {CampusCharacter? companion}) async {
     final completed = await showDialog<bool>(
         context: context,
         builder: (dialog) {
@@ -2287,6 +2263,7 @@ class _CampusPageState extends State<CampusPage> {
                   task: task,
                   title: title,
                   reward: reward,
+                  companion: companion,
                   appearance: appearance,
                   index: 0,
                   total: 1,
